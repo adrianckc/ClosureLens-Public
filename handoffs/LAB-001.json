@@ -1,0 +1,571 @@
+{
+  "tool": "MissedSignal",
+  "case_id": "LAB-001",
+  "source": "Entra sign-ins",
+  "version": 1,
+  "comparison": [
+    {
+      "minutes": 5,
+      "matches": 0,
+      "unique_events": 0,
+      "repeat_event_hits": 0
+    },
+    {
+      "minutes": 10,
+      "matches": 1,
+      "unique_events": 1,
+      "repeat_event_hits": 0
+    }
+  ],
+  "release": "1.0.0",
+  "profile": "generic",
+  "lookback": 5,
+  "threshold": 1,
+  "import_audit": {
+    "format": "JSON",
+    "warnings": [],
+    "mapping": {
+      "time": "time",
+      "ingested": "ingested",
+      "available": "available",
+      "id": "id"
+    },
+    "complete": true,
+    "rows": 2,
+    "available": 2,
+    "ingested": 0,
+    "generated_ids": 0,
+    "missing_fields": 0
+  },
+  "mode": "Explicit visibility only",
+  "metrics": {
+    "Events": 2,
+    "Runs": 3,
+    "Late runs": 1,
+    "Trial matches": 1
+  },
+  "runs": [
+    {
+      "at": "2026-12-01T10:05:00+00:00",
+      "start": "2026-12-01T10:00:00+00:00",
+      "end": "2026-12-01T10:05:00+00:00",
+      "execution": "ok",
+      "observed_alerts": 0,
+      "ticket": null,
+      "prediction": "LATE_ARRIVAL",
+      "stages": [
+        {
+          "label": "Window",
+          "state": "complete",
+          "detail": "2 event(s) in (start, end]. Coverage is attested by the importer.",
+          "groups": [
+            "matched",
+            "late",
+            "unknown",
+            "missing",
+            "other"
+          ]
+        },
+        {
+          "label": "Fields",
+          "state": "checked",
+          "detail": "0 unresolved row(s) lack required fields. 1 ruled out by rule filters.",
+          "groups": [
+            "missing",
+            "other"
+          ]
+        },
+        {
+          "label": "Visibility",
+          "state": "late",
+          "detail": "0 visible, 1 late, 0 unknown for qualifying rows. 0 use an estimated timestamp. Missing or reversed clocks remain unknown.",
+          "groups": [
+            "late",
+            "unknown",
+            "matched"
+          ]
+        },
+        {
+          "label": "Execution",
+          "state": "ok",
+          "detail": "Recorded execution status. Trial windows retain this status.",
+          "groups": []
+        },
+        {
+          "label": "Threshold",
+          "state": "below",
+          "detail": "0 eligible row(s) against a minimum of 1. Only a successful run can produce a modeled match.",
+          "groups": [
+            "matched"
+          ]
+        },
+        {
+          "label": "Alerts",
+          "state": "zero",
+          "detail": "Observed alerts: 0",
+          "groups": []
+        },
+        {
+          "label": "Ticket",
+          "state": "unknown",
+          "detail": "Ticket evidence: unknown. Absence alone does not identify an integration failure.",
+          "groups": []
+        }
+      ],
+      "result": "LATE_ARRIVAL",
+      "matched": [],
+      "late": [
+        "EV-01"
+      ],
+      "unknown": [],
+      "missing": [],
+      "other": [
+        "EV-02"
+      ]
+    },
+    {
+      "at": "2026-12-01T10:10:00+00:00",
+      "start": "2026-12-01T10:05:00+00:00",
+      "end": "2026-12-01T10:10:00+00:00",
+      "execution": "ok",
+      "observed_alerts": 0,
+      "ticket": null,
+      "prediction": "BELOW_THRESHOLD",
+      "stages": [
+        {
+          "label": "Window",
+          "state": "complete",
+          "detail": "0 event(s) in (start, end]. Coverage is attested by the importer.",
+          "groups": [
+            "matched",
+            "late",
+            "unknown",
+            "missing",
+            "other"
+          ]
+        },
+        {
+          "label": "Fields",
+          "state": "empty",
+          "detail": "0 unresolved row(s) lack required fields. 0 ruled out by rule filters.",
+          "groups": [
+            "missing",
+            "other"
+          ]
+        },
+        {
+          "label": "Visibility",
+          "state": "empty",
+          "detail": "0 visible, 0 late, 0 unknown for qualifying rows. 0 use an estimated timestamp. Missing or reversed clocks remain unknown.",
+          "groups": [
+            "late",
+            "unknown",
+            "matched"
+          ]
+        },
+        {
+          "label": "Execution",
+          "state": "ok",
+          "detail": "Recorded execution status. Trial windows retain this status.",
+          "groups": []
+        },
+        {
+          "label": "Threshold",
+          "state": "below",
+          "detail": "0 eligible row(s) against a minimum of 1. Only a successful run can produce a modeled match.",
+          "groups": [
+            "matched"
+          ]
+        },
+        {
+          "label": "Alerts",
+          "state": "zero",
+          "detail": "Observed alerts: 0",
+          "groups": []
+        },
+        {
+          "label": "Ticket",
+          "state": "unknown",
+          "detail": "Ticket evidence: unknown. Absence alone does not identify an integration failure.",
+          "groups": []
+        }
+      ],
+      "result": "BELOW_THRESHOLD",
+      "matched": [],
+      "late": [],
+      "unknown": [],
+      "missing": [],
+      "other": []
+    },
+    {
+      "at": "2026-12-01T10:15:00+00:00",
+      "start": "2026-12-01T10:10:00+00:00",
+      "end": "2026-12-01T10:15:00+00:00",
+      "execution": "ok",
+      "observed_alerts": 0,
+      "ticket": null,
+      "prediction": "BELOW_THRESHOLD",
+      "stages": [
+        {
+          "label": "Window",
+          "state": "complete",
+          "detail": "0 event(s) in (start, end]. Coverage is attested by the importer.",
+          "groups": [
+            "matched",
+            "late",
+            "unknown",
+            "missing",
+            "other"
+          ]
+        },
+        {
+          "label": "Fields",
+          "state": "empty",
+          "detail": "0 unresolved row(s) lack required fields. 0 ruled out by rule filters.",
+          "groups": [
+            "missing",
+            "other"
+          ]
+        },
+        {
+          "label": "Visibility",
+          "state": "empty",
+          "detail": "0 visible, 0 late, 0 unknown for qualifying rows. 0 use an estimated timestamp. Missing or reversed clocks remain unknown.",
+          "groups": [
+            "late",
+            "unknown",
+            "matched"
+          ]
+        },
+        {
+          "label": "Execution",
+          "state": "ok",
+          "detail": "Recorded execution status. Trial windows retain this status.",
+          "groups": []
+        },
+        {
+          "label": "Threshold",
+          "state": "below",
+          "detail": "0 eligible row(s) against a minimum of 1. Only a successful run can produce a modeled match.",
+          "groups": [
+            "matched"
+          ]
+        },
+        {
+          "label": "Alerts",
+          "state": "zero",
+          "detail": "Observed alerts: 0",
+          "groups": []
+        },
+        {
+          "label": "Ticket",
+          "state": "unknown",
+          "detail": "Ticket evidence: unknown. Absence alone does not identify an integration failure.",
+          "groups": []
+        }
+      ],
+      "result": "BELOW_THRESHOLD",
+      "matched": [],
+      "late": [],
+      "unknown": [],
+      "missing": [],
+      "other": []
+    }
+  ],
+  "trial": [
+    {
+      "at": "2026-12-01T10:05:00+00:00",
+      "start": "2026-12-01T09:55:00+00:00",
+      "end": "2026-12-01T10:05:00+00:00",
+      "execution": "ok",
+      "observed_alerts": null,
+      "ticket": null,
+      "prediction": "LATE_ARRIVAL",
+      "stages": [
+        {
+          "label": "Window",
+          "state": "complete",
+          "detail": "2 event(s) in (start, end]. Coverage is attested by the importer.",
+          "groups": [
+            "matched",
+            "late",
+            "unknown",
+            "missing",
+            "other"
+          ]
+        },
+        {
+          "label": "Fields",
+          "state": "checked",
+          "detail": "0 unresolved row(s) lack required fields. 1 ruled out by rule filters.",
+          "groups": [
+            "missing",
+            "other"
+          ]
+        },
+        {
+          "label": "Visibility",
+          "state": "late",
+          "detail": "0 visible, 1 late, 0 unknown for qualifying rows. 0 use an estimated timestamp. Missing or reversed clocks remain unknown.",
+          "groups": [
+            "late",
+            "unknown",
+            "matched"
+          ]
+        },
+        {
+          "label": "Execution",
+          "state": "ok",
+          "detail": "Recorded execution status. Trial windows retain this status.",
+          "groups": []
+        },
+        {
+          "label": "Threshold",
+          "state": "below",
+          "detail": "0 eligible row(s) against a minimum of 1. Only a successful run can produce a modeled match.",
+          "groups": [
+            "matched"
+          ]
+        },
+        {
+          "label": "Alerts",
+          "state": "unmodeled",
+          "detail": "Trial does not predict delivery.",
+          "groups": []
+        },
+        {
+          "label": "Ticket",
+          "state": "unmodeled",
+          "detail": "Trial does not predict ticket creation.",
+          "groups": []
+        }
+      ],
+      "result": "LATE_ARRIVAL",
+      "matched": [],
+      "late": [
+        "EV-01"
+      ],
+      "unknown": [],
+      "missing": [],
+      "other": [
+        "EV-02"
+      ]
+    },
+    {
+      "at": "2026-12-01T10:10:00+00:00",
+      "start": "2026-12-01T10:00:00+00:00",
+      "end": "2026-12-01T10:10:00+00:00",
+      "execution": "ok",
+      "observed_alerts": null,
+      "ticket": null,
+      "prediction": "MATCH",
+      "stages": [
+        {
+          "label": "Window",
+          "state": "complete",
+          "detail": "2 event(s) in (start, end]. Coverage is attested by the importer.",
+          "groups": [
+            "matched",
+            "late",
+            "unknown",
+            "missing",
+            "other"
+          ]
+        },
+        {
+          "label": "Fields",
+          "state": "checked",
+          "detail": "0 unresolved row(s) lack required fields. 1 ruled out by rule filters.",
+          "groups": [
+            "missing",
+            "other"
+          ]
+        },
+        {
+          "label": "Visibility",
+          "state": "visible",
+          "detail": "1 visible, 0 late, 0 unknown for qualifying rows. 0 use an estimated timestamp. Missing or reversed clocks remain unknown.",
+          "groups": [
+            "late",
+            "unknown",
+            "matched"
+          ]
+        },
+        {
+          "label": "Execution",
+          "state": "ok",
+          "detail": "Recorded execution status. Trial windows retain this status.",
+          "groups": []
+        },
+        {
+          "label": "Threshold",
+          "state": "met",
+          "detail": "1 eligible row(s) against a minimum of 1. Only a successful run can produce a modeled match.",
+          "groups": [
+            "matched"
+          ]
+        },
+        {
+          "label": "Alerts",
+          "state": "unmodeled",
+          "detail": "Trial does not predict delivery.",
+          "groups": []
+        },
+        {
+          "label": "Ticket",
+          "state": "unmodeled",
+          "detail": "Trial does not predict ticket creation.",
+          "groups": []
+        }
+      ],
+      "result": "MATCH",
+      "matched": [
+        "EV-01"
+      ],
+      "late": [],
+      "unknown": [],
+      "missing": [],
+      "other": [
+        "EV-02"
+      ]
+    },
+    {
+      "at": "2026-12-01T10:15:00+00:00",
+      "start": "2026-12-01T10:05:00+00:00",
+      "end": "2026-12-01T10:15:00+00:00",
+      "execution": "ok",
+      "observed_alerts": null,
+      "ticket": null,
+      "prediction": "BELOW_THRESHOLD",
+      "stages": [
+        {
+          "label": "Window",
+          "state": "complete",
+          "detail": "0 event(s) in (start, end]. Coverage is attested by the importer.",
+          "groups": [
+            "matched",
+            "late",
+            "unknown",
+            "missing",
+            "other"
+          ]
+        },
+        {
+          "label": "Fields",
+          "state": "empty",
+          "detail": "0 unresolved row(s) lack required fields. 0 ruled out by rule filters.",
+          "groups": [
+            "missing",
+            "other"
+          ]
+        },
+        {
+          "label": "Visibility",
+          "state": "empty",
+          "detail": "0 visible, 0 late, 0 unknown for qualifying rows. 0 use an estimated timestamp. Missing or reversed clocks remain unknown.",
+          "groups": [
+            "late",
+            "unknown",
+            "matched"
+          ]
+        },
+        {
+          "label": "Execution",
+          "state": "ok",
+          "detail": "Recorded execution status. Trial windows retain this status.",
+          "groups": []
+        },
+        {
+          "label": "Threshold",
+          "state": "below",
+          "detail": "0 eligible row(s) against a minimum of 1. Only a successful run can produce a modeled match.",
+          "groups": [
+            "matched"
+          ]
+        },
+        {
+          "label": "Alerts",
+          "state": "unmodeled",
+          "detail": "Trial does not predict delivery.",
+          "groups": []
+        },
+        {
+          "label": "Ticket",
+          "state": "unmodeled",
+          "detail": "Trial does not predict ticket creation.",
+          "groups": []
+        }
+      ],
+      "result": "BELOW_THRESHOLD",
+      "matched": [],
+      "late": [],
+      "unknown": [],
+      "missing": [],
+      "other": []
+    }
+  ],
+  "timeline": [
+    {
+      "id": "EV-01",
+      "time": "2026-12-01T10:01:00+00:00",
+      "available": "2026-12-01T10:08:00+00:00",
+      "ingested": null,
+      "missing": []
+    },
+    {
+      "id": "EV-02",
+      "time": "2026-12-01T10:03:00+00:00",
+      "available": "2026-12-01T10:04:00+00:00",
+      "ingested": null,
+      "missing": []
+    }
+  ],
+  "reason": "Replay uses (start, end]. A match is a prediction, not proof of alert delivery. Missing alerts alone do not establish a gap in the logs.",
+  "diagnostics": {
+    "scope": null,
+    "rules": [
+      {
+        "id": "LAB-001",
+        "profile": "generic",
+        "dependencies": {},
+        "findings": [
+          {
+            "rank": 1,
+            "code": "LATE",
+            "title": "Late visibility",
+            "component": "ingest",
+            "level": "reproduced",
+            "run": 1,
+            "start": "2026-12-01T10:00:00+00:00",
+            "end": "2026-12-01T10:05:00+00:00",
+            "at": "2026-12-01T10:05:00+00:00",
+            "support": "0 visible + 1 late, threshold 1.",
+            "event_ids": [
+              "EV-01"
+            ],
+            "against": [],
+            "limits": [],
+            "check": "Compare receipt and visibility times. Replay a longer window."
+          }
+        ],
+        "validation": {
+          "verdict": "RECOVERED_IN_REPLAY",
+          "reasons": [],
+          "minutes": 10,
+          "recovered": [
+            "EV-01"
+          ],
+          "added": [
+            "EV-01"
+          ],
+          "lost": [],
+          "repeated": [],
+          "unresolved": []
+        }
+      }
+    ],
+    "shared": []
+  },
+  "related_replays": [],
+  "input_sha256": "ca42f2191d9cf3fea543460130cde7e586c27a45965726e85a620bd70d690d28"
+}

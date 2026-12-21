@@ -1,0 +1,77 @@
+# Deny by default. Only these runtime files belong in the build context.
+**
+!LICENSE
+!NOTICE
+!THIRD_PARTY_NOTICES.md
+!adapters.py
+!app.py
+!brief.py
+!engine.py
+!examples/01 Late evidence.json
+!examples/02 Partial coverage.json
+!examples/03 Missing citation.json
+!examples/04 Brute force.json
+!examples/05 Phishing.json
+!examples/06 Control.json
+!extensions.py
+!formats.py
+!handoffs/LAB-001.json
+!quality.py
+!report.css
+!reporting.py
+!requirements-pdf.txt
+!requirements.txt
+!samples/workflow/ClosureLens-Interview.html
+!stage_exchange.py
+!static/app.css
+!static/app.js
+!static/index.html
+!static/interview.css
+!static/interview.html
+!static/interview.js
+!static/workflow.css
+!static/workflow.html
+!static/workflow.js
+!static/workflow.svg
+!workflow/__init__.py
+!workflow/actions.py
+!workflow/api.py
+!workflow/brief.py
+!workflow/core.py
+!workflow/interview.py
+!workflow/queue.py
+!workflow/studies.py
+!workflow/study_actions.py
+!workflow/study_brief.py
+!workflow/upstream/__init__.py
+!workflow/upstream/blockimpact/__init__.py
+!workflow/upstream/blockimpact/engine.py
+!workflow/upstream/blockimpact/scope.py
+!workflow/upstream/exposureledger/__init__.py
+!workflow/upstream/exposureledger/engine.py
+!workflow/upstream/exposureledger/scope.py
+!workflow/upstream/missedsignal/__init__.py
+!workflow/upstream/missedsignal/adapters.py
+!workflow/upstream/missedsignal/diagnostics.py
+!workflow/upstream/missedsignal/engine.py
+!workflow/upstream/missedsignal/sigma_rules.py
+!workflow/upstream/queuetwin/__init__.py
+!workflow/upstream/queuetwin/engine.py
+!workflow/upstream/queuetwin/scope.py
+!workflow/upstream/secondlook/__init__.py
+!workflow/upstream/secondlook/engine.py
+!workflow/upstream/secondlook/extensions.py
+!workflow/upstream/secondlook/scope.py
+!workflow/upstream/shifttrace/__init__.py
+!workflow/upstream/shifttrace/engine.py
+!workflow/upstream/shifttrace/extensions.py
+!workflow/upstream/shifttrace/scope.py
+!workflow/upstream/sightimpact/__init__.py
+!workflow/upstream/sightimpact/engine.py
+!workflow/upstream/sightimpact/scope.py
+!workflow/upstream/sources.json
+!workflow_samples/01-late.json
+!workflow_samples/02-mixed.json
+!workflow_samples/03-clear.json
+!workflow_samples/04-carry.json
+!workflow_samples/05-soc.json

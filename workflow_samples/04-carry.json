@@ -1,0 +1,258 @@
+{
+  "format": "soc-workflow/v1",
+  "workspace": {
+    "tenant": "blue-lab",
+    "detection": {
+      "case_id": "LAB-004",
+      "source": "Entra sign-ins",
+      "profile": "generic",
+      "complete": true,
+      "match": {
+        "outcome": "success"
+      },
+      "threshold": 1,
+      "lookback": 5,
+      "trial": 10,
+      "rows": [
+        {
+          "id": "EV-02",
+          "time": "2026-12-01T10:03:00Z",
+          "available": "2026-12-01T10:04:00Z",
+          "outcome": "failure"
+        }
+      ],
+      "runs": [
+        {
+          "at": "2026-12-01T10:05:00Z",
+          "end": "2026-12-01T10:05:00Z",
+          "status": "ok",
+          "alerts": 0
+        },
+        {
+          "at": "2026-12-01T10:10:00Z",
+          "end": "2026-12-01T10:10:00Z",
+          "status": "ok",
+          "alerts": 0
+        },
+        {
+          "at": "2026-12-01T10:15:00Z",
+          "end": "2026-12-01T10:15:00Z",
+          "status": "ok",
+          "alerts": 0
+        }
+      ]
+    },
+    "review": {
+      "case_id": "LAB-004",
+      "subject": "demo@example.invalid",
+      "policy": "suspicious-login",
+      "start": "2026-12-01T10:00:00Z",
+      "end": "2026-12-01T10:05:00Z",
+      "reviewed": "2026-12-01T10:06:00Z",
+      "as_of": "2026-12-01T10:15:00Z",
+      "evidence": [
+        {
+          "id": "E0",
+          "source": "authentication",
+          "start": "2026-12-01T10:00:00Z",
+          "end": "2026-12-01T10:05:00Z",
+          "received": "2026-12-01T10:06:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "E1",
+          "source": "mfa",
+          "start": "2026-12-01T10:00:00Z",
+          "end": "2026-12-01T10:05:00Z",
+          "received": "2026-12-01T10:06:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "C0",
+          "source": "authentication",
+          "action": "success",
+          "count": 0,
+          "refs": [
+            "E0"
+          ]
+        },
+        {
+          "id": "C1",
+          "source": "mfa",
+          "action": "denied",
+          "count": 0,
+          "refs": [
+            "E1"
+          ]
+        }
+      ],
+      "investigator": "Analyst A"
+    },
+    "shift": {
+      "case_id": "LAB-004",
+      "profile": "sentinel",
+      "tenant": "blue-lab",
+      "as_of": "2026-12-02T13:00:00Z",
+      "commitments": [
+        {
+          "id": "A1",
+          "opened": "S1",
+          "detail": "Confirm travel with user",
+          "due": "2026-12-01T22:00:00Z",
+          "kind": "action"
+        },
+        {
+          "id": "A2",
+          "opened": "S1",
+          "detail": "核實裝置註冊紀錄",
+          "due": "2026-12-02T06:00:00Z",
+          "kind": "action"
+        },
+        {
+          "id": "H1",
+          "opened": "S1",
+          "detail": "Possible account compromise",
+          "due": "2026-12-02T04:00:00Z",
+          "kind": "concern"
+        },
+        {
+          "id": "A3",
+          "opened": "S1",
+          "detail": "Review subsequent sessions",
+          "due": "2026-12-02T16:00:00Z",
+          "kind": "action"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E1",
+          "time": "2026-12-01T06:00:00Z",
+          "received": "2026-12-01T07:00:00Z",
+          "items": [
+            "A1",
+            "H1"
+          ],
+          "source": "sign-in"
+        },
+        {
+          "id": "E2",
+          "time": "2026-12-01T07:00:00Z",
+          "received": "2026-12-01T08:00:00Z",
+          "items": [
+            "A2"
+          ],
+          "source": "inventory"
+        },
+        {
+          "id": "E3",
+          "time": "2026-12-01T12:00:00Z",
+          "received": "2026-12-01T13:00:00Z",
+          "items": [
+            "A2"
+          ],
+          "source": "asset owner"
+        },
+        {
+          "id": "E4",
+          "time": "2026-12-01T18:00:00Z",
+          "received": "2026-12-01T19:00:00Z",
+          "items": [
+            "A3"
+          ],
+          "source": "session log"
+        }
+      ],
+      "shifts": [
+        {
+          "id": "S1",
+          "time": "2026-12-01T08:00:00Z",
+          "owner": "Blue",
+          "acknowledged_by": "Blue",
+          "severity": "high",
+          "state": "investigating",
+          "mentions": [
+            "A1",
+            "H1",
+            "A2",
+            "A3"
+          ],
+          "refs": [
+            "E1",
+            "E2"
+          ],
+          "note": "Suspicious sign-in, verify travel and device."
+        },
+        {
+          "id": "S2",
+          "time": "2026-12-01T16:00:00Z",
+          "owner": "Gold",
+          "acknowledged_by": "Gold",
+          "severity": "high",
+          "state": "investigating",
+          "mentions": [
+            "H1",
+            "A2",
+            "A3"
+          ],
+          "refs": [
+            "E1",
+            "E3"
+          ],
+          "note": "裝置已確認，繼續跟進可疑登入。",
+          "resolutions": [
+            {
+              "item": "A2",
+              "reason": "Asset owner matched registration",
+              "refs": [
+                "E3"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "S3",
+          "time": "2026-12-02T00:00:00Z",
+          "owner": "Slate",
+          "acknowledged_by": null,
+          "severity": "medium",
+          "state": "monitoring",
+          "mentions": [
+            "A3"
+          ],
+          "refs": [
+            "E4"
+          ],
+          "note": "Login issue. Monitor."
+        },
+        {
+          "id": "S4",
+          "time": "2026-12-02T08:00:00Z",
+          "owner": "Mint",
+          "acknowledged_by": "Mint",
+          "severity": "low",
+          "state": "closed",
+          "mentions": [
+            "A3"
+          ],
+          "refs": [
+            "E4"
+          ],
+          "note": "No further action recorded.",
+          "resolutions": [
+            {
+              "item": "A3",
+              "reason": "No further alerts reported",
+              "refs": []
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "history": [],
+  "sha256": "db2d62d1369084a80dc80e07adee81af9fcee76471ed43c2709c09f63fc7262d"
+}

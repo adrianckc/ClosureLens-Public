@@ -1,0 +1,55 @@
+{
+  "case_id": "CL-004",
+  "subject": "demo@example.invalid",
+  "policy": "phishing",
+  "start": "2026-12-01T10:00:00Z",
+  "end": "2026-12-01T10:05:00Z",
+  "reviewed": "2026-12-01T10:06:00Z",
+  "as_of": "2026-12-01T10:15:00Z",
+  "evidence": [
+    {
+      "id": "E0",
+      "source": "mail",
+      "start": "2026-12-01T10:00:00Z",
+      "end": "2026-12-01T10:05:00Z",
+      "received": "2026-12-01T10:06:00Z",
+      "status": "complete",
+      "events": [
+        {
+          "time": "2026-12-01T10:02:00Z",
+          "id": "EV-15",
+          "action": "delivered"
+        }
+      ]
+    },
+    {
+      "id": "E1",
+      "source": "web",
+      "start": "2026-12-01T10:00:00Z",
+      "end": "2026-12-01T10:05:00Z",
+      "received": "2026-12-01T10:06:00Z",
+      "status": "complete",
+      "events": []
+    }
+  ],
+  "claims": [
+    {
+      "id": "C0",
+      "source": "mail",
+      "action": "delivered",
+      "count": 0,
+      "refs": [
+        "E0"
+      ]
+    },
+    {
+      "id": "C1",
+      "source": "web",
+      "action": "clicked",
+      "count": 0,
+      "refs": [
+        "E1"
+      ]
+    }
+  ]
+}

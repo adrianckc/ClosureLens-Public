@@ -1,0 +1,55 @@
+{
+  "MissedSignal": {
+    "commit": "66c1c3e1adf6fa12ba3c4c114dfd33eacad7ed80",
+    "files": {
+      "engine": "b433bc704e089ae3b0dc705a38b732a2ededf2706e38d77a097b115d8c1fb3c2",
+      "adapters": "cefc82644197641c608a5d3baa2e8a348f78a155d49f6044755bd452a24994ea",
+      "diagnostics": "7d224070c1c89fa62b0ace0e8bbf322153e18e50d6a8aec728517f4247650373",
+      "sigma_rules": "528c1d46bc25ce42e7abb1d3caad16e89534c98128517fa87f22d15fc7a555f9"
+    }
+  },
+  "ShiftTrace": {
+    "commit": "e9c76165a46d42625cdfe15655624e7962626a92",
+    "files": {
+      "engine": "d8b87ef5f3bb50b35809ba60d85fb2bcd435ee5f203c3346d1a7057b5ef5bc68",
+      "scope": "23d90a16e7fde0d034697fb17a400bf962d7ee3d0f9a8494fae3a520aa03d6c8",
+      "extensions": "0d2a48e9ca6e272f228d9809ed0592589e03b1e9d132d162681ddfcc2d8ea2c6"
+    }
+  },
+  "BlockImpact": {
+    "commit": "fe2c91e929a7287573bf45c1e8201283728e841a",
+    "files": {
+      "engine": "b06699dae36e9e3f1e93a8f37c628b70eecb2d7f916d9a9346bfac5391080f31",
+      "scope": "23d90a16e7fde0d034697fb17a400bf962d7ee3d0f9a8494fae3a520aa03d6c8"
+    }
+  },
+  "ExposureLedger": {
+    "commit": "79de9fcef113ed01739f1c53c2a910a9b9a39c5f",
+    "files": {
+      "engine": "e4da40df6c02548bc7798fb590099a5d7e47759d23b83ba871d769b47cc8134a",
+      "scope": "23d90a16e7fde0d034697fb17a400bf962d7ee3d0f9a8494fae3a520aa03d6c8"
+    }
+  },
+  "QueueTwin": {
+    "commit": "19b443ad2182fc893e8d5db1fa103760c13678d2",
+    "files": {
+      "engine": "44107ffda5f4dcdc1504a2e8217d742643eefd019051e2e4bbd6ea486c35ef0f",
+      "scope": "23d90a16e7fde0d034697fb17a400bf962d7ee3d0f9a8494fae3a520aa03d6c8"
+    }
+  },
+  "SecondLook": {
+    "commit": "be8759617f39dd940d8aeb4f202955291128fb06",
+    "files": {
+      "engine": "a7c28c44304244a2660a4097d14ceccb2fa84fd64de5935d5a6ab53f03985bf4",
+      "scope": "23d90a16e7fde0d034697fb17a400bf962d7ee3d0f9a8494fae3a520aa03d6c8",
+      "extensions": "db7831c9eefe998a249ef1c57effc218611203e8793efcaba60f87074f7e6d57"
+    }
+  },
+  "SightImpact": {
+    "commit": "31e5133e6cc409e3577c23a357f2678a09e32480",
+    "files": {
+      "engine": "eefa38a349f4dd027e2d316a2c95a47db62a69f31f94235ba3d7e367962bffa1",
+      "scope": "23d90a16e7fde0d034697fb17a400bf962d7ee3d0f9a8494fae3a520aa03d6c8"
+    }
+  }
+}

@@ -1,0 +1,1 @@
+{"name":"closure-lens","private":true,"scripts":{"build":"tsc --noEmit && esbuild app=ui.tsx workflow=Workflow.tsx interview=Interview.tsx --bundle --minify --outdir=static"},"dependencies":{"@types/react":"19.3.4","@types/react-dom":"19.3.0","esbuild":"0.28.2","react":"19.3.1","react-dom":"19.3.1","typescript":"5.9.3"}}

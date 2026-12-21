@@ -1,0 +1,119 @@
+{
+  "format": "soc-workflow/v1",
+  "workspace": {
+    "tenant": "blue-lab",
+    "detection": {
+      "case_id": "LAB-003",
+      "source": "Entra sign-ins",
+      "profile": "generic",
+      "complete": true,
+      "match": {
+        "outcome": "success"
+      },
+      "threshold": 1,
+      "lookback": 5,
+      "trial": 10,
+      "rows": [
+        {
+          "id": "EV-02",
+          "time": "2026-12-01T10:03:00Z",
+          "available": "2026-12-01T10:04:00Z",
+          "outcome": "failure"
+        }
+      ],
+      "runs": [
+        {
+          "at": "2026-12-01T10:05:00Z",
+          "end": "2026-12-01T10:05:00Z",
+          "status": "ok",
+          "alerts": 0
+        },
+        {
+          "at": "2026-12-01T10:10:00Z",
+          "end": "2026-12-01T10:10:00Z",
+          "status": "ok",
+          "alerts": 0
+        },
+        {
+          "at": "2026-12-01T10:15:00Z",
+          "end": "2026-12-01T10:15:00Z",
+          "status": "ok",
+          "alerts": 0
+        }
+      ]
+    },
+    "review": {
+      "case_id": "LAB-003",
+      "subject": "demo@example.invalid",
+      "policy": "suspicious-login",
+      "start": "2026-12-01T10:00:00Z",
+      "end": "2026-12-01T10:05:00Z",
+      "reviewed": "2026-12-01T10:06:00Z",
+      "as_of": "2026-12-01T10:15:00Z",
+      "evidence": [
+        {
+          "id": "E0",
+          "source": "authentication",
+          "start": "2026-12-01T10:00:00Z",
+          "end": "2026-12-01T10:05:00Z",
+          "received": "2026-12-01T10:06:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "E1",
+          "source": "mfa",
+          "start": "2026-12-01T10:00:00Z",
+          "end": "2026-12-01T10:05:00Z",
+          "received": "2026-12-01T10:06:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "C0",
+          "source": "authentication",
+          "action": "success",
+          "count": 0,
+          "refs": [
+            "E0"
+          ]
+        },
+        {
+          "id": "C1",
+          "source": "mfa",
+          "action": "denied",
+          "count": 0,
+          "refs": [
+            "E1"
+          ]
+        }
+      ],
+      "investigator": "Analyst A"
+    },
+    "shift": {
+      "case_id": "LAB-003",
+      "profile": "sentinel",
+      "tenant": "blue-lab",
+      "as_of": "2026-12-01T12:00:00Z",
+      "commitments": [],
+      "evidence": [],
+      "shifts": [
+        {
+          "id": "S1",
+          "time": "2026-12-01T12:00:00Z",
+          "owner": "Blue",
+          "acknowledged_by": "Blue",
+          "severity": "high",
+          "state": "investigating",
+          "mentions": [],
+          "refs": [],
+          "note": "Review incoming ClosureLens findings"
+        }
+      ]
+    }
+  },
+  "history": [],
+  "sha256": "445ab03e5ec954db55d1c6e981b589092fb5e103628948b3d771bda374c804d7"
+}

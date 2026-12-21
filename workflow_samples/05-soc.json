@@ -1,0 +1,1964 @@
+{
+  "format": "soc-workflow/v2",
+  "workspace": {
+    "tenant": "blue-lab",
+    "detection": {
+      "case_id": "LAB-008",
+      "profile": "qradar",
+      "source": "QRadar · Entra sign-in",
+      "complete": true,
+      "rows": {
+        "events": [
+          {
+            "devicetime": 1796119260000,
+            "starttime": 1796119320000,
+            "endtime": 1796119380000,
+            "eventcount": 1,
+            "available": "2026-12-01T10:08:00Z",
+            "result": "success",
+            "id": "AR-11"
+          }
+        ]
+      },
+      "match": {
+        "result": "success"
+      },
+      "lookback": 5,
+      "trial": 10,
+      "runs": "executed,windowEnd,status,alerts,ticket\n2026-12-01T10:05:00Z,2026-12-01T10:05:00Z,ok,0,\n2026-12-01T10:10:00Z,2026-12-01T10:10:00Z,ok,0,\n2026-12-01T10:15:00Z,2026-12-01T10:15:00Z,ok,0,",
+      "run_mapping": {
+        "at": "executed",
+        "end": "windowEnd"
+      },
+      "rule_id": "QR-login",
+      "scope": "Finance",
+      "dependencies": {
+        "ingest": "identity-feed",
+        "scheduler": "qradar-jobs"
+      },
+      "related_rules": [
+        {
+          "case_id": "LAB-008",
+          "profile": "sentinel",
+          "source": "Sentinel · Inbox rule change",
+          "complete": true,
+          "rows": {
+            "tables": [
+              {
+                "name": "PrimaryResult",
+                "columns": [
+                  {
+                    "name": "TimeGenerated",
+                    "type": "datetime"
+                  },
+                  {
+                    "name": "ingestion_time()",
+                    "type": "datetime"
+                  },
+                  {
+                    "name": "available",
+                    "type": "datetime"
+                  },
+                  {
+                    "name": "result",
+                    "type": "string"
+                  },
+                  {
+                    "name": "id",
+                    "type": "string"
+                  }
+                ],
+                "rows": [
+                  [
+                    "2026-12-01T09:42:00Z",
+                    "2026-12-01T09:46:00Z",
+                    "2026-12-01T09:48:00Z",
+                    "forward",
+                    "V1"
+                  ]
+                ]
+              }
+            ]
+          },
+          "match": {
+            "result": "forward"
+          },
+          "lookback": 5,
+          "trial": 10,
+          "runs": "executed,windowEnd,status,alerts,ticket\n2026-12-01T09:45:00Z,2026-12-01T09:45:00Z,ok,0,\n2026-12-01T09:50:00Z,2026-12-01T09:50:00Z,ok,0,",
+          "run_mapping": {
+            "at": "executed",
+            "end": "windowEnd"
+          },
+          "rule_id": "AZ-mailbox",
+          "scope": "Finance",
+          "dependencies": {
+            "ingest": "mail-feed",
+            "scheduler": "sentinel-jobs"
+          }
+        },
+        {
+          "case_id": "LAB-008",
+          "profile": "splunk",
+          "source": "Splunk · Transport",
+          "complete": true,
+          "rows": {
+            "preview": false,
+            "fields": [
+              "_time",
+              "_indextime",
+              "available",
+              "result",
+              "id"
+            ],
+            "rows": [
+              [
+                "1796118420",
+                "1796118480",
+                "2026-12-01T09:49:00Z",
+                "forwarded",
+                "T01"
+              ],
+              [
+                "1796124120",
+                "1796124180",
+                "2026-12-01T11:24:00Z",
+                "forwarded",
+                "T03"
+              ]
+            ]
+          },
+          "match": {
+            "result": "forwarded"
+          },
+          "lookback": 5,
+          "trial": 10,
+          "runs": "executed,windowEnd,status,alerts,ticket\n2026-12-01T09:50:00Z,2026-12-01T09:50:00Z,ok,1,\n2026-12-01T11:25:00Z,2026-12-01T11:25:00Z,ok,1,",
+          "run_mapping": {
+            "at": "executed",
+            "end": "windowEnd"
+          },
+          "rule_id": "SP-forward",
+          "scope": "Finance",
+          "dependencies": {
+            "ingest": "mail-feed",
+            "scheduler": "splunk-jobs"
+          }
+        },
+        {
+          "case_id": "LAB-008",
+          "profile": "elastic",
+          "source": "Elastic · Entra sign-in",
+          "complete": true,
+          "rows": {
+            "hits": {
+              "total": {
+                "value": 1,
+                "relation": "eq"
+              },
+              "hits": [
+                {
+                  "_index": "logs-identity-blue",
+                  "_id": "doc-11",
+                  "_source": {
+                    "@timestamp": "2026-12-01T10:01:00Z",
+                    "event": {
+                      "id": "AR-11",
+                      "ingested": "2026-12-01T10:02:00Z",
+                      "category": [
+                        "authentication"
+                      ],
+                      "outcome": "success"
+                    },
+                    "available": "2026-12-01T10:04:00Z"
+                  }
+                }
+              ]
+            }
+          },
+          "mapping": {
+            "id": "event.id"
+          },
+          "match": {
+            "event.outcome": "success"
+          },
+          "lookback": 5,
+          "trial": 10,
+          "runs": "executed,windowEnd,status,alerts,ticket\n2026-12-01T10:05:00Z,2026-12-01T10:05:00Z,ok,0,\n2026-12-01T10:10:00Z,2026-12-01T10:10:00Z,ok,0,",
+          "run_mapping": {
+            "at": "executed",
+            "end": "windowEnd"
+          },
+          "rule_id": "ES-login",
+          "scope": "Finance",
+          "dependencies": {
+            "ingest": "identity-feed",
+            "scheduler": "elastic-jobs"
+          }
+        }
+      ]
+    },
+    "review": {
+      "case_id": "LAB-008",
+      "subject": "finance@blue.example",
+      "policy": "inbox-rule",
+      "investigator": "Analyst A",
+      "start": "2026-12-01T09:00:00Z",
+      "end": "2026-12-01T15:00:00Z",
+      "reviewed": "2026-12-01T15:05:00Z",
+      "as_of": "2026-12-01T16:00:00Z",
+      "claims": [
+        {
+          "id": "C0",
+          "source": "mailbox",
+          "action": "forward",
+          "count": 0,
+          "refs": [
+            "E0"
+          ]
+        },
+        {
+          "id": "C1",
+          "source": "mail",
+          "action": "forwarded",
+          "count": 1,
+          "refs": [
+            "E1"
+          ]
+        },
+        {
+          "id": "C2",
+          "source": "authentication",
+          "action": "success",
+          "count": 0,
+          "refs": [
+            "E2",
+            "E3"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E0",
+          "source": "mailbox",
+          "start": "2026-12-01T09:00:00Z",
+          "end": "2026-12-01T15:00:00Z",
+          "profile": "sentinel",
+          "received": "2026-12-01T15:15:00Z",
+          "status": "complete",
+          "events": [
+            {
+              "id": "V1",
+              "time": "2026-12-01T09:42:00Z",
+              "action": "forward"
+            }
+          ]
+        },
+        {
+          "id": "E1",
+          "source": "mail",
+          "start": "2026-12-01T09:00:00Z",
+          "end": "2026-12-01T15:00:00Z",
+          "profile": "splunk",
+          "received": "2026-12-01T15:05:00Z",
+          "status": "partial",
+          "events": [
+            {
+              "id": "T01",
+              "time": "2026-12-01T09:47:00Z",
+              "action": "forwarded"
+            }
+          ]
+        },
+        {
+          "id": "E2",
+          "source": "authentication",
+          "start": "2026-12-01T09:00:00Z",
+          "end": "2026-12-01T15:00:00Z",
+          "profile": "qradar",
+          "received": "2026-12-01T15:08:00Z",
+          "status": "complete",
+          "events": [
+            {
+              "id": "AR-11",
+              "time": "2026-12-01T10:01:00Z",
+              "action": "success"
+            }
+          ]
+        },
+        {
+          "id": "E3",
+          "source": "authentication",
+          "start": "2026-12-01T09:00:00Z",
+          "end": "2026-12-01T15:00:00Z",
+          "profile": "elastic",
+          "received": "2026-12-01T15:11:00Z",
+          "status": "complete",
+          "events": [
+            {
+              "id": "AR-11",
+              "time": "2026-12-01T10:01:00Z",
+              "action": "success"
+            }
+          ]
+        }
+      ],
+      "additional_checks": {
+        "authentication": "success"
+      }
+    },
+    "shift": {
+      "case_id": "LAB-008",
+      "profile": "sentinel",
+      "tenant": "blue-lab",
+      "as_of": "2026-12-01T20:00:00Z",
+      "commitments": [],
+      "evidence": [],
+      "shifts": [
+        {
+          "id": "S1",
+          "time": "2026-12-01T16:05:00Z",
+          "owner": "Blue",
+          "acknowledged_by": "Blue",
+          "severity": "high",
+          "state": "investigating",
+          "mentions": [],
+          "refs": [],
+          "note": "Reconcile external deliveries and check the service impact before any action."
+        }
+      ]
+    },
+    "studies": {
+      "ExposureLedger": {
+        "packet": {
+          "format": "soc-study/v1",
+          "tool": "ExposureLedger",
+          "case_id": "MAIL-204",
+          "tenant": "blue-lab",
+          "subject": "finance@blue.example",
+          "case": {
+            "case_id": "MAIL-204",
+            "profile": "sentinel",
+            "mailbox": "finance@blue.example",
+            "internal_domains": [
+              "blue.example"
+            ],
+            "start": "2026-12-01T09:00:00Z",
+            "end": "2026-12-01T15:00:00Z",
+            "as_of": "2026-12-01T16:00:00Z",
+            "history_complete": true,
+            "delay_minutes": 30,
+            "trace_coverage": [
+              {
+                "start": "2026-12-01T09:00:00Z",
+                "end": "2026-12-01T12:00:00Z"
+              },
+              {
+                "start": "2026-12-01T12:45:00Z",
+                "end": "2026-12-01T16:00:00Z"
+              }
+            ],
+            "changes": [
+              {
+                "id": "V1",
+                "rule": "R1",
+                "time": "2026-12-01T09:42:00Z",
+                "op": "enable",
+                "action": "forward",
+                "destination": "review@outside.invalid",
+                "subject_terms": [
+                  "invoice",
+                  "付款"
+                ]
+              },
+              {
+                "id": "V2",
+                "rule": "R2",
+                "op": "enable",
+                "action": "move",
+                "time": "2026-12-01T10:30:00Z",
+                "subject_terms": [
+                  "archive"
+                ]
+              },
+              {
+                "id": "V3",
+                "rule": "R1",
+                "time": "2026-12-01T11:20:00Z",
+                "op": "modify",
+                "action": "redirect",
+                "destination": "review@outside.invalid",
+                "subject_terms": [
+                  "invoice",
+                  "付款"
+                ],
+                "sender_domain": "vendor.example"
+              },
+              {
+                "id": "V4",
+                "rule": "R2",
+                "op": "disable",
+                "time": "2026-12-01T14:00:00Z"
+              },
+              {
+                "id": "V5",
+                "rule": "R1",
+                "op": "disable",
+                "time": "2026-12-01T14:18:00Z"
+              }
+            ],
+            "messages": [
+              {
+                "id": "M01",
+                "time": "2026-12-01T09:41:00Z",
+                "subject": "Invoice 305",
+                "sender": "ar@vendor.example",
+                "mailbox": "finance@blue.example",
+                "recipient": "finance@blue.example"
+              },
+              {
+                "id": "M02",
+                "time": "2026-12-01T09:42:00Z",
+                "subject": "Invoice 305",
+                "sender": "ar@vendor.example",
+                "mailbox": "finance@blue.example",
+                "recipient": "finance@blue.example"
+              },
+              {
+                "id": "M03",
+                "time": "2026-12-01T10:09:00Z",
+                "subject": "付款通知",
+                "sender": "ar@vendor.example",
+                "mailbox": "finance@blue.example",
+                "recipient": "finance@blue.example"
+              },
+              {
+                "id": "M04",
+                "time": "2026-12-01T10:55:00Z",
+                "subject": "Archive",
+                "sender": "ar@vendor.example",
+                "mailbox": "finance@blue.example",
+                "recipient": "finance@blue.example"
+              },
+              {
+                "id": "M05",
+                "time": "2026-12-01T11:10:00Z",
+                "subject": "INVOICE",
+                "sender": "ar@vendor.example",
+                "mailbox": "finance@blue.example",
+                "recipient": "finance@blue.example"
+              },
+              {
+                "id": "M06",
+                "time": "2026-12-01T11:20:00Z",
+                "subject": "Invoice 305",
+                "sender": "ar@vendor.example",
+                "mailbox": "finance@blue.example",
+                "recipient": "finance@blue.example"
+              },
+              {
+                "id": "M07",
+                "time": "2026-12-01T12:15:00Z",
+                "subject": "Invoice 305",
+                "sender": "ar@vendor.example",
+                "mailbox": "finance@blue.example",
+                "recipient": "finance@blue.example"
+              },
+              {
+                "id": "M08",
+                "time": "2026-12-01T12:59:00Z",
+                "subject": "Weekly update",
+                "sender": "ar@vendor.example",
+                "mailbox": "finance@blue.example",
+                "recipient": "finance@blue.example"
+              },
+              {
+                "id": "M09",
+                "time": "2026-12-01T13:15:00Z",
+                "subject": "付款提醒",
+                "sender": "ar@vendor.example",
+                "mailbox": "finance@blue.example",
+                "recipient": "finance@blue.example"
+              },
+              {
+                "id": "M10",
+                "time": "2026-12-01T13:36:00Z",
+                "subject": "Invoice - archive",
+                "sender": "ar@vendor.example",
+                "mailbox": "finance@blue.example",
+                "recipient": "finance@blue.example"
+              },
+              {
+                "id": "M11",
+                "time": "2026-12-01T14:01:00Z",
+                "subject": null,
+                "sender": "ar@vendor.example",
+                "mailbox": "finance@blue.example",
+                "recipient": "finance@blue.example"
+              },
+              {
+                "id": "M12",
+                "time": "2026-12-01T14:18:00Z",
+                "subject": "Invoice 305",
+                "sender": "ar@vendor.example",
+                "mailbox": "finance@blue.example",
+                "recipient": "finance@blue.example"
+              }
+            ],
+            "traces": [
+              {
+                "id": "T01",
+                "time": "2026-12-01T09:47:00Z",
+                "message": "M02",
+                "result": "delivered",
+                "rule": "R1",
+                "revision": "V1",
+                "action": "forward",
+                "destination": "review@outside.invalid"
+              },
+              {
+                "id": "T02",
+                "time": "2026-12-01T10:11:00Z",
+                "message": "M03",
+                "result": "blocked",
+                "rule": "R1",
+                "revision": "V1",
+                "action": "forward",
+                "destination": "review@outside.invalid"
+              },
+              {
+                "id": "T03",
+                "time": "2026-12-01T11:22:00Z",
+                "message": "M06",
+                "result": "delivered",
+                "rule": "R1",
+                "revision": "V3",
+                "action": "redirect",
+                "destination": "review@outside.invalid"
+              },
+              {
+                "id": "T04",
+                "time": "2026-12-01T13:20:00Z",
+                "message": "M09",
+                "result": "deferred",
+                "rule": "R1",
+                "revision": "V3",
+                "action": "redirect",
+                "destination": "review@outside.invalid"
+              },
+              {
+                "id": "T05",
+                "time": "2026-12-01T13:39:00Z",
+                "message": "M10",
+                "result": "blocked",
+                "rule": "R1",
+                "revision": "V3",
+                "action": "redirect",
+                "destination": "review@outside.invalid"
+              }
+            ]
+          },
+          "investigation_id": "LAB-008",
+          "sha256": "efce5b55710491fcfc6d9ac8bcae2ded31a82115907a9cc1fe355f288adeedb2"
+        },
+        "origin": "file",
+        "basis": null,
+        "imports": {}
+      },
+      "BlockImpact": {
+        "packet": {
+          "format": "soc-study/v1",
+          "tool": "BlockImpact",
+          "case_id": "IOC-008",
+          "tenant": "blue-lab",
+          "subject": "finance@blue.example",
+          "case": {
+            "case_id": "IOC-008",
+            "profile": "qradar",
+            "as_of": "2026-12-01T16:00:00Z",
+            "coverage_start": "2026-11-20T16:00:00Z",
+            "coverage_end": "2026-12-01T16:00:00Z",
+            "complete": true,
+            "lookback_days": 7,
+            "review_days": 0,
+            "freshness_days": 14,
+            "indicator": {
+              "kind": "domain",
+              "value": "outside.invalid",
+              "subdomains": false,
+              "issued": "2026-11-27T16:00:00Z",
+              "expires": "2026-12-04T16:00:00Z",
+              "confidence": "high"
+            },
+            "endpoints": [
+              {
+                "id": "ERP-01",
+                "owner": "Payments",
+                "critical": true
+              },
+              {
+                "id": "ERP-02",
+                "owner": "Payments",
+                "critical": true
+              },
+              {
+                "id": "WK-03",
+                "owner": "Support",
+                "critical": false
+              },
+              {
+                "id": "WK-04",
+                "owner": "Design",
+                "critical": false
+              },
+              {
+                "id": "WK-05",
+                "owner": "Support",
+                "critical": false
+              }
+            ],
+            "applications": [
+              {
+                "id": "Invoices",
+                "owner": "Finance",
+                "critical": true
+              },
+              {
+                "id": "Helpdesk",
+                "owner": "Service",
+                "critical": false
+              },
+              {
+                "id": "Media",
+                "owner": "Design",
+                "critical": false
+              },
+              {
+                "id": "Calendar",
+                "owner": "People",
+                "critical": false
+              }
+            ],
+            "exceptions": [
+              {
+                "id": "EX-1",
+                "kind": "domain",
+                "value": "outside.invalid",
+                "start": "2026-11-20T16:00:00Z",
+                "end": "2026-12-03T16:00:00Z"
+              },
+              {
+                "id": "EX-2",
+                "kind": "network",
+                "value": "198.51.100.0/24",
+                "start": "2026-11-20T16:00:00Z",
+                "end": "2026-12-09T16:00:00Z"
+              }
+            ],
+            "connections": [
+              {
+                "id": "C1",
+                "time": "2026-11-24T02:00:00Z",
+                "endpoint": "WK-03",
+                "app": "Helpdesk",
+                "domain": "media.other.example",
+                "count": 7,
+                "result": "allowed",
+                "ip": "192.0.2.15"
+              },
+              {
+                "id": "C2",
+                "time": "2026-11-25T02:00:00Z",
+                "endpoint": "ERP-01",
+                "app": "Invoices",
+                "domain": "outside.invalid",
+                "count": 18,
+                "result": "allowed",
+                "ip": "192.0.2.15"
+              },
+              {
+                "id": "C3",
+                "time": "2026-11-26T02:00:00Z",
+                "endpoint": "ERP-02",
+                "app": "Invoices",
+                "domain": "outside.invalid",
+                "count": 25,
+                "result": "allowed",
+                "ip": "192.0.2.15"
+              },
+              {
+                "id": "C4",
+                "time": "2026-11-27T02:00:00Z",
+                "endpoint": "WK-03",
+                "app": "Helpdesk",
+                "domain": "help.other.example",
+                "count": 5,
+                "result": "allowed",
+                "ip": "192.0.2.15"
+              },
+              {
+                "id": "C5",
+                "time": "2026-11-27T02:00:00Z",
+                "endpoint": "WK-04",
+                "app": "Media",
+                "domain": "media.other.example",
+                "count": 29,
+                "result": "allowed",
+                "ip": "192.0.2.15"
+              },
+              {
+                "id": "C6",
+                "time": "2026-11-28T02:00:00Z",
+                "endpoint": "WK-05",
+                "app": "Calendar",
+                "domain": "sync.other.example",
+                "count": 13,
+                "result": "allowed",
+                "ip": "192.0.2.15"
+              },
+              {
+                "id": "C7",
+                "time": "2026-11-29T02:00:00Z",
+                "endpoint": "ERP-01",
+                "app": "Invoices",
+                "domain": "outside.invalid",
+                "count": 14,
+                "result": "allowed",
+                "ip": "192.0.2.15"
+              },
+              {
+                "id": "C8",
+                "time": "2026-11-30T02:00:00Z",
+                "endpoint": "WK-03",
+                "app": "Helpdesk",
+                "domain": "help.other.example",
+                "count": 5,
+                "result": "denied",
+                "ip": "192.0.2.15"
+              },
+              {
+                "id": "C9",
+                "time": "2026-12-01T02:00:00Z",
+                "endpoint": "WK-04",
+                "app": "Media",
+                "domain": "media.other.example",
+                "count": 8,
+                "result": "allowed",
+                "ip": "192.0.2.15"
+              },
+              {
+                "id": "C10",
+                "time": "2026-12-01T02:00:00Z",
+                "endpoint": "WK-05",
+                "app": "Calendar",
+                "domain": "sync.other.example",
+                "count": 4,
+                "result": "allowed",
+                "ip": "198.51.100.4"
+              }
+            ]
+          },
+          "investigation_id": "LAB-008",
+          "sha256": "c8bb56603e27b9628bbecbf0e91da5b435c0905aa1ff68466eaacb19d6f93459"
+        },
+        "origin": "file",
+        "basis": null,
+        "imports": {}
+      },
+      "SightImpact": {
+        "packet": {
+          "format": "soc-study/v1",
+          "tool": "SightImpact",
+          "case_id": "COVER-008",
+          "tenant": "blue-lab",
+          "subject": "finance@blue.example",
+          "case": {
+            "case_id": "COVER-008",
+            "profile": "splunk",
+            "as_of": "2026-12-01T16:00:00Z",
+            "assets": [
+              {
+                "id": "Payments",
+                "critical": true
+              },
+              {
+                "id": "Sales",
+                "critical": false
+              },
+              {
+                "id": "Lab",
+                "critical": false
+              }
+            ],
+            "sources": [
+              {
+                "id": "Endpoint",
+                "daily_mb": 24000,
+                "ingest_cents": 920,
+                "storage_cents": 12,
+                "fixed_cents": 2000,
+                "assets": [
+                  "Payments",
+                  "Sales",
+                  "Lab"
+                ],
+                "fields": [
+                  "Image",
+                  "CommandLine",
+                  "User",
+                  "DestinationIp",
+                  "DeviceId"
+                ],
+                "sample": 100,
+                "days": 90,
+                "time": "2026-12-01T10:00:00Z",
+                "product": "windows",
+                "category": "process_creation",
+                "table": "DeviceProcessEvents"
+              },
+              {
+                "id": "Firewall",
+                "daily_mb": 14000,
+                "ingest_cents": 450,
+                "storage_cents": 12,
+                "fixed_cents": 2000,
+                "assets": [
+                  "Payments",
+                  "Sales",
+                  "Lab"
+                ],
+                "fields": [
+                  "SourceIp",
+                  "DestinationIp",
+                  "DeviceId",
+                  "Port"
+                ],
+                "sample": 100,
+                "days": 90,
+                "time": "2026-12-01T10:00:00Z",
+                "table": "CommonSecurityLog"
+              },
+              {
+                "id": "Identity",
+                "daily_mb": 3000,
+                "ingest_cents": 900,
+                "storage_cents": 12,
+                "fixed_cents": 2000,
+                "assets": [
+                  "Payments",
+                  "Sales",
+                  "Lab"
+                ],
+                "fields": [
+                  "UserPrincipalName",
+                  "IPAddress",
+                  "ResultType",
+                  "DeviceId"
+                ],
+                "sample": 100,
+                "days": 90,
+                "time": "2026-12-01T10:00:00Z",
+                "table": "SigninLogs"
+              },
+              {
+                "id": "BackupEDR",
+                "daily_mb": 7000,
+                "ingest_cents": 600,
+                "storage_cents": 12,
+                "fixed_cents": 2000,
+                "assets": [
+                  "Payments",
+                  "Sales"
+                ],
+                "fields": [
+                  "Process",
+                  "Arguments",
+                  "DeviceId",
+                  "Account"
+                ],
+                "sample": 0,
+                "days": 30,
+                "time": "2026-12-01T10:00:00Z",
+                "table": "EndpointSummary"
+              }
+            ],
+            "rules": [
+              {
+                "id": "DET-01",
+                "title": "Interpreter execution",
+                "techniques": [
+                  "T1059"
+                ],
+                "assets": [
+                  "Payments",
+                  "Sales",
+                  "Lab"
+                ],
+                "paths": [
+                  [
+                    {
+                      "source": "Endpoint",
+                      "fields": [
+                        "Image",
+                        "CommandLine"
+                      ],
+                      "days": 7,
+                      "sample": 100
+                    }
+                  ],
+                  [
+                    {
+                      "source": "BackupEDR",
+                      "fields": [
+                        "Process",
+                        "Arguments"
+                      ],
+                      "days": 7,
+                      "sample": 100
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": "DET-02",
+                "title": "Outbound activity",
+                "techniques": [
+                  "T1071.001"
+                ],
+                "assets": [
+                  "Payments",
+                  "Sales",
+                  "Lab"
+                ],
+                "paths": [
+                  [
+                    {
+                      "source": "Endpoint",
+                      "fields": [
+                        "DestinationIp"
+                      ],
+                      "days": 1,
+                      "sample": 80
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": "DET-03",
+                "title": "Network activity",
+                "techniques": [
+                  "T1071.001"
+                ],
+                "assets": [
+                  "Payments",
+                  "Sales",
+                  "Lab"
+                ],
+                "paths": [
+                  [
+                    {
+                      "source": "Firewall",
+                      "fields": [
+                        "DestinationIp",
+                        "Port"
+                      ],
+                      "days": 7,
+                      "sample": 60
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": "QR-login",
+                "title": "Account anomalies",
+                "techniques": [
+                  "T1078"
+                ],
+                "assets": [
+                  "Payments",
+                  "Sales",
+                  "Lab"
+                ],
+                "paths": [
+                  [
+                    {
+                      "source": "Identity",
+                      "fields": [
+                        "UserPrincipalName",
+                        "ResultType"
+                      ],
+                      "days": 30,
+                      "sample": 100
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": "DET-05",
+                "title": "Remote access correlation",
+                "techniques": [
+                  "T1021"
+                ],
+                "assets": [
+                  "Payments",
+                  "Sales"
+                ],
+                "paths": [
+                  [
+                    {
+                      "source": "Endpoint",
+                      "fields": [
+                        "DeviceId"
+                      ],
+                      "days": 14,
+                      "sample": 100
+                    },
+                    {
+                      "source": "Identity",
+                      "fields": [
+                        "DeviceId"
+                      ],
+                      "days": 14,
+                      "sample": 100
+                    }
+                  ],
+                  [
+                    {
+                      "source": "BackupEDR",
+                      "fields": [
+                        "DeviceId"
+                      ],
+                      "days": 14,
+                      "sample": 100
+                    },
+                    {
+                      "source": "Identity",
+                      "fields": [
+                        "DeviceId"
+                      ],
+                      "days": 14,
+                      "sample": 100
+                    }
+                  ]
+                ]
+              }
+            ],
+            "scenario": {
+              "Identity": {
+                "days": 7,
+                "sample": 100
+              }
+            },
+            "menu": {
+              "Endpoint": [
+                {
+                  "sample": 100,
+                  "days": 14
+                },
+                {
+                  "sample": 80,
+                  "days": 30
+                },
+                {
+                  "sample": 0,
+                  "days": 30
+                }
+              ],
+              "Firewall": [
+                {
+                  "sample": 60,
+                  "days": 7
+                },
+                {
+                  "sample": 0,
+                  "days": 30
+                }
+              ],
+              "Identity": [
+                {
+                  "sample": 100,
+                  "days": 30
+                },
+                {
+                  "sample": 100,
+                  "days": 7
+                }
+              ],
+              "BackupEDR": [
+                {
+                  "sample": 100,
+                  "days": 14
+                },
+                {
+                  "sample": 0,
+                  "days": 30
+                }
+              ]
+            },
+            "preserve_percent": 90
+          },
+          "investigation_id": "LAB-008",
+          "sha256": "734e95514813b807865d9be797eff1828f337eb09e6865df284706ad4955bb93"
+        },
+        "origin": "file",
+        "basis": null,
+        "imports": {}
+      },
+      "QueueTwin": {
+        "packet": {
+          "format": "soc-study/v1",
+          "tool": "QueueTwin",
+          "case_id": "DESK-901",
+          "tenant": "blue-lab",
+          "subject": "finance@blue.example",
+          "case": {
+            "case_id": "DESK-901",
+            "profile": "qradar",
+            "shifts": [
+              {
+                "id": "Day",
+                "start": "2026-12-01T08:00:00Z",
+                "end": "2026-12-01T12:00:00Z",
+                "l1": 3,
+                "l2": 1
+              },
+              {
+                "id": "Swing",
+                "start": "2026-12-01T12:00:00Z",
+                "end": "2026-12-01T16:00:00Z",
+                "l1": 2,
+                "l2": 1
+              },
+              {
+                "id": "Night",
+                "start": "2026-12-01T16:00:00Z",
+                "end": "2026-12-01T20:00:00Z",
+                "l1": 2,
+                "l2": 1
+              }
+            ],
+            "alerts": [
+              {
+                "id": "Q001",
+                "time": "2026-12-01T08:00:00Z",
+                "severity": "critical",
+                "rule": "identity",
+                "minutes": 12,
+                "l2_minutes": 22
+              },
+              {
+                "id": "Q002",
+                "time": "2026-12-01T08:09:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 18,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q003",
+                "time": "2026-12-01T08:17:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 9,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q004",
+                "time": "2026-12-01T08:24:00Z",
+                "severity": "low",
+                "rule": "network",
+                "minutes": 14,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q005",
+                "time": "2026-12-01T08:33:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 8,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q006",
+                "time": "2026-12-01T08:41:00Z",
+                "severity": "high",
+                "rule": "identity",
+                "minutes": 12,
+                "l2_minutes": 22
+              },
+              {
+                "id": "Q007",
+                "time": "2026-12-01T08:48:00Z",
+                "severity": "low",
+                "rule": "network",
+                "minutes": 18,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q008",
+                "time": "2026-12-01T08:57:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 9,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q009",
+                "time": "2026-12-01T09:05:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 14,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q010",
+                "time": "2026-12-01T09:12:00Z",
+                "severity": "low",
+                "rule": "network",
+                "minutes": 8,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q011",
+                "time": "2026-12-01T09:21:00Z",
+                "severity": "high",
+                "rule": "identity",
+                "minutes": 12,
+                "l2_minutes": 22
+              },
+              {
+                "id": "Q012",
+                "time": "2026-12-01T09:29:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 18,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q013",
+                "time": "2026-12-01T09:36:00Z",
+                "severity": "low",
+                "rule": "network",
+                "minutes": 9,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q014",
+                "time": "2026-12-01T09:45:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 14,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q015",
+                "time": "2026-12-01T09:53:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 8,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q016",
+                "time": "2026-12-01T10:00:00Z",
+                "severity": "high",
+                "rule": "identity",
+                "minutes": 12,
+                "l2_minutes": 22
+              },
+              {
+                "id": "Q017",
+                "time": "2026-12-01T10:09:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 18,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q018",
+                "time": "2026-12-01T10:17:00Z",
+                "severity": "critical",
+                "rule": "mail",
+                "minutes": 9,
+                "l2_minutes": 23
+              },
+              {
+                "id": "Q019",
+                "time": "2026-12-01T10:24:00Z",
+                "severity": "low",
+                "rule": "network",
+                "minutes": 14,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q020",
+                "time": "2026-12-01T10:33:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 8,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q021",
+                "time": "2026-12-01T10:41:00Z",
+                "severity": "high",
+                "rule": "identity",
+                "minutes": 12,
+                "l2_minutes": 22
+              },
+              {
+                "id": "Q022",
+                "time": "2026-12-01T10:48:00Z",
+                "severity": "low",
+                "rule": "network",
+                "minutes": 18,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q023",
+                "time": "2026-12-01T10:57:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 9,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q024",
+                "time": "2026-12-01T11:05:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 14,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q025",
+                "time": "2026-12-01T11:12:00Z",
+                "severity": "low",
+                "rule": "network",
+                "minutes": 8,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q026",
+                "time": "2026-12-01T11:21:00Z",
+                "severity": "high",
+                "rule": "identity",
+                "minutes": 12,
+                "l2_minutes": 22
+              },
+              {
+                "id": "Q027",
+                "time": "2026-12-01T11:29:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 18,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q028",
+                "time": "2026-12-01T11:36:00Z",
+                "severity": "low",
+                "rule": "network",
+                "minutes": 9,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q029",
+                "time": "2026-12-01T11:45:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 14,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q030",
+                "time": "2026-12-01T11:53:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 8,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q031",
+                "time": "2026-12-01T12:00:00Z",
+                "severity": "high",
+                "rule": "identity",
+                "minutes": 12,
+                "l2_minutes": 22
+              },
+              {
+                "id": "Q032",
+                "time": "2026-12-01T12:09:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 18,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q033",
+                "time": "2026-12-01T12:17:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 9,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q034",
+                "time": "2026-12-01T12:24:00Z",
+                "severity": "low",
+                "rule": "network",
+                "minutes": 14,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q035",
+                "time": "2026-12-01T12:33:00Z",
+                "severity": "critical",
+                "rule": "mail",
+                "minutes": 8,
+                "l2_minutes": 23
+              },
+              {
+                "id": "Q036",
+                "time": "2026-12-01T12:41:00Z",
+                "severity": "high",
+                "rule": "identity",
+                "minutes": 12,
+                "l2_minutes": 22
+              },
+              {
+                "id": "Q037",
+                "time": "2026-12-01T12:48:00Z",
+                "severity": "low",
+                "rule": "network",
+                "minutes": 18,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q038",
+                "time": "2026-12-01T12:57:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 9,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q039",
+                "time": "2026-12-01T13:05:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 14,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q040",
+                "time": "2026-12-01T13:12:00Z",
+                "severity": "low",
+                "rule": "network",
+                "minutes": 8,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q041",
+                "time": "2026-12-01T13:21:00Z",
+                "severity": "high",
+                "rule": "identity",
+                "minutes": 12,
+                "l2_minutes": 22
+              },
+              {
+                "id": "Q042",
+                "time": "2026-12-01T13:29:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 18,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q043",
+                "time": "2026-12-01T13:36:00Z",
+                "severity": "low",
+                "rule": "network",
+                "minutes": 9,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q044",
+                "time": "2026-12-01T13:45:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 14,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q045",
+                "time": "2026-12-01T13:53:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 8,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q046",
+                "time": "2026-12-01T14:00:00Z",
+                "severity": "high",
+                "rule": "identity",
+                "minutes": 12,
+                "l2_minutes": 22
+              },
+              {
+                "id": "Q047",
+                "time": "2026-12-01T14:09:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 18,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q048",
+                "time": "2026-12-01T14:17:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 9,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q049",
+                "time": "2026-12-01T14:24:00Z",
+                "severity": "low",
+                "rule": "network",
+                "minutes": 14,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q050",
+                "time": "2026-12-01T14:33:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 8,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q051",
+                "time": "2026-12-01T14:41:00Z",
+                "severity": "high",
+                "rule": "identity",
+                "minutes": 12,
+                "l2_minutes": 22
+              },
+              {
+                "id": "Q052",
+                "time": "2026-12-01T14:48:00Z",
+                "severity": "critical",
+                "rule": "network",
+                "minutes": 18,
+                "l2_minutes": 23
+              },
+              {
+                "id": "Q053",
+                "time": "2026-12-01T14:57:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 9,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q054",
+                "time": "2026-12-01T15:05:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 14,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q055",
+                "time": "2026-12-01T15:12:00Z",
+                "severity": "low",
+                "rule": "network",
+                "minutes": 8,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q056",
+                "time": "2026-12-01T15:21:00Z",
+                "severity": "high",
+                "rule": "identity",
+                "minutes": 12,
+                "l2_minutes": 22
+              },
+              {
+                "id": "Q057",
+                "time": "2026-12-01T15:29:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 18,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q058",
+                "time": "2026-12-01T15:36:00Z",
+                "severity": "low",
+                "rule": "network",
+                "minutes": 9,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q059",
+                "time": "2026-12-01T15:45:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 14,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q060",
+                "time": "2026-12-01T15:53:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 8,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q061",
+                "time": "2026-12-01T16:00:00Z",
+                "severity": "high",
+                "rule": "identity",
+                "minutes": 12,
+                "l2_minutes": 22
+              },
+              {
+                "id": "Q062",
+                "time": "2026-12-01T16:09:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 18,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q063",
+                "time": "2026-12-01T16:17:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 9,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q064",
+                "time": "2026-12-01T16:24:00Z",
+                "severity": "low",
+                "rule": "network",
+                "minutes": 14,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q065",
+                "time": "2026-12-01T16:33:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 8,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q066",
+                "time": "2026-12-01T16:41:00Z",
+                "severity": "high",
+                "rule": "identity",
+                "minutes": 12,
+                "l2_minutes": 22
+              },
+              {
+                "id": "Q067",
+                "time": "2026-12-01T16:48:00Z",
+                "severity": "low",
+                "rule": "network",
+                "minutes": 18,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q068",
+                "time": "2026-12-01T16:57:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 9,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q069",
+                "time": "2026-12-01T17:05:00Z",
+                "severity": "critical",
+                "rule": "mail",
+                "minutes": 14,
+                "l2_minutes": 23
+              },
+              {
+                "id": "Q070",
+                "time": "2026-12-01T17:12:00Z",
+                "severity": "low",
+                "rule": "network",
+                "minutes": 8,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q071",
+                "time": "2026-12-01T17:21:00Z",
+                "severity": "high",
+                "rule": "identity",
+                "minutes": 12,
+                "l2_minutes": 22
+              },
+              {
+                "id": "Q072",
+                "time": "2026-12-01T17:29:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 18,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q073",
+                "time": "2026-12-01T17:36:00Z",
+                "severity": "low",
+                "rule": "network",
+                "minutes": 9,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q074",
+                "time": "2026-12-01T17:45:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 14,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q075",
+                "time": "2026-12-01T17:53:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 8,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q076",
+                "time": "2026-12-01T18:00:00Z",
+                "severity": "high",
+                "rule": "identity",
+                "minutes": 12,
+                "l2_minutes": 22
+              },
+              {
+                "id": "Q077",
+                "time": "2026-12-01T18:09:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 18,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q078",
+                "time": "2026-12-01T18:17:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 9,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q079",
+                "time": "2026-12-01T18:24:00Z",
+                "severity": "low",
+                "rule": "network",
+                "minutes": 14,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q080",
+                "time": "2026-12-01T18:33:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 8,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q081",
+                "time": "2026-12-01T18:41:00Z",
+                "severity": "high",
+                "rule": "identity",
+                "minutes": 12,
+                "l2_minutes": 22
+              },
+              {
+                "id": "Q082",
+                "time": "2026-12-01T18:48:00Z",
+                "severity": "low",
+                "rule": "network",
+                "minutes": 18,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q083",
+                "time": "2026-12-01T18:57:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 9,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q084",
+                "time": "2026-12-01T19:05:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 14,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q085",
+                "time": "2026-12-01T19:12:00Z",
+                "severity": "low",
+                "rule": "network",
+                "minutes": 8,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q086",
+                "time": "2026-12-01T19:21:00Z",
+                "severity": "critical",
+                "rule": "identity",
+                "minutes": 12,
+                "l2_minutes": 22
+              },
+              {
+                "id": "Q087",
+                "time": "2026-12-01T19:29:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 18,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q088",
+                "time": "2026-12-01T19:36:00Z",
+                "severity": "low",
+                "rule": "network",
+                "minutes": 9,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q089",
+                "time": "2026-12-01T19:45:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 14,
+                "l2_minutes": 0
+              },
+              {
+                "id": "Q090",
+                "time": "2026-12-01T19:53:00Z",
+                "severity": "medium",
+                "rule": "mail",
+                "minutes": 8,
+                "l2_minutes": 0
+              }
+            ],
+            "sla_minutes": {
+              "critical": 45,
+              "high": 60,
+              "medium": 90,
+              "low": 180
+            },
+            "scenario": {
+              "staffing": {
+                "Swing": {
+                  "l1": 1,
+                  "l2": 1
+                }
+              },
+              "changes": [
+                {
+                  "rule": "mail",
+                  "start": "2026-12-01T12:00:00Z",
+                  "end": "2026-12-01T16:00:00Z",
+                  "percent": 250
+                }
+              ]
+            },
+            "target_breach_percent": 5,
+            "target_backlog": 5
+          },
+          "investigation_id": "LAB-008",
+          "sha256": "e584ed55ff3c9215562eb8017e6e6ae55b6d2c88f3ab55d0ed7bd274b98dba0c"
+        },
+        "origin": "file",
+        "basis": null,
+        "imports": {}
+      },
+      "SecondLook": {
+        "packet": {
+          "format": "soc-study/v1",
+          "tool": "SecondLook",
+          "case_id": "TRAIN-008",
+          "tenant": "blue-lab",
+          "subject": "finance@blue.example",
+          "case": {
+            "case_id": "TRAIN-008",
+            "profile": "generic",
+            "cue_type": "fatigue",
+            "evidence": [
+              {
+                "id": "O1",
+                "time": "2026-12-01T09:42:00+00:00",
+                "source": "mailbox",
+                "observation": "Recorded action · forward",
+                "zh_hk": "已記錄動作 · forward"
+              },
+              {
+                "id": "O2",
+                "time": "2026-12-01T09:47:00+00:00",
+                "source": "mail",
+                "observation": "Recorded action · forwarded",
+                "zh_hk": "已記錄動作 · forwarded"
+              },
+              {
+                "id": "O3",
+                "time": "2026-12-01T10:01:00+00:00",
+                "source": "authentication",
+                "observation": "Recorded action · success",
+                "zh_hk": "已記錄動作 · success"
+              }
+            ],
+            "trials": [
+              {
+                "id": "P1",
+                "fingerprint": "c3a551781d40b2e4e0a7de5b2a56473e1037efa1ef1b864d9a5e18d3bc97d52c",
+                "arm": "A",
+                "first": {
+                  "choice": "escalate",
+                  "confidence": 70,
+                  "cites": [
+                    "O1",
+                    "O2"
+                  ],
+                  "reason": "A rule change precedes an observed forward."
+                },
+                "second": {
+                  "choice": "investigate",
+                  "confidence": 58,
+                  "cites": [
+                    "O2"
+                  ],
+                  "reason": "Check transport coverage against the observed delivery."
+                }
+              }
+            ]
+          },
+          "investigation_id": "LAB-008",
+          "sha256": "cdf6373225740f72fd58e99b5bd523f03e5663ce45c45da8cbffd10b8d12489b"
+        },
+        "origin": "receipts",
+        "basis": "1158b0a0d66c1218feef7145bc8c45bc2abd7e774e1d7287c052516a0c5d0740",
+        "imports": {}
+      }
+    }
+  },
+  "history": [],
+  "sha256": "439a749b2d63d54c057fb85efd975972465d29e6d10f4244ee9ae4a74ce01635"
+}

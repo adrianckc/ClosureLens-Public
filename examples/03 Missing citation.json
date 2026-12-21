@@ -1,0 +1,49 @@
+{
+  "case_id": "CL-002",
+  "subject": "demo@example.invalid",
+  "policy": "suspicious-login",
+  "start": "2026-12-01T10:00:00Z",
+  "end": "2026-12-01T10:05:00Z",
+  "reviewed": "2026-12-01T10:06:00Z",
+  "as_of": "2026-12-01T10:15:00Z",
+  "evidence": [
+    {
+      "id": "E0",
+      "source": "authentication",
+      "start": "2026-12-01T10:00:00Z",
+      "end": "2026-12-01T10:05:00Z",
+      "received": "2026-12-01T10:06:00Z",
+      "status": "complete",
+      "events": []
+    },
+    {
+      "id": "E1",
+      "source": "mfa",
+      "start": "2026-12-01T10:00:00Z",
+      "end": "2026-12-01T10:05:00Z",
+      "received": "2026-12-01T10:06:00Z",
+      "status": "complete",
+      "events": []
+    }
+  ],
+  "claims": [
+    {
+      "id": "C0",
+      "source": "authentication",
+      "action": "success",
+      "count": 0,
+      "refs": [
+        "invalid"
+      ]
+    },
+    {
+      "id": "C1",
+      "source": "mfa",
+      "action": "denied",
+      "count": 0,
+      "refs": [
+        "E1"
+      ]
+    }
+  ]
+}
