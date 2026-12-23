@@ -1,7 +1,7 @@
 import {createContext, useContext, type ReactNode} from "react"
 import type {Data, Translate} from "./client"
 
-export type Tab="overview"|"detection"|"review"|"analyses"|"shift"|"reports"|"queue"
+export type Tab="overview"|"graph"|"detection"|"review"|"analyses"|"shift"|"reports"|"queue"
 export type Mode="intake"|"trial"|"events"|"evidence"|"claim"|"reviewer"|"decision"|"handover"|"acknowledge"|"resolve"|"clock"|"close"|"attach"|"capacity"|"practice"|"respond"|"plan"|"import_rows"
 export type State={view:Data,document:string,revision:string,history:[string,string][],base?:string}
 export type Locale={zh:boolean,zone:string,tr:Translate,time:(s:string,fmt?:"short"|"day"|"time")=>string,label:(pair:string[])=>string}
@@ -21,6 +21,12 @@ export function useDesk(){
 }
 
 const paths={
+  mail:"M3 5h18v14H3zM3 6l9 7 9-7",
+  database:"M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0M4 6v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0",
+  minus:"M5 12h14",
+  maplist:"M4 5h2M4 12h2M4 19h2M10 5h10m-10 7h10m-10 7h10",
+  search:"M4 10a6.5 6.5 0 1 0 13 0 6.5 6.5 0 1 0-13 0M15.5 15.5 21 21",
+  graph:"M10 5a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M3 18a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M16 18a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M11 7 6.5 15.5M14 7l3.5 8.5M8 18h8",
   present:"M3 4h18v13H3zM12 17v4m-4 0h8M10 7.5l5 3-5 3z",
   play:"M7 4l13 8-13 8z",
   pause:"M8 5v14m8-14v14",
@@ -90,6 +96,7 @@ export function Table({labels,children,caption}:{labels:string[],children:ReactN
 }
 
 export const terms:Record<string,[string,string]>={
+  graph:["Graph","關聯圖"],
   intake:["Import cases","匯入個案"],trial:["Test lookback","試算回溯時間"],events:["Replace event export","更換事件匯出資料"],
   evidence:["Add evidence","補交證據"],claim:["Edit claim","修訂陳述"],reviewer:["Assign investigator","指定調查員"],
   decision:["Record decision","記錄覆核決定"],handover:["Prepare handover","準備交更"],acknowledge:["Accept shift","確認接更"],

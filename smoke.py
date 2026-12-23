@@ -18,6 +18,7 @@ from ui_checks import check
 from workflow_smoke import exercise_workflow
 from analysis_smoke import exercise_analyses
 from interview_smoke import exercise_interview
+from graph_smoke import exercise_graph
 
 
 def fit(page):
@@ -112,6 +113,7 @@ def main():
             with sync_playwright() as pw:
                 browser = pw.chromium.launch(channel=BROWSER, headless=True)
                 try:
+                    exercise_graph(browser, f"http://127.0.0.1:{port}", args.refresh)
                     exercise(browser, f"http://127.0.0.1:{port}", args.refresh)
                     exercise_workflow(browser, f"http://127.0.0.1:{port}", args.refresh)
                     exercise_analyses(browser, f"http://127.0.0.1:{port}", args.refresh)

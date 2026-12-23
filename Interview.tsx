@@ -66,6 +66,7 @@ function Demo({pack}:{pack:Pack}){
   },[popup,step])
 
   const params=new URLSearchParams({case:"05-soc",inspect:tools[step]||"reports",lang:zh?"zh-HK":"en",zone,profile})
+  const graph=new URLSearchParams({case:"05-soc",tab:"graph",lang:zh?"zh-HK":"en",zone})
   const ctx={...lang,...pack,c,step,go,formats:()=>show("formats"),update:(delta:Partial<Choice>)=>choose(prev=>({...prev,...delta}))}
   const restartLabel=tr("Restart demo","重新示範")
   return <Session.Provider value={ctx}>
@@ -103,8 +104,12 @@ function Demo({pack}:{pack:Pack}){
           <div className="eyebrow">
             <span>{wrap?tr(`${opened.length} of ${last} tools viewed`,`已檢視 ${opened.length} / ${last} 個工具`):<>
               {tr("Step","步驟")} {number(step)} / {number(last-1)} <em/> <b>{tools[step]}</b></>}</span>
-            {!pack.reports&&<a data-inspect target="_blank" rel="noopener noreferrer" href={"/workflow?"+params}
-              title={tr("Open the original synthetic case separately","另開原始合成個案")}><Icon id="external" size={15}/>{tr("Inspect original","查看原始個案")}</a>}
+            {!pack.reports&&<div className="demo-links">
+              <a data-demo-graph target="_blank" rel="noopener noreferrer" href={"/workflow?"+graph}
+                title={tr("Open the original case graph separately","另開原始合成個案關聯圖")}><Icon id="graph" size={15}/>{tr("Graph","關聯圖")}</a>
+              <a data-inspect target="_blank" rel="noopener noreferrer" href={"/workflow?"+params}
+                title={tr("Open the original synthetic case separately","另開原始合成個案")}><Icon id="external" size={15}/>{tr("Inspect original","查看原始個案")}</a>
+            </div>}
           </div>
           <h1 id="question" ref={heading} tabIndex={-1}>{title}</h1>
           <View/>

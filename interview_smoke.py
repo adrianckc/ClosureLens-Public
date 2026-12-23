@@ -376,7 +376,7 @@ def exercise_interview(browser, base, refresh=False):
         local = offline.new_page()
         local.clock.install()
         local.goto(package.as_uri(), wait_until="networkidle")
-        assert not local.locator("[data-inspect],[data-portable],[data-ai],[data-report=pdf]").count()
+        assert not local.locator("[data-inspect],[data-demo-graph],[data-portable],[data-ai],[data-report=pdf]").count()
         controls(local)
         local.locator("[data-language]").click()
         local.locator("[data-zone]").click()

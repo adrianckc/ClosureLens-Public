@@ -1,4 +1,4 @@
-# ClosureLens · v1.0
+# ClosureLens · v2.0
 
 [繁體中文](README.zh-HK.md) · [Technical guide](docs/TECHNICAL.md) · [All eight tools](https://github.com/adrianckc/SOC-Investigation-Portfolio) · [License](LICENSE)
 
@@ -8,9 +8,21 @@
 **Offline simulation · 離線模擬**　IBM QRadar · Microsoft Sentinel · Splunk · Elastic<br>
 Synthetic exports only. No live SIEM connection or model is required.
 
+## Interactive Investigation Graph
+
+**Why was a message delivered 14 minutes before the first observed sign-in?** In synthetic case LAB-008, Splunk records a delivery at 09:47 UTC. QRadar and Elastic record the same sign-in at 10:01. Count it once, inspect the earlier Sentinel forwarding rule and identify the second message that still needs corroboration.
+
+Start the dashboard with `docker compose up --build --wait --wait-timeout 120`.
+
+[Open the local graph](http://127.0.0.1:8766/workflow?case=05-soc&tab=graph) · [90-second walkthrough / 中英文示範](INVESTIGATION_GRAPH.md) · [Eight-tool view](samples/workflow/graph-tools.png) · [Masked report](samples/workflow/eight-en.pdf)
+
+![Graph with four synthetic SIEM receipts, three distinct events and two sign-in receipts](samples/workflow/graph-en.png)
+
+Switch between **Evidence** and **Tools** to trace the receipts, inspect the replay or open any of the eight tools. Solid lines show matching records or recorded tasks. Dashed lines show context, simulations or training. Time order alone cannot establish cause. The graph cannot approve closure or change a SIEM.
+
 ## Can we still close the case after new evidence arrives?
 
-Run `docker compose up --build --wait --wait-timeout 120` in this checkout. Open [ClosureLens](http://127.0.0.1:8766) and select **01 Late evidence**. Open the [combined dashboard](http://127.0.0.1:8766/workflow) or the [guided interview](http://127.0.0.1:8766/workflow/interview). All eight engines run in this process. The other seven servers can stay stopped.
+Open [ClosureLens](http://127.0.0.1:8766) and select **01 Late evidence**. Open the [combined dashboard](http://127.0.0.1:8766/workflow) or the [guided interview](http://127.0.0.1:8766/workflow/interview). All eight engines run in this process. The other seven servers can stay stopped.
 
 Compare the 10:06 UTC review with the 10:08 receipt. EV-01 is a sign-in at 10:01. Trace the changed claim back to the evidence ID and check which questions still need an owner.
 

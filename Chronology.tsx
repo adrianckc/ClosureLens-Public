@@ -180,6 +180,7 @@ export function Overview(){
     </section>
     <section className="surface queue">
       <Heading title={tr("Investigation tools","調查工具")+" · "+(m.analyses+3)+" / 8"} meta={tr("Open a result to follow its sources and next action.","選擇分析結果，查看來源及下一步工作。")}>
+        <button data-open-graph onClick={()=>go("graph")}><Icon id="graph"/>{tr("Investigation graph","調查關聯圖")}</button>
         <button className="text-link" onClick={()=>edit("attach")}>{tr("Link files","連結檔案")}<Icon id="plus"/></button>
       </Heading>
       {([

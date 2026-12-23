@@ -53,6 +53,7 @@ export function Reports(){
         </div>
         <div><h3>{tr("Contents","報告內容")} · {zone}</h3>
           <Listing rows={[[tr("State","進度"),label(config.states[v.status])],[tr("Executions","執行次數"),v.metrics.runs],
+           ...(audience==="executive"?[]:[[tr("Graph · unique events","關聯圖 · 獨立事件"),v.graph.events.length] as [string,number]]),
            [tr("Review cutoff","覆核截止"),time(v.as_of)],[tr("Shift cutoff","交更截止"),time(v.shift_as_of)],
            [tr("Open tasks","未完成工作"),v.metrics.open],[tr("Linked analyses","已連結分析"),v.metrics.analyses]]}/>
           {!!v.metrics.analyses&&<p>{Object.keys(v.studies).join(" · ")}</p>}

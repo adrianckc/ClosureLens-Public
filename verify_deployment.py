@@ -95,6 +95,18 @@ def verify(client, pdf=False):
             require(doc.content.startswith(b"%PDF-") and b"%%EOF" in doc.content[-128:], f"PDF {language}")
     require(client.get("/handoff/sample").status_code == 200, "Paired handoff")
     require(client.get("/workflow").status_code == 200, "Workflow")
+    demo = client.get("/workflow/examples/05-soc").raise_for_status().json()
+    graph = demo["view"]["graph"]
+    require(len(graph["events"]) == 3 and graph["replay_links"] == 4, "Investigation graph")
+    require(graph["timing"]["seconds"] == 840 and graph["missing_receipts"] == 1, "Trace matching")
+    require(len({edge[k] for edge in graph["tools"] for k in ("source", "target")}) == 8, "Tool links")
+    require({r["profile"] for r in demo["view"]["evidence"]} == set(CLOCKS), "Offline profiles")
+    for language, title in (("en", "Investigation graph"), ("zh-HK", "調查關聯圖")):
+        payload = {k: demo[k] for k in ("document", "revision")}
+        payload["options"] = dict(language=language, masked=True, local_ai=False)
+        report = client.post("/workflow/reports/html", headers=HEADERS, json=payload).raise_for_status()
+        require(title in report.text and "outside.invalid" not in report.text, "Graph report " + language)
+    print(f"{NAME} / offline graph / eight tools / four profiles / masked reports OK")
     exercise = client.get("/workflow/interview/story").raise_for_status().json()
     require(exercise["story"] and exercise["ai"] is False, "Offline interview")
     require(client.get("/workflow/interview/download").status_code == 200, "Portable interview")

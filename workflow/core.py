@@ -13,6 +13,7 @@ from stage_exchange import checksum, check_scope, decode_file, read_stage
 from .upstream.missedsignal import engine as replay
 from .upstream.shifttrace import engine as shifts
 from .studies import Link, connect, study_views, open_study_tasks
+from .graph import investigation_graph
 
 FORMAT = "soc-workflow/v1"
 EXTENDED = "soc-workflow/v2"
@@ -437,6 +438,7 @@ def analyze(w):
             | {profile for s in studies.values() for profile in s["profiles"]}
         ),
     )
+    view["graph"] = investigation_graph(view)
     return Analysis(w, detection, linked, review, shift, view)
 
 

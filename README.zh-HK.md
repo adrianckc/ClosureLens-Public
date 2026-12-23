@@ -1,4 +1,4 @@
-# ClosureLens · 結案證據覆核
+# ClosureLens v2.0 · 結案證據覆核
 
 [English overview](README.md) · [English technical guide](docs/TECHNICAL.md) · [八個工具的示範及截圖](https://github.com/adrianckc/SOC-Investigation-Portfolio/blob/main/README.zh-HK.md)
 
@@ -7,6 +7,18 @@
 **四平台離線模擬**　IBM QRadar · Microsoft Sentinel · Splunk · Elastic
 
 這是獨立開發的模擬項目。平台名稱代表匯出檔案的格式。所有示範都使用合成資料，毋須 SIEM 帳戶、真實日誌或本機模型。測試只核實已列出的情境，沒有連接正式環境、執行即時查詢或修改保安設定。
+
+## 互動調查關聯圖
+
+**點解郵件比首次觀察到的成功登入早 14 分鐘送達？** 在合成個案 LAB-008，Sentinel 記錄了 17:42 的轉寄規則，Splunk 有 17:47 的送達證據。QRadar 和 Elastic 都記錄了 18:01 的同一次登入。以上均為香港時間。
+
+按下方步驟啟動 Docker 或 Python 後，便可使用本機連結。
+
+[開啟本機關聯圖](http://127.0.0.1:8766/workflow?case=05-soc&tab=graph&lang=zh-HK&zone=HKT) · [90 秒示範及配對原則](INVESTIGATION_GRAPH.md) · [八個工具](samples/workflow/graph-tools.png) · [手機預覽](samples/workflow/graph-mobile.png) · [繁中遮蔽報告](samples/workflow/eight-zh-HK.pdf)
+
+![四平台的離線模擬證據，以及欠缺獨立佐證的郵件和關鍵資產](samples/workflow/graph-zh-HK.png)
+
+選擇「證據」可核對收件紀錄及重播規則。「目的地」顯示 M06 仍欠獨立佐證，以及曾經連線的兩個關鍵資產。切到「工具」可直接打開八個工具的分析。實線表示紀錄配對或已登記工作，虛線表示參考、試算或演練。時間先後不足以證明因果，關聯圖不能批准結案或修改 SIEM。
 
 ## 收到補充證據後，仍然可以結案嗎？
 

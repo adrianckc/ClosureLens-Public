@@ -205,6 +205,7 @@ def mailbox_summary(c, result, review, proof):
                     receipts.setdefault((event.id, event.time), set()).add(r.id)
     traces = {t.id: t for t in c.traces}
     domains = {}
+    deliveries = {}
     matched = set()
     linked_receipts = set()
     rows = []
@@ -220,6 +221,13 @@ def mailbox_summary(c, result, review, proof):
                 if t.result != "delivered":
                     continue
                 domains.setdefault(t.destination.split("@")[-1], set()).add(row["id"])
+                # Keep the transport clock distinct from the time the mailbox received the message.
+                deliveries[ref] = dict(
+                    trace=ref,
+                    message=row["id"],
+                    time=t.time.isoformat(),
+                    domain=t.destination.split("@")[-1],
+                )
                 if (ref, t.time) in receipts:
                     matched.add(ref)
                     linked_receipts.update(receipts[ref, t.time])
@@ -258,6 +266,7 @@ def mailbox_summary(c, result, review, proof):
         unmatched=context.unmatched,
         complete=c.history_complete,
         rows=rows,
+        deliveries=list(deliveries.values()),
         corroborated=len(matched),
         receipts=sorted(linked_receipts),
         domains=[dict(domain=d, delivered=len(ids)) for d, ids in sorted(domains.items())],

@@ -366,7 +366,7 @@ def exercise_workflow(browser, base, refresh=False):
             page.wait_for_selector('html[lang="zh-HK"]')
         for width in (320, 390, 768, 1280):
             page.set_viewport_size({"width": width, "height": 880})
-            for name in ("overview", "detection", "review", "analyses", "shift", "reports"):
+            for name in ("overview", "graph", "detection", "review", "analyses", "shift", "reports"):
                 stage(page, name)
                 page.wait_for_function(
                     "!document.querySelector('.tracks') || document.querySelector('.tracks').scrollWidth <= document.querySelector('.tracks').clientWidth+1"
@@ -410,5 +410,5 @@ def exercise_workflow(browser, base, refresh=False):
     assert not errors, errors
     page.close()
     print(
-        "Workflow checks OK · 7 views, 4 widths, 2 languages, HTML/PDF, transfers, local closure, SIEM intake, queue"
+        "Workflow checks OK · 8 views, 4 widths, 2 languages, HTML/PDF, transfers, local closure, SIEM intake, queue"
     )

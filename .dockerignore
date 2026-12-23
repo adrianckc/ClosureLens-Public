@@ -38,6 +38,7 @@
 !workflow/api.py
 !workflow/brief.py
 !workflow/core.py
+!workflow/graph.py
 !workflow/interview.py
 !workflow/queue.py
 !workflow/studies.py

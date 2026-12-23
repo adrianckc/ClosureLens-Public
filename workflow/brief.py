@@ -284,6 +284,50 @@ def workflow_brief(view, options):
     if view["studies"]:
         summary += overview(view["studies"], tr, checks, m["study_work"])
         sections.extend(analysis_pages(view["studies"], tr, clock))
+    graph = view["graph"]
+    title = tr("Investigation graph", "調查關聯圖")
+    events = graph["events"]
+    timing = graph["timing"]
+    if timing:
+        def event_clock(index):
+            node = events[index]
+            receipt = view["evidence"][node["refs"][0]]
+            return clock(receipt["rows"][node["row"]]["time"])
+
+        seconds = timing["seconds"]
+        if seconds > 0:
+            gap = (
+                tr(f"{int(seconds // 60)} min", f"{int(seconds // 60)} 分鐘")
+                if seconds % 60 == 0
+                else tr(f"{seconds} s", f"{seconds} 秒")
+            )
+            summary += tr(
+                f" The first paired delivery preceded the first observed sign-in by {gap}. Check earlier sessions.",
+                f"首筆配對送達紀錄比首個觀察到的登入早 {gap}，請核對更早的工作階段。",
+            )
+        title += tr(" · Time order alone cannot prove cause", " · 先後次序不能證明因果")
+        columns = [
+            tr("First paired delivery", "首筆配對送達"),
+            tr("First observed sign-in", "首筆成功登入"),
+            tr("Events", "事件"),
+            tr("Replay links", "重播配對"),
+            tr("Unpaired mail", "未配對郵件"),
+        ]
+        values = [
+            event_clock(timing["delivery"]), event_clock(timing["login"]),
+            len(events), graph["replay_links"], graph["missing_receipts"],
+        ]
+    else:
+        columns = [
+            tr("Linked tools", "已連結工具"), tr("Unique events", "獨立事件"),
+            tr("Replay links", "重播配對"), tr("Ambiguous joins", "配對有歧義"),
+            tr("Unpaired mail", "未配對郵件"),
+        ]
+        values = [
+            m["analyses"] + 3, len(events), graph["replay_links"],
+            graph["ambiguous"], graph["missing_receipts"] if "ExposureLedger" in view["studies"] else "—",
+        ]
+    sections[1].append((title, columns, [values]))
     return dict(
         title=tr("SOC investigation workflow", "SOC 調查流程"),
         summary=summary,

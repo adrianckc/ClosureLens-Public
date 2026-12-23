@@ -1,6 +1,12 @@
-# ClosureLens technical guide
+# ClosureLens v2.0 technical guide
 
 [Overview](../README.md) · [繁體中文](../README.zh-HK.md) · [Portfolio](https://github.com/adrianckc/SOC-Investigation-Portfolio)
+
+## Interactive Investigation Graph
+
+Open the [graph walkthrough](../INVESTIGATION_GRAPH.md) for matching rules and a bilingual demo. [The server](../workflow/graph.py) builds a read-only projection from the validated case. [The dashboard](../InvestigationGraph.tsx) follows references into the existing evidence, replay and study views. There is no separate graph database. Opening a saved case recalculates the graph. The masked technical report preserves aggregate counts and times without including the raw identifiers.
+
+Run `python -m unittest test_graph` to check evidence boundaries, uncertain matches, saved case compatibility and bilingual output. The standard browser suite includes [graph navigation and responsive checks](../graph_smoke.py). The [deployment verifier](../verify_deployment.py) checks the bundled graph with AI disabled.
 
 ## Can we still close the case after new evidence arrives?
 

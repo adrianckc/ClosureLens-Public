@@ -8,7 +8,7 @@ from quality import Statement, Decision, Gap, audit, merge_gaps, trail, detectio
 
 NAME = "ClosureLens"
 PORT = 8766
-RELEASE = "1.0.0"
+RELEASE = "2.0.0"
 
 POLICIES = {
     "suspicious-login": {"authentication": "success", "mfa": "denied"},

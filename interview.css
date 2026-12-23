@@ -84,7 +84,8 @@ small{font-size:14px;color:var(--dim)}
 .mobile-nav,.portable-mobile{display:none}
 main{width:100%;max-width:1180px;margin:0 auto;display:flex;flex-direction:column;padding:clamp(26px,4vh,54px) clamp(30px,4.65vw,78px) 0;overflow-wrap:anywhere}
 .chapter{display:flex;flex-direction:column;flex:1;animation:arrive .22s ease-out}
-.eyebrow{justify-content:space-between;gap:8px;min-height:24px;font-size:14px}
+.eyebrow{justify-content:space-between;gap:8px;min-height:24px;font-size:14px;flex-wrap:wrap}
+.demo-links{display:flex;gap:14px;align-items:center}
 .eyebrow>span{gap:13px;letter-spacing:.35px;color:var(--dim);text-transform:uppercase}
 .eyebrow b{font:600 15px/1.3 "Segoe UI",Arial,sans-serif;color:var(--accent);text-transform:none;letter-spacing:0}
 .eyebrow em{height:1px;width:23px;background:#416074}

@@ -3,6 +3,7 @@ import {createRoot} from "react-dom/client"
 import {download,type Data} from "./client"
 import {Workspace,Icon,Tag,locale,stateMood,terms,type Desk,type State,type Mode,type Tab} from "./DeskShared"
 import {Overview} from "./Chronology"
+import {InvestigationGraph} from "./InvestigationGraph"
 import {Detection} from "./DeskDetection"
 import {Review} from "./DeskReview"
 import {Handover} from "./DeskHandover"
@@ -43,6 +44,11 @@ function Workflow(){
       const choice=query.get("case")||""
       const initial=Object.hasOwn(cfg.samples,choice)?choice:"05-soc"
       const item=await get("examples/"+initial)
+      if(query.get("tab")==="graph"){
+        setTab("graph")
+        setZh(query.get("lang")==="zh-HK")
+        setZone(query.get("zone")==="HKT"?"HKT":"UTC")
+      }
       if(choice==="05-soc"&&query.has("inspect")){
         // A demo can open the original exercise, never supply a workspace or apply changes.
         const tool=query.get("inspect")||""
@@ -111,7 +117,7 @@ function Workflow(){
     setNotice(tr("Snapshot download requested. Keep the unmasked file private.","已要求下載快照。請妥善保管未遮蔽的檔案。"))
   }
   const ctx:Desk={...lang,config,v,snap,tab,rule,run,focus,busy,scenario,go,edit,operate,choose:(r,i=0)=>setSelected([r,i])}
-  const nav:Tab[]=["overview","detection","review","analyses","shift","reports","queue"]
+  const nav:Tab[]=["overview","graph","detection","review","analyses","shift","reports","queue"]
   const next:Tab=v.status==="closed"?"reports":(["assigned","handover","accept","approved"].includes(v.status)?"shift":v.mail_hold?"analyses":"review")
   const action=next==="reports"?tr("Export report","匯出報告"):next==="shift"?tr("View handover","檢視交更"):next==="analyses"?tr("Check deliveries","核對送達紀錄"):tr("Review evidence","覆核證據")
   const counters:Partial<Record<Tab,number>>=tab==="queue"?{queue:board?.rows.length}:{detection:v.metrics.rules,review:v.failed.length,analyses:v.metrics.analyses,shift:v.metrics.open+v.pending.length,queue:board?.rows.length}
@@ -153,7 +159,7 @@ function Workflow(){
           {label(terms[id])}{!!counters[id]&&<span>{counters[id]}</span>}</button>)}</nav>
       {error&&<div role="alert" className="notice error">{error}<button className="text-link" onClick={()=>setError("")}>{tr("Dismiss","關閉")}</button></div>}
       <div className="workspace" key={snap.revision+tab}>
-        {tab==="overview"?<Overview/>:tab==="detection"?<Detection/>:tab==="review"?<Review/>:tab==="analyses"?<Analyses/>:tab==="shift"?<Handover/>:tab==="queue"?<Queue board={board} load={setBoard}/>:<Reports/>}
+        {tab==="overview"?<Overview/>:tab==="graph"?<InvestigationGraph/>:tab==="detection"?<Detection/>:tab==="review"?<Review/>:tab==="analyses"?<Analyses/>:tab==="shift"?<Handover/>:tab==="queue"?<Queue board={board} load={setBoard}/>:<Reports/>}
       </div>
       <footer><span><Icon id="shield" size={15}/>{tr("Local file · No SIEM writes","本機檔案 · 不寫入 SIEM")} · {config.ai?tr("AI optional","AI 可選"):tr("AI off","AI 已停用")}</span>
         {tab!=="queue"&&<span>{tr("Shift cutoff","交更截至")} {time(v.shift_as_of)} {zone}　·　{snap.revision.slice(0,10)}</span>}</footer>
