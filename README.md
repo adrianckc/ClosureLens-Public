@@ -1,4 +1,4 @@
-# ClosureLens · 2.1.0rc1
+# ClosureLens · 2.1.0rc2
 
 [繁體中文](README.zh-HK.md) · [Technical guide](docs/TECHNICAL.md) · [All eight tools](https://github.com/adrianckc/SOC-Investigation-Portfolio) · [License](LICENSE)
 
@@ -8,7 +8,7 @@
 **Offline simulation · 離線模擬**　IBM QRadar · Microsoft Sentinel · Splunk · Elastic<br>
 Synthetic exports only. No live SIEM connection or model is required.
 
-**Release candidate 1 · source-available under [PolyForm Noncommercial 1.0.0](LICENSE).** Run the commands from the root of this checkout or the extracted source archive. The independent review engine is new in 2.1.
+**Release candidate 2 · source-available under [PolyForm Noncommercial 1.0.0](LICENSE).** [RC2](CHANGELOG.md) hardens report labels and the interview link. The evidence rules and dependencies are unchanged from RC1. Run the commands from the root of this checkout or the extracted source archive.
 
 ## Reproduce a changed verdict
 

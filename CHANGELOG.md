@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.1.0rc2 · Release candidate 2 (v2.1.0-rc.2)
+
+### Report and interview safeguards
+
+- Encode the report language and time zone as text when rendering HTML. The API still rejects unsupported values. The same renderer prepares the printable reports.
+- Keep the interview link in English or Hong Kong Traditional Chinese, with UTC or HKT. Unexpected time zone selections fall back to UTC. The workflow now builds the query with `URLSearchParams`.
+- [PR #2](https://github.com/adrianckc/ClosureLens-Public/pull/2) adds checks for both behaviours. The release refreshes the bilingual report examples and portable interview demo.
+
+### Upgrading from RC1
+
+Use a fresh RC2 directory so the application and bundled browser files stay together. For Docker, run `docker compose up --build` from that directory after stopping the earlier instance. No changes to dependencies, case format or evidence rules are required. Existing downloads retain their original contents. Export a new report with RC2 if needed.
+
+### 香港繁體中文
+
+RC2 會將報告的語言和時區標籤當作純文字輸出。工作流程開啟面試示範時會保留中英文及 UTC 或 HKT 選擇，遇到不支援的時區則採用 UTC。今次亦更新了相關回歸測試、中英文報告範例和離線面試示範。
+
+請將 RC2 解壓到新目錄，避免混用兩個版本的程式和瀏覽器檔案。Docker 用戶請先停止舊版本，再於新目錄執行 `docker compose up --build`。相依套件、個案格式及證據覆核規則維持不變。如需使用新版報告，請重新匯出並保留舊檔。
+
 ## 2.1.0rc1 · Release candidate 1 (v2.1.0-rc.1)
 
 ### Evidence review
