@@ -1,0 +1,37 @@
+name: Report a reproducible problem
+description: Report a setup or review result using built-in synthetic cases only.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For security concerns follow [SECURITY.md](https://github.com/adrianckc/ClosureLens-Public/blob/main/SECURITY.md) privately.
+        Use only synthetic inputs. Do not include real logs, attachments, screenshots, secrets or personal details.
+  - type: input
+    id: environment
+    attributes:
+      label: Revision, OS and runtime
+      description: Give the release or commit, OS, Python or Compose version and AI on/off. Omit hostnames.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps from a clean start
+      description: Name the built-in case, exact command or UI steps, language and first failing step.
+    validations:
+      required: true
+  - type: textarea
+    id: comparison
+    attributes:
+      label: Expected and observed behavior
+      description: Include expected and actual counts or a short sanitized error category. Explain the effect on review.
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Privacy check
+      options:
+        - label: This report only uses synthetic material and contains no sensitive information.
+          required: true

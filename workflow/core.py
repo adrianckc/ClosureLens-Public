@@ -2,11 +2,13 @@
 
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from itertools import pairwise
 import json
 from typing import Literal
 
 from pydantic import Field, StrictBool
 
+from closurelens_review.quality import reviewer_key
 from engine import Case as ReviewCase, analyze as review_case
 from formats import PROFILES, Strict
 from stage_exchange import checksum, check_scope, decode_file, read_stage
@@ -90,7 +92,7 @@ def unpack(document):
     if checksum(snapshot.model_dump(exclude={"sha256"})) != snapshot.sha256:
         raise ValueError("Workflow checksum mismatch. Reopen the original snapshot.")
     history = snapshot.history
-    if any(a.after != b.before for a, b in zip(history, history[1:])):
+    if any(a.after != b.before for a, b in pairwise(history)):
         raise ValueError("Workflow history is discontinuous")
     if history and history[-1].after != checksum(snapshot.workspace.model_dump()):
         raise ValueError("The current input differs from the last recorded step")
@@ -275,7 +277,7 @@ def closure_state(case, head, approved, shift, status):
     return "recheck" if approved < last.time else status
 
 
-def analyze(w):
+def analyze(w, *, include_trace=False):
     subject = w.review.get("subject")
     case_ids = [
         check_scope(name, case, w.tenant, subject)
@@ -310,7 +312,7 @@ def analyze(w):
     mail_hold = bool(mailbox and mailbox.hold)
     if mailbox:
         linked["mail_context"] = mailbox.model_dump(mode="json")
-    review = review_case(linked)
+    review = review_case(linked, include_trace=include_trace)
     review["input_sha256"] = checksum(linked)
     failed = sorted(gate for gate, ok in review["gates"].items() if not ok)
     covered = gate_work(dict(shift, commitments=w.shift["commitments"]), failed)
@@ -369,7 +371,7 @@ def analyze(w):
     progress = status(failed, state, shift, pending, acknowledged)
     if mail_hold and progress in ("review", "approved", "handover"):
         progress = "mail"
-    if deferred and progress in ("review", "approved", "assigned"):
+    if any(review["review"]["holds"].values()) and progress in ("review", "approved", "assigned"):
         progress = "evidence"
     if state == "approve":
         progress = closure_state(
@@ -391,7 +393,9 @@ def analyze(w):
         study_tasks=linked_tasks,
         mail_hold=mail_hold,
         can_approve=bool(
-            case.investigator.strip() and not (review["blockers"] or failed or deferred or shift["hold"])
+            reviewer_key(case.investigator) and not (
+                review["blockers"] or failed or any(review["review"]["holds"].values()) or shift["hold"]
+            )
         ),
         start=case.start.isoformat(),
         end=case.end.isoformat(),

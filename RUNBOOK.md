@@ -12,6 +12,22 @@ On Linux or macOS use `.venv/bin/python` instead. For the remaining examples use
 
 The [eight-tool SOC dashboard](http://127.0.0.1:8766/workflow) is part of this same service. The [LAB-008 walkthrough](EIGHT_TOOLS.md) needs only this checkout. When updating an older environment, rerun the pinned requirements installation. The [workflow guide](WORKFLOW.md) covers stage exchange, native export, case queue, reports and verification steps. The other checkouts are only needed for [cross-repository comparisons](INTEGRATION.md#engine-provenance-and-checks).
 
+## First run checks
+
+Start from the [three-step install](README.md#reproduce-a-changed-verdict). Use that same interpreter in place of `python` below, or activate the environment. Do not reuse a production environment. Leave both model variables unset for the exercises.
+
+| Symptom | Safe check |
+| --- | --- |
+| Missing module, broken dependency or old result | Run `python -V` and `python -m pip check`. Use a fresh venv and the requirements in this checkout. On Linux install your distribution's venv support if missing. On Windows call the venv executable directly. |
+| Registry or proxy blocked | Use an approved local wheelhouse for the matching OS and Python with `python -m pip install --no-index --find-links WHEELS -r requirements.txt`. Keep TLS validation enabled. If already installed, uv can install the same pins into the selected venv with `uv pip install --python .venv/Scripts/python.exe -r requirements.txt` on Windows. |
+| Console launcher fails inside a Windows sandbox | Try a short, writable local temp path for that process and create a fresh venv. Compare `python -m closurelens_review` with the installed console entry point. Do not weaken endpoint protection. |
+| Port already taken | For Python use `python app.py --port 18766`. For Compose set `CLOSURELENS_PORT=18766` in the shell. Use the same loopback port in the browser and deployment check. |
+| Rejected import or HTTP 422 | Validate a UTF-8 JSON object, unique keys, finite numbers, mapped column names even for an empty CSV, visible IDs, explicit query status and timestamps with offsets. Do not infer a successful search from an error page. |
+| Source complete but claim still blocked | Compare `trace.missing.citation_intervals`, `invalid_refs`, `uncited`, confirmed gaps and `review.holds`. Never move the cutoff merely to clear a warning. |
+| Missing PDF renderer or CJK glyphs | Use the masked HTML first. Check the [optional browser setup](docs/TECHNICAL.md#verification) and fonts before trying PDF. Browser checks are separate from the CLI tests. |
+
+See [JSON and CSV replay](docs/REPLAY.md) for a one-row control. 核對 Python 環境及套件後，先用內置合成個案重現。收到 422 時，請檢查時區、引用編號、欄名及查詢狀態。切勿把失敗的查詢當作零結果。
+
 ## Import contract
 
 Open **SIEM import**, choose the destination, then choose the source profile. Review the displayed fields and the case scope. Use UTF-8 CSV, JSON or JSONL. Map canonical names to source columns, for example `{"id":"RecordId","time":"EventTime"}` when those fields are in the destination. Literal keys take precedence over dotted paths. Keep offsets in ISO timestamps. Epoch seconds and modern milliseconds are supported for the designated clock. For lists in CSV use `|`. Boolean strings must be `true` or `false`.
@@ -67,6 +83,17 @@ The browser test needs the optional PDF environment. It starts and stops its own
 For [interview mode](EIGHT_TOOLS.md#interactive-interview-mode), open `/workflow/interview` or use **Save offline demo** on desktop. On smaller screens the download is under **Wrap-up**. To regenerate the portable HTML after an intentional source change, run `npm run build` then `python interview.py build`. This overwrites only `samples/workflow/ClosureLens-Interview.html`. Run `python interview.py check`, the tests and the browser exercise again. The portable file embeds the reviewed sample, reports, CSS, JS and third-party notices. Changes to the active dashboard case cannot customize it.
 
 `GET /health/live` and `GET /health/ready` verify process and sample readiness. `GET /schema` describes inputs. `POST /analyze` accepts a case. `POST /import` accepts `case` and `upload` with `target`, `profile`, text `data` and optional `mapping`, `settings`, `path` or `table`. `POST /reports/html` and `/reports/pdf` accept `case` and `options`. POST requests need `Content-Type: application/json` and `X-Local-Review: 1`. Keep the entire body under 4 MB. Browser requests must originate on the same loopback host and port.
+
+## Reproducible local benchmark
+
+```sh
+python benchmark.py --repeats 5
+python benchmark.py --compact --repeats 5
+```
+
+Use the same machine, Python build and dependency set. Compare input hashes first. The six examples check the expected blocker counts. Each timed case has two copies of the same synthetic events across QRadar and Elastic profiles. Exactly half the rows are distinct. The claimed positive count is correct. A required indicator still blocks the review and no decision is recorded.
+
+The default sizes are 200, 2,000 and 20,000 input rows. The harness warms once and checks every repeated output. It reports raw samples and median wall time for `analyze`, plus one separate tracemalloc peak and compact JSON byte counts. The peak excludes process, browser and native allocations. No I/O, export parsing, HTTP, AI or PDF time is included. Compact mode skips only the trace index. High timing variance merits another quiet run, never a claim of production throughput.
 
 ## 香港使用提示
 

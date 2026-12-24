@@ -22,3 +22,6 @@ tmp/
 .pytest_cache/
 playwright-report/
 test-results/
+build/
+dist/
+*.egg-info/

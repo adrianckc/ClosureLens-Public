@@ -104,6 +104,11 @@ def workflow_brief(view, options):
         checks["recheck"] = tr(
             "Obtain a new independent decision on the current case.", "請獨立覆核人就最新個案重新作決定。"
         )
+    if view["decision"]["holds"]["gaps"]:
+        checks["gap_cutoff"] = tr(
+            "Advance the cutoff to review pending gap confirmations before approval.",
+            "批准前請推進覆核截點，核對尚未納入的缺口確認紀錄。",
+        )
     if m["deferred"]:
         checks["cutoff"] = tr(
             "Reassess the receipts outside this review cutoff before approval.",
@@ -342,6 +347,6 @@ def workflow_brief(view, options):
         limit=tr(
             "Replay is context only. A score cannot authorize closure. Times are retained. No changes were sent to any SIEM or ticketing system.",
             "重播只供參考。分數不能代替人工結案批准。報告保留時間，沒有向 SIEM 或工單系統發出變更。",
-        ),
+        ) + (" " + checks["gap_cutoff"] if "gap_cutoff" in checks else ""),
         sections=sections,
     )

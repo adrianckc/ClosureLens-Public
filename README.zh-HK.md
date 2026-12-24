@@ -1,4 +1,4 @@
-# ClosureLens v2.0 · 結案證據覆核
+# ClosureLens 2.1.0rc1 · 結案證據覆核
 
 [English overview](README.md) · [English technical guide](docs/TECHNICAL.md) · [八個工具的示範及截圖](https://github.com/adrianckc/SOC-Investigation-Portfolio/blob/main/README.zh-HK.md)
 
@@ -7,6 +7,32 @@
 **四平台離線模擬**　IBM QRadar · Microsoft Sentinel · Splunk · Elastic
 
 這是獨立開發的模擬項目。平台名稱代表匯出檔案的格式。所有示範都使用合成資料，毋須 SIEM 帳戶、真實日誌或本機模型。測試只核實已列出的情境，沒有連接正式環境、執行即時查詢或修改保安設定。
+
+**首個候選版本（RC1）**，沿用 [PolyForm Noncommercial 1.0.0](LICENSE) 源碼可閱授權。請在原始碼目錄或解壓後的根目錄執行指令。2.1 新增可獨立安裝的覆核核心。
+
+## 三步重現一次改判
+
+使用 Python 3.12 或 3.14，在新目錄執行以下指令。首次安裝需要下載套件或使用已準備好的本機套件庫，之後可離線運行。
+
+**Windows PowerShell**
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe app.py "examples/01 Late evidence.json"
+```
+
+**Linux**
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python app.py "examples/01 Late evidence.json"
+```
+
+預期有 **1 項陳述獲支持、1 項改判、2 個阻礙結案的原因**。10:01 UTC 的登入紀錄到 10:08 才收到，推翻初審的「零次成功登入」。MFA 拒絕次數仍有證據支持。依次查看 `trace.facts`、`trace.judgments`、`trace.missing` 及 `review.holds`。即使舊截點沒有阻礙，已知尚待納入的證據或缺口確認仍會暫停批准。請先推進截點並重新覆核。
+
+[用 CSV 或 JSON 重播](docs/REPLAY.md) · [獨立核心](docs/ENGINE.md) · [疑難排解](RUNBOOK.md#first-run-checks) · [版本紀錄](CHANGELOG.md) · [參與貢獻](CONTRIBUTING.md) · [安全通報](SECURITY.md)
 
 ## 互動調查關聯圖
 
@@ -33,8 +59,6 @@
 使用 Linux 容器及支援 `--wait` 的 Docker Compose v2。首次建置會下載指明版本的 Python 基礎映像、套件、Chromium 無頭瀏覽器及中日韓字型。完成建置後即可離線操作示範。
 
 ```sh
-git clone https://github.com/adrianckc/ClosureLens-Public.git
-cd ClosureLens-Public
 docker compose config --quiet
 docker compose up --build --wait --wait-timeout 120
 ```
@@ -59,7 +83,7 @@ python app.py
 
 1. React 及 TypeScript 介面向本機 `app.py` 發出請求。[已建置的前端](static/)可直接使用，啟動時毋須安裝 Node.js。
 2. `POST /import` 接收個案及匯入設定。部署測試從四種格式重建 `evidence` 資料，核對行數及分析指標。 四種模擬資料分別採用 QRadar 的 `events`、Sentinel 的 `tables`、Splunk 的 `results` 及 Elastic 的 `hits.hits` 結構。
-3. `quality.py` 核對證據引用及時間界線，`engine.py` 比較兩次判斷。`workflow/` 載有統一儀表板及七個本機引擎副本，`verify_engines.py` 核對來源檔案的摘要值。未完成的核實工作可交給 ShiftTrace。
+3. `closurelens_review/` 核對證據引用、時間界線及兩次判斷。`engine.py` 及 `quality.py` 保留舊有匯入方式。`workflow/` 載有統一儀表板及七個本機引擎副本，`verify_engines.py` 核對來源檔案的摘要值。未完成的核實工作可交給 ShiftTrace。
 4. `reporting.py` 產生英文和香港繁體中文報告。作出決定前，請核對原始證據及收集範圍。
 
 | 本機 API | 用途 |

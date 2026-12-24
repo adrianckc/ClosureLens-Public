@@ -17,6 +17,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 import uvicorn
 
 from adapters import unique
+from closurelens_review.reader import LIMIT, read_case, reject_constant
 from stage_exchange import install_stage
 from engine import NAME, PORT, RELEASE, Case, analyze, IMPORTS, apply_import
 from extensions import Batch, install, team
@@ -26,7 +27,6 @@ from reporting import Options, story, render, print_pdf
 from workflow.api import available as workflow_available, install_workflow
 
 ROOT = Path(__file__).resolve().parent
-LIMIT = 4_000_000
 app = FastAPI(title=NAME, version=RELEASE, docs_url=None, redoc_url=None)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"])
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
@@ -65,10 +65,6 @@ async def guard(request: Request, call_next):
         }
     )
     return response
-
-
-def reject_constant(_):
-    raise ValueError("Invalid numeric constant")
 
 
 @app.exception_handler(RequestValidationError)
@@ -276,15 +272,7 @@ def main():
         )
         return
     try:
-        if args.case.stat().st_size > LIMIT:
-            raise ValueError("Use a case under 4 MB")
-        case = json.loads(
-            args.case.read_text(encoding="utf-8-sig"),
-            object_pairs_hook=unique,
-            parse_constant=reject_constant,
-        )
-        if not isinstance(case, dict):
-            raise ValueError("Supply a JSON object")
+        case = read_case(args.case)
         if not args.out:
             print(json.dumps(review(case), indent=2, allow_nan=False))
             return

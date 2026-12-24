@@ -20,7 +20,7 @@ class Move(Strict):
 
 
 def decide(case, move):
-    previous = analyze(case)["review"]
+    previous = analyze(case, include_trace=False)["review"]
     if (move.head, move.fingerprint) != (previous["head"], previous["fingerprint"]):
         raise ValueError("Review changed. Reassess first.")
     item = dict(
@@ -32,7 +32,7 @@ def decide(case, move):
         fingerprint=move.fingerprint,
     )
     candidate = {**case, "decisions": [*case.get("decisions", []), item]}
-    result = analyze(candidate)
+    result = analyze(candidate, include_trace=False)
     return dict(case=candidate, state=result["review"]["state"])
 
 
@@ -46,7 +46,7 @@ def team(payload):
     seen = set()
     rows = []
     for i, c in enumerate(payload.cases, 1):
-        r = analyze(c)
+        r = analyze(c, include_trace=False)
         case_id = r["case_id"].strip()
         if case_id in seen:
             raise ValueError("Choose one version per case")
@@ -54,6 +54,7 @@ def team(payload):
         state = r["review"]["state"]
         states[state] += 1
         issues = [k for k, v in r["gates"].items() if not v]
+        held = any(r["review"]["holds"].values())
         flags.update(issues)
         rows.append(
             dict(
@@ -63,7 +64,8 @@ def team(payload):
                 quality=r["quality"],
                 failures=issues,
                 changed=len(r["changes"]),
-                blocked=bool(r["blockers"]),
+                held=held,
+                blocked=bool(r["blockers"]) or held,
             )
         )
     return dict(
@@ -71,6 +73,7 @@ def team(payload):
         decisions={k: states[k] for k in ("pending", "approve", "return", "escalate", "stale")},
         ambiguous=sum(bool(row["ambiguous"]) for row in rows),
         blocked=sum(x["blocked"] for x in rows),
+        held=sum(x["held"] for x in rows),
         changed=sum(bool(x["changed"]) for x in rows),
         gaps=flags.most_common(),
         rows=rows,

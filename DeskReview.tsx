@@ -66,6 +66,7 @@ export function Review(){
       </div>)}
       <div className="subhead"><h3>{tr("Source coverage","來源覆蓋")}</h3><Edit mode="clock" target={{review:true}}/></div>
       {!!v.deferred.length&&<p className="notice">{tr("In-scope evidence lies beyond this cutoff. Advance the review before approval.","有調查範圍內的證據在截止後才收到。批准前須推進覆核截止時間。")} {v.deferred.join(", ")}</p>}
+      {!!v.decision.holds.gaps&&<p className="notice">{tr("Advance the cutoff to review later gap confirmations.","請推進覆核截點，核對其後確認的缺口。")} {v.decision.holds.gaps}</p>}
       <div className="coverage">{v.coverage.map((row:Data)=><div key={row.source}>
         <b>{row.source}</b><progress max={100} value={row.coverage_pct} aria-label={row.source}/><span>{row.coverage_pct}%</span>
         {row.gaps.map(([a,b]:string[],i:number)=><small className="warn" key={i}>{tr("Gap","缺口")} [{time(a)}, {time(b)})</small>)}

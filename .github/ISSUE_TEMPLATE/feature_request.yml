@@ -1,0 +1,35 @@
+name: Suggest a review improvement
+description: Describe an analyst decision that remains difficult after a synthetic replay.
+title: "[Workflow] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not post vulnerability details, real incidents, company names, credentials or personal information.
+        See [SECURITY.md](https://github.com/adrianckc/ClosureLens-Public/blob/main/SECURITY.md) for security reporting.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Which decision needs better evidence?
+      description: Describe the role, built-in synthetic scenario and current limitation.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What would a successful review look like?
+      description: Give a reproducible acceptance check. Include what should still require a human decision.
+    validations:
+      required: true
+  - type: textarea
+    id: alternative
+    attributes:
+      label: Workaround or simpler alternative
+      description: What did you try? Which language or platform would benefit?
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Privacy check
+      options:
+        - label: The scenario is synthetic and includes no sensitive information.
+          required: true

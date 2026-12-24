@@ -1,4 +1,6 @@
-# ClosureLens v2.0 technical guide
+# ClosureLens 2.1.0rc1 technical guide
+
+Use the 2.1.0rc1 checkout or extracted source archive for these steps. See [the source and data flow diagram](REPLAY.md), [engine packaging](ENGINE.md) and [release changes](../CHANGELOG.md). The v2.0 source has a different package layout.
 
 [Overview](../README.md) · [繁體中文](../README.zh-HK.md) · [Portfolio](https://github.com/adrianckc/SOC-Investigation-Portfolio)
 
@@ -20,7 +22,7 @@ This is an independent offline simulation using synthetic data for **IBM QRadar 
 
 1. The React and TypeScript client sends a local request to `app.py`. The [checked-in interface](../static/) runs without Node at runtime.
 2. `POST /import` accepts a case and an upload object. The deployment check recreates the `evidence` data from the four export shapes, checks the row count and compares the resulting metrics. The four fixtures use QRadar `events`, Sentinel `tables`, Splunk `results` and Elastic `hits.hits` envelopes.
-3. `quality.py` checks citations and time boundaries. `engine.py` compares decisions. `workflow/` runs the combined dashboard with seven local engine snapshots. `verify_engines.py` checks their source digests. ShiftTrace can receive the open checks.
+3. `closurelens_review/` checks citations and time boundaries and compares judgments. `quality.py` and `engine.py` keep the existing host imports. `workflow/` runs the combined dashboard with seven local engine snapshots. `verify_engines.py` checks their source digests. ShiftTrace can receive the open checks.
 4. `reporting.py` prepares English and Traditional Chinese reports. Review the underlying evidence and scope before acting on a result.
 
 ## Docker Compose
@@ -28,8 +30,6 @@ This is an independent offline simulation using synthetic data for **IBM QRadar 
 Use Linux containers and Compose v2 with `--wait`. The initial build downloads the pinned Python base image, packages, Chromium headless shell and CJK fonts. The examples run offline once built. The model service is optional.
 
 ```sh
-git clone https://github.com/adrianckc/ClosureLens-Public.git
-cd ClosureLens-Public
 docker compose config --quiet
 docker compose up --build --wait --wait-timeout 120
 ```
