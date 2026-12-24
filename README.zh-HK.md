@@ -8,7 +8,7 @@
 
 這是獨立開發的模擬項目。平台名稱代表匯出檔案的格式。所有示範都使用合成資料，毋須 SIEM 帳戶、真實日誌或本機模型。測試只核實已列出的情境，沒有連接正式環境、執行即時查詢或修改保安設定。
 
-**第二個候選版本（RC2）** 沿用 [PolyForm Noncommercial 1.0.0](LICENSE) 源碼可閱授權。[RC2](CHANGELOG.md) 加強了報告標籤及面試示範連結的安全處理，證據覆核規則和相依套件與 RC1 相同。請在原始碼目錄或解壓後的根目錄執行指令。
+**RC2 後的開發版本** 沿用 [PolyForm Noncommercial 1.0.0](LICENSE) 源碼可閱授權。這份程式包含[尚未發佈的修正](CHANGELOG.md)，版本號仍為 `2.1.0rc2`。如使用[原有 RC2 下載檔](https://github.com/adrianckc/ClosureLens-Public/releases/tag/v2.1.0-rc.2)，請按檔案內的指引安裝。所有指令都應在同一版本的根目錄執行。
 
 ## 三步重現一次改判
 
@@ -97,12 +97,14 @@ python app.py
 
 ## 如何驗證
 
-安裝 `requirements.txt` 所列的 Python 套件後，保持預設 Compose 服務運行，在原始碼目錄執行 `python verify_deployment.py --port 8766 --pdf`。這項測試會核實服務狀態、模擬資料重播、預設關閉 AI，以及中英文 HTML 和 PDF 輸出。
+安裝 `requirements.txt` 所列的 Python 套件後，保持預設 Compose 服務運行，在原始碼目錄執行 `python verify_deployment.py --port 8766 --pdf`。這項測試會核對服務和引擎版本、個案範圍驗證、四種格式重播、預設關閉 AI，以及中英文 HTML 和 PDF 輸出。
+
+`requirements.txt` 包含應用程式和測試所需的套件，包括 Starlette 測試用的 `httpx2`。只執行程式可用 `requirements-runtime.txt`，要直接輸出 PDF 可用 `requirements-pdf.txt`。後兩者均不包含測試套件。要一併測試和輸出 PDF，請在同一環境安裝 `requirements.txt` 和 `requirements-pdf.txt`。
 
 開發測試使用 Python 3.12 及 Node.js 22。Linux 可能需要另裝 Chromium 的系統套件。Windows 的瀏覽器測試會使用 Microsoft Edge。
 
 ```sh
-python -m unittest -v
+python -W error -m unittest -v
 python verify_engines.py
 python interview.py check
 python portfolio.py
@@ -113,7 +115,7 @@ python -m playwright install --only-shell chromium
 python smoke.py
 ```
 
-[來源清單](docs/SOURCES.md)列明七個公開版本的提交。要核對原檔，請按所列版本將其餘七個 repo 複製到同一父目錄，保留預設的 `-Public` 名稱。在本目錄執行 `python verify_engines.py --siblings`、`python check_pair.py` 及 `python handover.py`。後兩項會執行相鄰目錄的程式，只應使用可信副本。
+統一儀表板只需 ClosureLens。要測試獨立程式之間的交接，請按[來源清單](docs/SOURCES.md)將另外七個可信的公開版本放在同一父目錄，保留預設的 `-Public` 名稱。它們指定的 FastAPI 版本有別於 ClosureLens，交接測試請只用上面準備好的 ClosureLens 環境。依次執行 `python verify_engines.py --siblings`、`python check_pair.py`、`python handover.py` 和 `python eight_tools.py`。最後兩項會啟動臨時本機服務，測試完畢後自動關閉。
 
 ## 選用本機 AI
 

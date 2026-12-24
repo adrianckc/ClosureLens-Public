@@ -18,6 +18,7 @@ Start from the [three-step install](README.md#reproduce-a-changed-verdict). Use 
 
 | Symptom | Safe check |
 | --- | --- |
+| Starlette warns about `httpx` in `TestClient` | Install this checkout's `requirements.txt` with the interpreter running your tests. The PDF and runtime files alone omit `httpx2`. Keep `httpx` for the application. Run `python -W error -m unittest -v` to verify. |
 | Missing module, broken dependency or old result | Run `python -V` and `python -m pip check`. Use a fresh venv and the requirements in this checkout. On Linux install your distribution's venv support if missing. On Windows call the venv executable directly. |
 | Registry or proxy blocked | Use an approved local wheelhouse for the matching OS and Python with `python -m pip install --no-index --find-links WHEELS -r requirements.txt`. Keep TLS validation enabled. If already installed, uv can install the same pins into the selected venv with `uv pip install --python .venv/Scripts/python.exe -r requirements.txt` on Windows. |
 | Console launcher fails inside a Windows sandbox | Try a short, writable local temp path for that process and create a fresh venv. Compare `python -m closurelens_review` with the installed console entry point. Do not weaken endpoint protection. |

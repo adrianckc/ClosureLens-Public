@@ -119,7 +119,7 @@ def round_trip(page, roots, packets, original, after):
         page.goto(roots[i], wait_until="networkidle")
         page.locator(".metrics").first.wait_for()
         control = page.get_by_label("Open case JSON" if i == 0 else "Open case", exact=i != 0)
-        with page.expect_response(lambda response: response.url == roots[i] + "/analyze") as event:
+        with page.expect_response(roots[i] + "/analyze") as event:
             control.set_input_files(
                 {"name": key + ".json", "mimeType": "application/json", "buffer": raw[key]}
             )
@@ -131,7 +131,7 @@ def round_trip(page, roots, packets, original, after):
             # Native browser replays must also preserve IDs above JS Number's exact integer range.
             large = json.loads(raw[key])
             large["rows"][0]["id"] = 9007199254740993
-            with page.expect_response(lambda response: response.url == roots[i] + "/analyze") as precise:
+            with page.expect_response(roots[i] + "/analyze") as precise:
                 control.set_input_files(
                     {
                         "name": "precise.json",
@@ -162,7 +162,8 @@ def compare_engines(client, roots):
 
     profiles = set()
     for key in SAMPLES:
-        result = analyze(example(key))
+        # Compare the complete standalone findings, including the receipt trace.
+        result = analyze(example(key), include_trace=True)
         profiles.update(rule["profile"] for rule in result.view["rules"])
         for root, raw, expected in zip(
             roots,
@@ -180,7 +181,7 @@ def compare_engines(client, roots):
 
                 expected = dict(expected, input_sha256=checksum(raw))
             assert actual == json.loads(json.dumps(expected)), (key, root)
-    assert {"qradar", "sentinel", "splunk"} <= profiles
+    assert {"qradar", "sentinel", "splunk", "elastic"} <= profiles
     print(
         f"PASS · {len(SAMPLES)} workflows matched all three standalone APIs · profiles {sorted(profiles)}"
     )

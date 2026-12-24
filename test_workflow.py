@@ -197,7 +197,11 @@ class Workflow(TestCase):
             files = {k: self.send("export/" + k, body(d)).text for k in ("detection", "review", "shift")}
             linked = self.send("export/replay", body(d)).json()
             self.assertEqual(json.loads(files["review"])["detection"], linked)
-            self.assertEqual(self.send("export/findings", body(d)).json()["handoff"], d["view"]["handoff"])
+            findings = self.send("export/findings", body(d)).json()
+            self.assertEqual(findings["handoff"], d["view"]["handoff"])
+            self.assertIn("trace", findings)
+            native = self.client.post("/analyze", json=json.loads(files["review"])).raise_for_status()
+            self.assertEqual(findings, native.json())
             self.assertEqual(self.send("export/draft", body(d)).json()["work"], d["view"]["tasks"])
             join = dict(**files, tenant=d["view"]["tenant"], subject=d["view"]["subject"], confirmed=True)
             if d["view"]["studies"]:

@@ -56,6 +56,20 @@ def synthetic_case():
 
 
 class StandaloneReview(TestCase):
+    def test_subject_and_extra_checks_need_visible_unpadded_identifiers(self):
+        case = synthetic_case()
+        case["subject"] = "測試 帳戶"
+        for invalid in (" ", "\u200b", "scope\u200b", " scope", "scope\n"):
+            for field, value in (
+                ("subject", invalid),
+                ("additional_checks", {invalid: "viewed"}),
+                ("additional_checks", {"audit log": invalid}),
+            ):
+                with self.subTest(field=field, value=value), self.assertRaises(ValueError):
+                    analyze({**case, field: value})
+        case["additional_checks"] = {"audit log": "viewed"}
+        self.assertEqual(analyze(case)["missing_checks"], [["audit log", "viewed"]])
+
     def test_late_receipts_count_once_and_never_auto_approve(self):
         case = synthetic_case()
         original = deepcopy(case)

@@ -120,7 +120,9 @@ python interview.py check
 python smoke.py
 ```
 
-The browser suite requires the [PDF environment](RUNBOOK.md#outputs). Clone the other seven trusted public repositories beside this checkout, keeping their default names ending in `-Public`. Run the following inside `ClosureLens-Public`.
+The dashboard and browser suite run from ClosureLens alone. For the optional comparisons below, place trusted copies of the [seven pinned revisions](docs/SOURCES.md) beside `ClosureLens-Public` with their default names ending in `-Public`. Both browser comparisons check every sibling first.
+
+Use one fresh ClosureLens environment with `python -m pip install -r requirements.txt -r requirements-pdf.txt` and follow the [browser setup](RUNBOOK.md#outputs). These scripts launch the other tools with the same interpreter. Installing the siblings' requirements in this environment would introduce conflicting FastAPI pins. Run the following from `ClosureLens-Public`.
 
 ```sh
 python verify_engines.py --siblings

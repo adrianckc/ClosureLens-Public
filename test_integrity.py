@@ -40,6 +40,18 @@ class Integrity(TestCase):
         )
         return self.client.post("/decision", headers=HEAD, json=dict(case=case, move=move))
 
+    def test_invisible_scope_cannot_pass_a_complete_control(self):
+        case = deepcopy(self.control)
+        case["additional_checks"] = {"audit log": "viewed"}
+        case["claims"].append(dict(id="C2", source="audit log", action="viewed", count=0, refs=["E2"]))
+        case["evidence"].append(dict(case["evidence"][0], id="E2", source="audit log"))
+        self.assertEqual(self.decision(case).raise_for_status().json()["state"], "approve")
+        hidden = dict(case, subject="\u200b")
+        self.assertEqual(self.client.post("/analyze", headers=HEAD, json=hidden).status_code, 422)
+        case["additional_checks"] = {"audit log": " "}
+        case["claims"][-1]["action"] = " "
+        self.assertEqual(self.client.post("/analyze", headers=HEAD, json=case).status_code, 422)
+
     def test_partial_citation_identifies_the_unreferenced_window(self):
         case = deepcopy(self.control)
         first = case["evidence"][0]

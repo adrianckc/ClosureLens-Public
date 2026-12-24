@@ -1,6 +1,6 @@
 # ClosureLens 2.1.0rc2 technical guide
 
-Use the 2.1.0rc2 checkout or extracted source archive for these steps. See [the source and data flow diagram](REPLAY.md), [engine packaging](ENGINE.md) and [release changes](../CHANGELOG.md). The v2.0 source has a different package layout.
+Use one checkout for the following steps. These instructions include [changes since RC2](../CHANGELOG.md). See [the source and data flow diagram](REPLAY.md) and [engine packaging](ENGINE.md). The v2.0 source has a different package layout.
 
 [Overview](../README.md) · [繁體中文](../README.zh-HK.md) · [Portfolio](https://github.com/adrianckc/SOC-Investigation-Portfolio)
 
@@ -54,12 +54,14 @@ The fixture is [examples/01 Late evidence.json](../examples/01%20Late%20evidence
 
 ## Verification
 
-With the default Compose service running and the Python requirements installed, run `python verify_deployment.py --port 8766 --pdf` from the checkout. It checks readiness, synthetic replays, the default AI setting and both HTML and PDF languages. The command targets loopback only.
+With the default Compose service running and the Python requirements installed, run `python verify_deployment.py --port 8766 --pdf` from the checkout. It checks the service and engine versions, rejects an invisible subject, replays synthetic exports, confirms AI is off and checks both HTML and PDF languages. The command targets loopback only. If the version or subject check fails, rebuild from the intended checkout and check the port.
+
+The quick start uses `requirements.txt` for both the app and the tests. Starlette's [TestClient](https://github.com/Kludex/starlette/blob/1.11.2/starlette/testclient.py#L25-L44) uses `httpx2`. The application and sibling scripts import `httpx`. For runtime only, install `requirements-runtime.txt`, or `requirements-pdf.txt` for the runtime with Playwright. Neither includes the test client dependency. Install both `requirements.txt` and `requirements-pdf.txt` for the full test suite with browser support.
 
 For a full development check, use Python 3.12 and Node.js 22. On Linux, install Chromium's system dependencies as needed. On Windows the existing browser tests select Microsoft Edge. The following steps run from the checkout.
 
 ```sh
-python -m unittest -v
+python -W error -m unittest -v
 python verify_engines.py
 python interview.py check
 python portfolio.py
@@ -70,7 +72,7 @@ python -m playwright install --only-shell chromium
 python smoke.py
 ```
 
-The source pins in [the source list](SOURCES.md) refer to the public repositories. To compare the actual files, clone the other seven repositories beside this one under their default `-Public` names at the pinned revisions. Run `python verify_engines.py --siblings`, `python check_pair.py` and `python handover.py` in this folder. The last two commands run code from those local checkouts, so use trusted copies.
+Follow the [integration checks](../INTEGRATION.md#engine-provenance-and-checks) to compare the bundled engines with trusted standalone copies and verify the three- and eight-tool handovers.
 
 ## Optional local AI
 

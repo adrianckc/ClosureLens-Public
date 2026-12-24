@@ -33,7 +33,7 @@ def reopen(page, roots, files, expected):
         control = page.get_by_label(
             "Open case JSON" if name == "MissedSignal" else "Open case", exact=name != "MissedSignal"
         )
-        with page.expect_response(lambda response: response.url == root + "/analyze") as event:
+        with page.expect_response(root + "/analyze") as event:
             control.set_input_files(file)
         assert event.value.ok, (name, event.value.status)
         page.wait_for_load_state("networkidle")

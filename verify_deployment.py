@@ -6,6 +6,8 @@ from pathlib import Path
 
 import httpx
 
+from closurelens_review import __version__ as RELEASE
+
 NAME = "ClosureLens"
 PORT = 8766
 TARGET = "evidence"
@@ -27,6 +29,12 @@ HEADERS = {"X-Local-Review": "1"}
 def require(ok, detail):
     if not ok:
         raise ValueError(detail)
+
+
+def released_json(response):
+    body = response.raise_for_status().json()
+    require(body.get("release") == RELEASE, f"Expected release {RELEASE} at {response.request.url.path}")
+    return body
 
 
 def envelope(profile, rows):
@@ -56,15 +64,17 @@ def envelope(profile, rows):
 
 def verify(client, pdf=False):
     for path, status in (("/health/live", "live"), ("/health/ready", "ready")):
-        require(client.get(path).raise_for_status().json()["status"] == status, path)
-    info = client.get("/examples").raise_for_status().json()
+        require(released_json(client.get(path))["status"] == status, path)
+    info = released_json(client.get("/examples"))
     fixture = Path(__file__).resolve().parent / "examples" / "01 Late evidence.json"
     case = json.loads(fixture.read_text(encoding="utf8"))
     require(info["name"] == NAME and info["ai"] is False, "Expected this tool with local AI off")
     require(info["cases"][fixture.stem] == case, "Unexpected example content")
     require(client.post("/analyze", json={}).status_code == 403, "Missing request guard")
-    response = client.post("/analyze", headers=HEADERS, json=case).raise_for_status().json()
+    response = released_json(client.post("/analyze", headers=HEADERS, json=case))
     require(response["tool"] == NAME and response["metrics"] == EXPECTED, "Unexpected finding")
+    invalid = client.post("/analyze", headers=HEADERS, json=dict(case, subject="\u200b"))
+    require(invalid.status_code == 422, "Expected rejection of an invisible subject")
     require(client.post("/explain", headers=HEADERS, json=case).status_code == 409, "AI enabled")
 
     *prior, receipt = case["evidence"]
