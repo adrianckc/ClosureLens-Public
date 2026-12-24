@@ -14,6 +14,7 @@ from fastapi.testclient import TestClient
 from app import app, examples, NAME, RELEASE
 from engine import analyze
 from formats import Upload, PROFILES, project
+from reporting import Options, render, story
 
 HEAD = {"X-Local-Review": "1"}
 SOURCE = {"events": {"fields": {"id": "str", "time": "clock", "action": "str"}}}
@@ -167,6 +168,19 @@ class Runtime(TestCase):
                 if sample == self.case:
                     path = Path("samples") / f"{NAME}-{lang}.html"
                     self.assertEqual(path.read_text(encoding="utf8"), r.text)
+
+    def test_report_locale_validation_and_output_encoding(self):
+        for field, value in (("language", "other"), ("zone", "other")):
+            reply = self.post("/reports/html", {"case": self.case, "options": {field: value}})
+            self.assertEqual(reply.status_code, 422)
+
+        # Direct renderer callers still need text encoding independently of API validation.
+        options = Options()
+        doc = story(self.case, analyze(self.case), options)
+        labels = options.model_copy(update={"language": 'A & "B"', "zone": "A < B & C"})
+        html = render(doc, labels)
+        self.assertIn('<html lang="A &amp; &quot;B&quot;">', html[:120])
+        self.assertIn("A &lt; B &amp; C", html.split("<body>", 1)[1][:250])
 
     def test_audience_and_pdf_fallback(self):
         for mode, marker in (("executive", "TECHNICAL REVIEW"), ("technical", "EXECUTIVE SUMMARY")):

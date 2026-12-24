@@ -13,13 +13,18 @@ import {Queue,type Batch} from "./DeskQueue"
 import {Drawer,get} from "./DeskDrawer"
 import "./workflow.css"
 
+type Zone="UTC"|"HKT"
+function workflowZone(value:string|null):Zone{
+  return value==="HKT"?"HKT":"UTC"
+}
+
 function Workflow(){
   const [config,setConfig]=useState<Data>()
   const [snap,setSnap]=useState<State>()
   const [scenario,setScenario]=useState("05-soc")
   const [board,setBoard]=useState<Batch>()
   const [zh,setZh]=useState(false)
-  const [zone,setZone]=useState("UTC")
+  const [zone,setZone]=useState<Zone>("UTC")
   const [tab,setTab]=useState<Tab>("overview")
   const [focus,setFocus]=useState("")
   const [selected,setSelected]=useState([0,0])
@@ -47,7 +52,7 @@ function Workflow(){
       if(query.get("tab")==="graph"){
         setTab("graph")
         setZh(query.get("lang")==="zh-HK")
-        setZone(query.get("zone")==="HKT"?"HKT":"UTC")
+        setZone(workflowZone(query.get("zone")))
       }
       if(choice==="05-soc"&&query.has("inspect")){
         // A demo can open the original exercise, never supply a workspace or apply changes.
@@ -55,7 +60,7 @@ function Workflow(){
         const profile=query.get("profile")
         const index=item.view.rules.findIndex((rule:Data)=>rule.profile===profile)
         setZh(query.get("lang")==="zh-HK")
-        setZone(query.get("zone")==="HKT"?"HKT":"UTC")
+        setZone(workflowZone(query.get("zone")))
         if(tool==="MissedSignal"){setTab("detection");setSelected([Math.max(0,index),0])}
         if(tool==="ClosureLens"){setTab("review");setFocus(item.view.evidence.find((e:Data)=>e.profile===profile)?.id||"")}
         if(Object.hasOwn(item.view.studies,tool)){setTab("analyses");setFocus(tool)}
@@ -121,15 +126,16 @@ function Workflow(){
   const next:Tab=v.status==="closed"?"reports":(["assigned","handover","accept","approved"].includes(v.status)?"shift":v.mail_hold?"analyses":"review")
   const action=next==="reports"?tr("Export report","匯出報告"):next==="shift"?tr("View handover","檢視交更"):next==="analyses"?tr("Check deliveries","核對送達紀錄"):tr("Review evidence","覆核證據")
   const counters:Partial<Record<Tab,number>>=tab==="queue"?{queue:board?.rows.length}:{detection:v.metrics.rules,review:v.failed.length,analyses:v.metrics.analyses,shift:v.metrics.open+v.pending.length,queue:board?.rows.length}
+  const interviewParams=new URLSearchParams({lang:zh?"zh-HK":"en",zone})
   return <Workspace.Provider value={ctx}>
     <header className="mast"><div className="shell">
       <a className="brand" href="/" target="_blank" rel="noopener noreferrer" title={tr("Open ClosureLens separately","另開 ClosureLens")}>
        <span className="mark"><Icon id="workflow" size={26}/></span><strong>ClosureLens</strong></a>
       <span className="product">{tr("SOC investigation workflow","SOC 調查流程")}</span>
-      <a data-interview href={`/workflow/interview?lang=${zh?"zh-HK":"en"}&zone=${zone}`} target="_blank" rel="noopener noreferrer"
+      <a data-interview href={`/workflow/interview?${interviewParams}`} target="_blank" rel="noopener noreferrer"
         title={tr("Open the synthetic rehearsal in a separate tab","在新分頁開啟合成個案演練")}><Icon id="present"/>{tr("Interview demo","面試示範")}</a>
       <div className="utilities">
-        <select aria-label="Time zone" value={zone} onChange={e=>setZone(e.target.value)}>
+        <select aria-label="Time zone" value={zone} onChange={e=>setZone(workflowZone(e.currentTarget.value))}>
           <option>UTC</option><option>HKT</option>
         </select>
         <button className="language" aria-label="Language" onClick={()=>setZh(!zh)}>{zh?"English":"繁中"}</button>

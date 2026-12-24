@@ -310,8 +310,14 @@ def exercise_interview(browser, base, refresh=False):
         preview(main)
         apply(main)
         main.locator("[data-snapshot] i").wait_for()
+        zone = main.get_by_label("Time zone")
+        zone.select_option("HKT")
+        zone.evaluate("select => select.add(new Option('Other', 'other&extra=demo'))")
+        zone.select_option("other&extra=demo")
+        assert main.locator("[data-interview]").get_attribute("href") == "/workflow/interview?lang=en&zone=UTC"
+        assert zone.input_value() == "UTC"
         main.locator(".language").click()
-        main.get_by_label("Time zone").select_option("HKT")
+        zone.select_option("HKT")
         with live.expect_page() as opened:
             main.locator("[data-interview]").click()
         demo = opened.value

@@ -51,7 +51,7 @@ def render(doc, options, priority=None, synthetic=False):
             tr("Synthetic exercise", "合成演練") if synthetic else tr("Masked review", "已遮蔽的覆核報告")
         )
         return (
-            f"<article><header><b>{NAME}</b><span>{mode}　/　{options.zone}　/　v{RELEASE}</span></header>"
+            f"<article><header><b>{NAME}</b><span>{mode}　/　{e(options.zone)}　/　v{RELEASE}</span></header>"
             f'<div class="label">{label}</div><h1>{e(doc["title"])}</h1>{body}'
             f"<footer>{tr('For human review only. Verify source exports and assumptions before acting.', '只供人工覆核。採取行動前，請先核對原始匯出資料及假設。')}</footer></article>"
         )
@@ -88,7 +88,7 @@ def render(doc, options, priority=None, synthetic=False):
                 body += "</tbody></table>"
             pages.append(page(tr("TECHNICAL REVIEW", "技術覆核"), body))
     return (
-        f'<!doctype html><html lang="{options.language}"><head><meta charset="utf-8">'
+        f'<!doctype html><html lang="{e(options.language)}"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'\">"
         f"<title>{NAME} / {e(doc['title'])}</title><style>{CSS}</style></head><body>"
