@@ -2,6 +2,10 @@ name: Local SOC lab checks
 on: [push, pull_request]
 permissions:
   contents: read
+env:
+  PYTHONUTF8: "1"
+  SOC_LOCAL_MODEL: ""
+  CLOSURELENS_MODEL: ""
 jobs:
   test:
     runs-on: ubuntu-24.04
@@ -19,8 +23,10 @@ jobs:
       - name: Run offline engine, API, adapter and report tests
         run: |
           python -m pip install -r requirements.txt
+          python -m pip check
           python verify_engines.py
           python -m unittest -v
+          python benchmark.py --rows 200 2000 --repeats 2
       - name: Verify the checked-in browser bundle
         run: |
           npm ci --ignore-scripts
@@ -32,6 +38,70 @@ jobs:
           python -m pip install -r requirements-pdf.txt
           python -m playwright install --only-shell chromium
           python smoke.py
+  compatibility:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            python: "3.14"
+          - os: ubuntu-24.04
+            python: "3.12"
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install and test the wheel outside the source tree
+        run: |
+          python -m pip wheel --no-deps --wheel-dir dist .
+          python verify_wheel.py dist
+      - name: Windows app with no optional browser dependencies
+        if: runner.os == 'Windows'
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip check
+          python -m unittest -v
+  supply-chain:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - name: Scan history and archives with verified Gitleaks
+        run: |
+          set -euo pipefail
+          tool="$RUNNER_TEMP/gitleaks"
+          mkdir -p "$tool"
+          curl --fail --silent --show-error --location --retry 2 \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
+            -o "$tool/release.tar.gz"
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $tool/release.tar.gz" | sha256sum -c -
+          tar -xzf "$tool/release.tar.gz" -C "$tool" gitleaks
+          "$tool/gitleaks" git --redact=100 --log-opts=--all .
+          "$tool/gitleaks" dir --redact=100 --max-archive-depth=2 .
+      - name: Audit the resolved Python runtime and Node lockfile
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/runtime"
+          "$RUNNER_TEMP/runtime/bin/python" -m pip install --only-binary=:all: -r requirements-pdf.txt
+          "$RUNNER_TEMP/runtime/bin/python" -m pip check
+          "$RUNNER_TEMP/runtime/bin/python" -m pip freeze > "$RUNNER_TEMP/installed.txt"
+          python -m pip install pip-audit==2.10.1
+          python -m pip_audit --strict --disable-pip --no-deps -r "$RUNNER_TEMP/installed.txt"
+          npm audit --package-lock-only --ignore-scripts
   container:
     runs-on: ubuntu-24.04
     timeout-minutes: 20

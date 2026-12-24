@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Private security reporting
+    url: https://github.com/adrianckc/ClosureLens-Public/blob/main/SECURITY.md
+    about: Follow the security policy. Do not disclose vulnerabilities in public issues.

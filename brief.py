@@ -32,6 +32,12 @@ def describe(c, r, tr, stamp):
         ),
     }
     checks = {k: v for k, v in gates.items() if not r["gates"][k]}
+    held = any(r["review"]["holds"].values())
+    if held:
+        checks["CUTOFF"] = tr(
+            "Advance the cutoff and review the pending receipts or gap confirmations before approval.",
+            "請推進覆核截點，核對尚未納入的證據或缺口確認紀錄，才考慮批准。",
+        )
     if r["handoff"]:
         checks["DETECTION"] = tr(
             "Validate the MissedSignal handoff independently. A late match alone cannot establish a telemetry gap.",
@@ -76,9 +82,22 @@ def describe(c, r, tr, stamp):
             states[y["result"]],
             states[x["result"]],
         )
-        for i, (x, y) in enumerate(zip(r["claims"], r["previous"]["claims"]), 1)
+        for i, (x, y) in enumerate(zip(r["claims"], r["previous"]["claims"], strict=True), 1)
     ]
+    trace = r["trace"]
+    receipts = trace["receipts"]
     tables = [
+        (
+            tr("Observed evidence at the cutoff", "覆核截點的紀錄事實"),
+            tr(
+                ["Receipts", "After review", "Distinct events", "Duplicate rows", "Failed or unavailable"],
+                ["證據份數", "初審後收到", "不同事件", "重複行數", "失敗或無法取得"],
+            ),
+            [(
+                len(receipts), sum(item["late"] for item in receipts), len(trace["facts"]),
+                trace["duplicate_rows"], sum(item["status"] in ("failed", "unavailable") for item in receipts),
+            )],
+        ),
         (
             tr("Evidence ledger", "陳述核對"),
             tr(
@@ -151,7 +170,7 @@ def describe(c, r, tr, stamp):
         title=tr("Investigation closure review", "調查結案覆核"),
         status=(
             tr("Return for investigation", "須進一步調查")
-            if r["blockers"]
+            if r["blockers"] or held
             else tr("Ready for human review", "可交人工覆核")
         )
         + " · "
@@ -167,14 +186,15 @@ def describe(c, r, tr, stamp):
                     ["陳述", "有證據支持", "阻礙事項", "變動"],
                 ),
                 r["metrics"].values(),
+                strict=True,
             )
         ),
         checks=checks,
         tables=tables,
         limit=tr(
-            "A score cannot override a failed gate. Counts use the supplied interval and coverage attestations. No ticket is closed.",
-            "評分不能推翻未通過的必要檢查。統計以提供的時段及覆蓋聲明為準，系統不會自動結案。",
-        ),
+            "Counts rely on declared coverage. Copies may share one origin. A score cannot authorize closure.",
+            "統計依賴所申報的覆蓋範圍。多份紀錄可能來自同一來源。評分不能代替人工結案決定。",
+        ) + (" " + checks["CUTOFF"] if held else ""),
     )
 
 
@@ -241,6 +261,7 @@ def team_brief(r, language):
                     ["案件", "未通過", "判斷有變", "待重審"],
                 ),
                 [n, r["blocked"], r["changed"], stale],
+                strict=True,
             )
         ),
         checks={
@@ -262,7 +283,10 @@ def team_brief(r, language):
         limit=tr(
             "Each row is one supplied case. Missing cases and repeated staff are unknown. Do not use these results to rank analysts.",
             "每行代表一宗已提供的案件。未知有否缺漏及重複人員，請勿用作個人排名。",
-        ),
+        ) + (tr(
+            f" Advance the cutoff for cases with pending evidence ({r['held']}).",
+            f" 請為 {r['held']} 宗尚有證據待核對的個案推進覆核截點。",
+        ) if r["held"] else ""),
         tables=[
             (
                 tr("Unmet gates", "未通過的檢查"),
@@ -281,7 +305,7 @@ def team_brief(r, language):
                         row["quality"],
                         len(row["failures"]),
                         row["changed"],
-                        states[row["state"]],
+                        tr("Awaiting cutoff", "待推進截點") if row["held"] else states[row["state"]],
                     )
                     for row in r["rows"]
                 ],

@@ -91,11 +91,11 @@ def available():
     )
 
 
-def current(data):
+def current(data, include_trace=False):
     snapshot = unpack(data.document)
     if snapshot.sha256 != data.revision:
         raise HTTPException(409, "The case changed. Reopen its latest snapshot.")
-    return snapshot, analyze(snapshot.workspace)
+    return snapshot, analyze(snapshot.workspace, include_trace=include_trace)
 
 
 def reopen(data):
@@ -196,7 +196,7 @@ def install_workflow(app, deliver_report):
     def export_native(
         kind: Literal["detection", "review", "shift", "draft", "replay", "findings"], data: Current
     ):
-        _, analysis = checked(current, data)
+        _, analysis = checked(current, data, kind == "findings")
         value, filename = {
             "detection": (analysis.workspace.detection, "MissedSignal-case"),
             "review": (analysis.linked, "ClosureLens-case"),

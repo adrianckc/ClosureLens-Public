@@ -8,6 +8,47 @@ export function theme(tr:Translate){
 function gates(tr:Translate):Record<string,string>{
  return {REQUIRED:tr("Mandatory checks","必要檢查"),COVERAGE:tr("Source coverage","來源覆蓋"),CLAIMS:tr("Claim support","陳述依據"),CITATIONS:tr("Citation integrity","引用完整性"),OBSERVED:tr("Indicator review","指標覆核"),UNRESOLVED:tr("Open follow-ups","未解決事項"),DRAFT:tr("Draft consistency","草稿一致性")}
 }
+function labelKey(text:string){
+ return text.normalize("NFKC").replace(/\p{Cf}/gu,"").trim().replace(/\s+/g," ").toLowerCase()
+}
+function meaningful(text:string){
+ return /[\p{L}\p{N}]/u.test(labelKey(text))
+}
+function EvidenceTrail({report:r,tr,time}:Context){
+ const [page,show]=useState(0)
+ const {facts,receipts,duplicate_rows,missing}=r.trace
+ const size=8
+ const needed=Object.keys(missing.intervals).length>0||missing.checks.length>0||r.claims.some((x:Data)=>!x.citations_ok)
+ return <details data-evidence-trail>
+  <summary>{tr("Evidence trail","證據脈絡")}</summary>
+  <p><b>{tr("Recorded facts","紀錄事實")}</b> · {facts.length} {tr("distinct events","項不同事件")} · {duplicate_rows} {tr("duplicate rows counted once","行重複紀錄已合併")}</p>
+  <p>{tr("Event time comes first. Each receipt shows when it arrived. Two copies may share one origin.","先列事件時間，再列各份證據的接收時間。兩份紀錄可能來自同一來源。")}</p>
+  {facts.length>0&&<div className="scroll"><table><thead><tr>
+    <th>{tr("Event time","事件時間")}</th><th>{tr("Observation","觀察所得")}</th><th>{tr("Receipt · received","證據 · 接收時間")}</th>
+  </tr></thead><tbody>{facts.slice(page*size,(page+1)*size).map((e:Data,i:number)=>
+   <tr key={i}><td>{time(e.time)}</td><td>{e.event}<br/>{e.source} / {e.action}</td>
+    <td>{e.receipts.map((n:number)=>{
+     const x=receipts[n]
+     return <p key={n}>{x.id} · {x.profile} · {time(x.received)} {x.late&&<b>{tr("After review","初審後")}</b>}</p>
+    })}</td></tr>)}</tbody></table></div>}
+  {facts.length>size&&<div className="bar">
+    <button disabled={!page} onClick={()=>show(page-1)}>{tr("Previous events","上一頁")}</button>
+    <span aria-live="polite">{page+1} / {Math.ceil(facts.length/size)}</span>
+    <button disabled={(page+1)*size>=facts.length} onClick={()=>show(page+1)}>{tr("Next events","下一頁")}</button>
+  </div>}
+  <p><b>{tr("Assessment","覆核判斷")}</b> · {tr("The ledger compares stated counts with observed events. A match cannot prove cause or authorize closure.","上表按已觀察事件核對陳述數量。吻合不代表因果關係，結案仍須由人決定。")}</p>
+  <p><b>{tr("Evidence still needed","待補證據")}</b> · {needed?tr("Check the following claims and source windows.","請核實以下陳述及來源時段。"):tr("No citation or coverage gaps identified. Check scope and all remaining holds.","未發現引用或覆蓋缺口。請確認範圍及其他未解決事項。")}</p>
+  {r.claims.filter((x:Data)=>!x.citations_ok).map((x:Data)=>{
+    const gaps=missing.citation_intervals[x.id]
+    return <p key={x.id}>{x.id} · {tr("Check citations","核對引用")} · {[...x.invalid,...x.uncited].join(", ")||x.source}
+      {Array.isArray(gaps)&&gaps.slice(0,4).map(([start,end]:string[])=><span key={start}><br/>{tr("No complete citation","欠缺完整引用")} · {time(start)} – {time(end)}</span>)}
+      {Array.isArray(gaps)&&gaps.length>4&&<span><br/>{tr("All intervals in findings JSON","完整時段見結果 JSON")} · {gaps.length}</span>}
+    </p>
+  })}
+  {r.sources.filter((s:Data)=>!s.complete).map((s:Data)=><p key={s.source}>{s.source} · {s.gaps.length} {tr("missing intervals","個缺失時段")}</p>)}
+  {missing.checks.map(([s,a]:string[])=><p key={s+"/"+a}>{tr("Missing check","欠缺檢查")} · {s} / {a}</p>)}
+ </details>
+}
 function Human({data,report:r,update,tr}:Context){
  const [who,assign]=useState(data.investigator||"")
  const [reviewer,enter]=useState(""),[why,note]=useState(""),[error,warn]=useState("")
@@ -17,19 +58,19 @@ function Human({data,report:r,update,tr}:Context){
    try{const out=await call("/decision",{case:data,move:{action,reviewer,reason:why,fingerprint:r.review.fingerprint,head:r.review.head}})
      update(out.case)}catch(e){warn(String(e))}finally{wait(false)}
  }
- const valid=Boolean(reviewer.trim()&&why.trim()&&!busy)
+ const valid=meaningful(reviewer)&&meaningful(why)&&!busy
  return <div>
   <p>{tr("Save the reviewed JSON to keep the record. Names are self-declared. Recording a review never changes a ticket.","請儲存覆核後的 JSON。姓名由使用者申報，覆核不會改動工單。")}</p>
   <div className="bar">
     <label>{tr("Investigator","調查員")} <input value={who} onChange={e=>assign(e.target.value)} aria-label="Investigator" maxLength={80}/></label>
-    <button disabled={!who.trim()||who.trim()===data.investigator} onClick={()=>update({...data,investigator:who.trim()})}>{tr("Set investigator","設定調查員")}</button>
+    <button disabled={!meaningful(who)||who.trim()===data.investigator} onClick={()=>update({...data,investigator:who.trim()})}>{tr("Set investigator","設定調查員")}</button>
     <label>{tr("Reviewer","覆核人")} <input aria-label="Reviewer" value={reviewer} onChange={e=>enter(e.target.value)} maxLength={80}/></label>
   </div>
   <textarea rows={2} maxLength={600} aria-label="Rationale" placeholder={tr("Decision rationale and next owner","決定原因及下一位負責人")} value={why} onChange={e=>note(e.target.value)}/>
   <div className="bar">
     <button disabled={!valid} onClick={()=>act("return")}>{tr("Return for evidence","退回補證")}</button>
     <button disabled={!valid} onClick={()=>act("escalate")}>{tr("Escalate","升級處理")}</button>
-    <button className="primary" disabled={!valid||!!r.blockers.length||!data.investigator||reviewer.toLowerCase().trim()===data.investigator.toLowerCase().trim()||who.trim()!==data.investigator} onClick={()=>act("approve")}>{tr("Record approval","記錄批准")}</button>
+    <button className="primary" disabled={!valid||!!r.blockers.length||Object.values(r.review.holds).some(Boolean)||!meaningful(data.investigator||"")||labelKey(reviewer)===labelKey(data.investigator)||who.trim()!==data.investigator} onClick={()=>act("approve")}>{tr("Record approval","記錄批准")}</button>
   </div>
   {error&&<p role="alert">{error}</p>}
   {(data.decisions||[]).map((d:Data,i:number)=><p key={i}>{d.at} · {d.reviewer} · {d.action} · {d.reason}</p>)}
@@ -66,6 +107,7 @@ function Team({config,tr,lang,zone}:Context){
    {d&&["html","pdf"].map(k=><button key={k} disabled={busy} onClick={()=>void save(k)}>{tr("Team report","團隊報告")} · {lang} · {k.toUpperCase()}</button>)}</div>
   {error&&<p role="alert">{error}</p>}
   {d&&<><p>{tr("Cases","案例")} {d.total}　 {tr("Blocked","未通過")} {d.blocked}　 {tr("Changed","判斷有變")} {d.changed}　 {tr("Stale reviews","待重審")} {d.decisions.stale}　 {tr("Ambiguous links","配對有歧義")} {d.ambiguous}</p>
+   {!!d.held&&<p className="warn">{tr("Waiting for a later cutoff","須推進覆核截點")} · {d.held}</p>}
    {d.gaps.map(([k,n]:[string,number])=><div key={k} className="team"><span>{gates(tr)[k]}</span>
     <svg width="100%" height="14"><rect width="100%" height="14" fill="#223044"/><rect width={100*n/d.total+"%"} height="14" fill="var(--accent)"/></svg><code>{n}/{d.total}</code></div>)}</>}
  </>
@@ -75,6 +117,7 @@ export function Review(ctx:Context){
  const {data,report:r,tr,time,update}=ctx
  const [original,replay]=useState(false),[index,focus]=useState(0),[error,warn]=useState("")
  const snapshot=original?r.previous:r
+ const held=!original&&Object.values(r.review.holds).some(Boolean)
  const {sources,quality,gates:checks}=snapshot,src=sources[index]
  const keyNames=gates(tr)
  const start=Date.parse(data.start),end=Date.parse(data.end)
@@ -94,7 +137,7 @@ export function Review(ctx:Context){
  }
  return <>
   <div className="status">
-   <div><h2 className={snapshot.blockers.length?"bad":"good"}>{tr(snapshot.mode,snapshot.blockers.length?"須進一步調查":"可交人工覆核")}</h2>
+   <div><h2 className={snapshot.blockers.length||held?"bad":"good"}>{tr(snapshot.mode,snapshot.blockers.length||held?"須進一步調查":"可交人工覆核")}</h2>
    <code>{data.case_id} · {data.policy} · {original?tr("Original snapshot","原有快照"):localState[r.review.state]}</code></div>
    <button onClick={()=>replay(!original)}>{original?tr("Include later evidence","包括後補證據"):tr("Replay original review","重播初次覆核")}</button>
   </div>
@@ -104,6 +147,7 @@ export function Review(ctx:Context){
    <div><b>{original?0:r.received_later.length}</b>{tr("Later records","後補證據")}</div>
    <div><b>{original?0:r.changes.length}</b>{tr("Changed verdicts","判斷有變")}</div>
   </div>
+  {held&&<p className="callout">{tr("Advance the cutoff before approval. Pending receipts / gap confirmations","批准前請推進覆核截點。待核對證據 / 缺口確認紀錄")} · {r.review.holds.receipts} / {r.review.holds.gaps}</p>}
   <div className="lens plot">
    <div><h2>{tr("Evidence coverage","證據覆蓋")}</h2>
     <p>{tr("Select a source to inspect the records available at","選擇來源以檢視於以下時間可用的紀錄")} {time(original?data.reviewed:data.as_of)}.</p>
@@ -133,6 +177,7 @@ export function Review(ctx:Context){
   {snapshot.blockers.map((s:string,i:number)=><p key={i} className="warn">{s}</p>)}
   {snapshot.statements.map((s:Data,i:number)=><p key={i}>{s.origin} · {s.claim_id} · {s.count} · {verdict(s.result)}</p>)}
   {original?<p className="callout">{tr("Historical view only. Saved findings and reports always use the current cutoff.","此為歷史檢視。儲存結果及報告會使用目前的覆核截點。")}</p>:<>
+   <EvidenceTrail key={r.review.fingerprint} {...ctx}/>
    <h2>{tr("MissedSignal handoff","MissedSignal 交接")}</h2>
    <div className="bar"><label className="file">↑ {tr("Attach findings","附加結果")}<input type="file" aria-label="Attach MissedSignal report" accept=".json" onChange={e=>{const f=e.target.files?.[0];e.target.value="";if(f)void attach(f)}}/></label>
     {data.case_id==="LAB-001"&&!data.detection&&<button onClick={()=>attach()}>{tr("Link paired sample","連結配對範例")}</button>}

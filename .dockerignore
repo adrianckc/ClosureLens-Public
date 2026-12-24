@@ -5,6 +5,11 @@
 !THIRD_PARTY_NOTICES.md
 !adapters.py
 !app.py
+!closurelens_review/__init__.py
+!closurelens_review/__main__.py
+!closurelens_review/core.py
+!closurelens_review/quality.py
+!closurelens_review/reader.py
 !brief.py
 !engine.py
 !examples/01 Late evidence.json

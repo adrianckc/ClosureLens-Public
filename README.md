@@ -1,4 +1,4 @@
-# ClosureLens · v2.0
+# ClosureLens · 2.1.0rc1
 
 [繁體中文](README.zh-HK.md) · [Technical guide](docs/TECHNICAL.md) · [All eight tools](https://github.com/adrianckc/SOC-Investigation-Portfolio) · [License](LICENSE)
 
@@ -7,6 +7,32 @@
 
 **Offline simulation · 離線模擬**　IBM QRadar · Microsoft Sentinel · Splunk · Elastic<br>
 Synthetic exports only. No live SIEM connection or model is required.
+
+**Release candidate 1 · source-available under [PolyForm Noncommercial 1.0.0](LICENSE).** Run the commands from the root of this checkout or the extracted source archive. The independent review engine is new in 2.1.
+
+## Reproduce a changed verdict
+
+Use Python 3.12 or 3.14. From a fresh checkout, run the commands for your OS. The first install needs a package index or a prepared local wheelhouse. No Node build, API key, browser or sibling checkout is required.
+
+**Windows PowerShell**
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe app.py "examples/01 Late evidence.json"
+```
+
+**Linux**
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python app.py "examples/01 Late evidence.json"
+```
+
+Look for **1 supported claim, 1 change, 2 blockers**. A sign-in at 10:01 UTC was only received at 10:08, after the initial review. The zero sign-in count no longer holds. The MFA denial count is unchanged. Check `trace.facts`, `trace.judgments` and `trace.missing` before reading the score. The review remains pending.
+
+[Replay from CSV or JSON](docs/REPLAY.md) · [Engine only](docs/ENGINE.md) · [Troubleshooting](RUNBOOK.md#first-run-checks) · [Changes](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 ## Interactive Investigation Graph
 
@@ -83,6 +109,8 @@ Start **ClosureLens** and open [the unified dashboard](http://127.0.0.1:8766/wor
 在 **證據** 頁重播初審，再加入後補紀錄。完整度由 100 分降至 75 分。切換至 **對照案例**，設定調查員及另一位覆核人，再記錄決定。修改證據後，舊有決定會標示為需要重新覆核。系統不會代你關閉工單。
 
 ## Investigation quality controls
+
+If `review.holds` shows a pending receipt or gap confirmation, advance the cutoff and inspect the evidence before recording approval. A historical snapshot may have zero blockers while later evidence is still waiting. Use **Evidence trail** to distinguish missing source coverage from missing coverage in a particular claim's citations.
 
 - All seven gates must pass for approval. Completeness weights supported claims (30), fully covered sources (30), valid citation sets (20) and required checks present (20). An unresolved follow-up, a positive policy indicator or an unsupported draft statement can still block a 100-point case.
 - **Record an independent review** after setting an investigator. Return the case for evidence, escalate it or record approval by a different named reviewer. Save the case JSON to retain the rationale. Edits invalidate the old decision. Snapshot and previous-entry hashes check local consistency. Names are self-declared and the record is unsigned. The application cannot authenticate reviewers or detect a rewritten history.
@@ -165,7 +193,7 @@ For another local service change the model and port. It must accept unauthentica
 
 ## Development
 
-- `engine.py` contains the data model and deterministic analysis. `app.py` exposes CLI and loopback API. `ui.tsx` and `view.tsx` render the dashboard.
+- `closurelens_review/` contains the data model and deterministic analysis. `engine.py` and `quality.py` preserve the host imports. `app.py` exposes CLI and loopback API. `ui.tsx` and `view.tsx` render the dashboard.
 - GET /schema returns the case schema. POST /analyze accepts a case JSON object (under 4 MB). Include the header `X-Local-Review: 1`. POST /explain is optional. Keep this single-user lab on loopback. No authentication, persistence or network deployment hardening is provided.
 - [Run the release checks](RUNBOOK.md#checks). With the MissedSignal checkout alongside this project, `python check_pair.py` also verifies both CLIs and multi-rule linkage.
 - Keep case files and reports outside version control. Use synthetic examples for public demonstrations. Exports can expose identifiers. Review each file before publication.
