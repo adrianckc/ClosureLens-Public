@@ -144,7 +144,7 @@ class MailContext(Strict):
 
 class Case(Strict):
     case_id: Identifier
-    subject: str = Field(min_length=1)
+    subject: Identifier
     policy: str
     investigator: str = Field(default="", max_length=80)
     confirmed_gaps: list[Gap] = Field(default_factory=list, max_length=200)
@@ -156,15 +156,15 @@ class Case(Strict):
     as_of: AwareDatetime
     evidence: list[Evidence] = Field(max_length=500)
     claims: list[Claim] = Field(min_length=1, max_length=100)
-    additional_checks: dict[str, str] = Field(default_factory=dict)
+    additional_checks: dict[Identifier, Identifier] = Field(default_factory=dict)
     unresolved: list[str] = Field(default_factory=list)
     detection: dict | None = None
     mail_context: MailContext | None = Field(default=None, exclude_if=lambda x: x is None)
 
     @model_validator(mode="after")
     def validate_case(self):
-        if self.policy not in POLICIES or not self.subject.strip() or not self.case_id.strip():
-            raise ValueError("Choose a known policy, case and subject")
+        if self.policy not in POLICIES:
+            raise ValueError("Choose a known policy")
         if sum(len(e.events) for e in self.evidence) > 20000 or len(self.additional_checks) > 50:
             raise ValueError("Limit to 20,000 events and 50 extra checks")
         if len({f.finding_id for f in self.confirmed_gaps}) != len(self.confirmed_gaps):

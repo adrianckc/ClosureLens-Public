@@ -25,7 +25,7 @@ jobs:
           python -m pip install -r requirements.txt
           python -m pip check
           python verify_engines.py
-          python -m unittest -v
+          python -W error -m unittest -v
           python benchmark.py --rows 200 2000 --repeats 2
       - name: Verify the checked-in browser bundle
         run: |
@@ -65,7 +65,7 @@ jobs:
         run: |
           python -m pip install -r requirements.txt
           python -m pip check
-          python -m unittest -v
+          python -W error -m unittest -v
   supply-chain:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
@@ -92,11 +92,11 @@ jobs:
           tar -xzf "$tool/release.tar.gz" -C "$tool" gitleaks
           "$tool/gitleaks" git --redact=100 --log-opts=--all .
           "$tool/gitleaks" dir --redact=100 --max-archive-depth=2 .
-      - name: Audit the resolved Python runtime and Node lockfile
+      - name: Audit Python runtime, test and PDF dependencies and the Node lockfile
         run: |
           set -euo pipefail
           python -m venv "$RUNNER_TEMP/runtime"
-          "$RUNNER_TEMP/runtime/bin/python" -m pip install --only-binary=:all: -r requirements-pdf.txt
+          "$RUNNER_TEMP/runtime/bin/python" -m pip install --only-binary=:all: -r requirements.txt -r requirements-pdf.txt
           "$RUNNER_TEMP/runtime/bin/python" -m pip check
           "$RUNNER_TEMP/runtime/bin/python" -m pip freeze > "$RUNNER_TEMP/installed.txt"
           python -m pip install pip-audit==2.10.1
@@ -122,9 +122,13 @@ jobs:
       - name: Verify container isolation and test the published loopback port
         run: |
           test "$(docker compose port app 8766)" = "127.0.0.1:8766"
+          label=$(docker inspect --format '{{ index .Config.Labels "org.opencontainers.image.version" }}' "$(docker compose ps -q app)")
+          test "$label" = "$(python -c 'from closurelens_review import __version__; print(__version__)')"
           docker compose exec -T app python - <<'PY'
+          from importlib.util import find_spec
           import os
           from pathlib import Path
+          assert find_spec("httpx2") is None, "Test client in the runtime image"
           assert os.getuid() == 10001
           assert os.statvfs("/app").f_flag & os.ST_RDONLY
           status = dict(line.split(":", 1) for line in Path("/proc/self/status").read_text().splitlines() if ":" in line)

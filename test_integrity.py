@@ -40,6 +40,18 @@ class Integrity(TestCase):
         )
         return self.client.post("/decision", headers=HEAD, json=dict(case=case, move=move))
 
+    def test_invisible_scope_cannot_pass_a_complete_control(self):
+        case = deepcopy(self.control)
+        case["additional_checks"] = {"audit log": "viewed"}
+        case["claims"].append(dict(id="C2", source="audit log", action="viewed", count=0, refs=["E2"]))
+        case["evidence"].append(dict(case["evidence"][0], id="E2", source="audit log"))
+        self.assertEqual(self.decision(case).raise_for_status().json()["state"], "approve")
+        hidden = dict(case, subject="\u200b")
+        self.assertEqual(self.client.post("/analyze", headers=HEAD, json=hidden).status_code, 422)
+        case["additional_checks"] = {"audit log": " "}
+        case["claims"][-1]["action"] = " "
+        self.assertEqual(self.client.post("/analyze", headers=HEAD, json=case).status_code, 422)
+
     def test_partial_citation_identifies_the_unreferenced_window(self):
         case = deepcopy(self.control)
         first = case["evidence"][0]
@@ -341,6 +353,17 @@ class Integrity(TestCase):
             ],
         )
         self.assertEqual(self.decision(scoped).status_code, 200)
+
+    def test_blank_glyphs_do_not_establish_a_review_identity_or_rationale(self):
+        for symbol in ("\u2800", "\u3164", "\ufe0f", "\u034f", "\U000e0100", "\u115f", "\uffa0"):
+            with self.subTest(symbol=ascii(symbol)):
+                self.assertEqual(self.decision(self.control, reviewer=symbol).status_code, 422)
+                self.assertEqual(self.decision(self.control, reason=symbol).status_code, 422)
+                same = self.control["investigator"] + symbol
+                self.assertEqual(self.decision(self.control, reviewer=same).status_code, 422)
+        reviewer = "覆核員乙\U000e0100"
+        outcome = self.decision(self.control, reviewer=reviewer).raise_for_status().json()
+        self.assertEqual(outcome["case"]["decisions"][-1]["reviewer"], reviewer)
 
     def test_reviewer_identity_is_meaningful_and_distinct(self):
         from test_workflow import intake

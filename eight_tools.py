@@ -8,7 +8,7 @@ import httpx
 from playwright.sync_api import sync_playwright
 
 from analysis_smoke import PRIMARY, collect, combine, snapshot
-from handover import local_server, fetch
+from handover import local_server, upload_and_export
 from reporting import BROWSER
 from stage_exchange import STUDIES
 from stage_smoke import check_stage
@@ -30,15 +30,7 @@ def reopen(page, roots, files, expected):
         root = roots[name]
         page.goto(root, wait_until="networkidle")
         page.locator(".metrics").first.wait_for()
-        control = page.get_by_label(
-            "Open case JSON" if name == "MissedSignal" else "Open case", exact=name != "MissedSignal"
-        )
-        with page.expect_response(lambda response: response.url == root + "/analyze") as event:
-            control.set_input_files(file)
-        assert event.value.ok, (name, event.value.status)
-        page.wait_for_load_state("networkidle")
-        output, _ = fetch(page, "↓ Export findings")
-        assert output["tool"] == name
+        output = upload_and_export(page, root, name, file)
         assert (output["draft"] if name == "ShiftTrace" else output) == expected[name], name
         stage_file = check_stage(
             page, name, tenant="blue-lab", subject="finance@blue.example", investigation_id="LAB-008"

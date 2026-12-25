@@ -25,7 +25,7 @@
 !report.css
 !reporting.py
 !requirements-pdf.txt
-!requirements.txt
+!requirements-runtime.txt
 !samples/workflow/ClosureLens-Interview.html
 !stage_exchange.py
 !static/app.css

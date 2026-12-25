@@ -8,7 +8,7 @@
 **Offline simulation · 離線模擬**　IBM QRadar · Microsoft Sentinel · Splunk · Elastic<br>
 Synthetic exports only. No live SIEM connection or model is required.
 
-**Release candidate 2 · source-available under [PolyForm Noncommercial 1.0.0](LICENSE).** [RC2](CHANGELOG.md) hardens report labels and the interview link. The evidence rules and dependencies are unchanged from RC1. Run the commands from the root of this checkout or the extracted source archive.
+**Development after RC2 · source-available under [PolyForm Noncommercial 1.0.0](LICENSE).** This checkout includes [unreleased fixes](CHANGELOG.md) and still reports `2.1.0rc2`. For the original [RC2 archive](https://github.com/adrianckc/ClosureLens-Public/releases/tag/v2.1.0-rc.2), use its own installation instructions. Run commands from one checkout throughout.
 
 ## Reproduce a changed verdict
 
@@ -135,7 +135,9 @@ Add an independently verified gap to `confirmed_gaps` only after checking the un
 
 ### Follow the case into the next shift
 
-Clone [MissedSignal](https://github.com/adrianckc/MissedSignal-Public), ClosureLens and [ShiftTrace](https://github.com/adrianckc/ShiftTrace-Public) into sibling directories with the default `-Public` suffix. For the full handover test, use all eight trusted checkouts as described in [Integration](INTEGRATION.md). Install all three projects' requirements in the same environment, including the optional browser package. Run `python handover.py` in this folder. The smoke check uses temporary loopback listeners, synthetic files and a headless browser. It transfers the actual findings via the three workspaces with AI off and shuts the servers down on exit.
+To compare [MissedSignal](https://github.com/adrianckc/MissedSignal-Public) and ClosureLens alone, place the two trusted checkouts side by side with the default `-Public` suffix and run `python check_pair.py`.
+
+For the browser handover through [ShiftTrace](https://github.com/adrianckc/ShiftTrace-Public), the verifier compares selected source files in all seven sibling checkouts first. Follow the [integration setup](INTEGRATION.md#engine-provenance-and-checks) using only ClosureLens's Python dependencies. The other projects pin a different FastAPI version. Run `python handover.py` here to transfer synthetic findings through three local workspaces with AI off. The test stops its temporary servers on exit.
 
 In ShiftTrace, **Review intake** accepts the ClosureLens findings for LAB-001 after the synthetic tenant has been confirmed. The three unmet checks become unacknowledged work. Two closure blockers can affect three different checks. Neither handoff closes a ticket. [See the guided interview route](INTERVIEW.md).
 
@@ -153,7 +155,7 @@ On Linux replace the interpreter path with `.venv/bin/python`. For the following
 
 ```sh
 python app.py "examples/01 Late evidence.json"
-python -m unittest -v
+python -W error -m unittest -v
 ```
 
 The CLI writes a JSON report to stdout. The UI holds edits in memory and resets on refresh or scenario change. Save a **case** for replay and **findings** for review. The digest covers the sorted, JSON-serialized input, not the original export bytes or chain of custody.

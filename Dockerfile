@@ -4,7 +4,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
     PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers
 WORKDIR /app
 
-COPY requirements.txt requirements-pdf.txt ./
+COPY requirements-runtime.txt requirements-pdf.txt ./
 RUN python -m pip install --no-cache-dir --disable-pip-version-check -r requirements-pdf.txt \
     && python -m playwright install --with-deps --only-shell chromium \
     && apt-get install -y --no-install-recommends fonts-noto-cjk \

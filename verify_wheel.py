@@ -76,6 +76,7 @@ def exercise(wheel, folder, wheelhouse):
         "adapters",
         "formats",
         "httpx",
+        "httpx2",
         "fastapi",
         "uvicorn",
         "yaml",
