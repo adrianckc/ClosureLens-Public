@@ -1,6 +1,7 @@
 """Evidence gates, time-bounded gap attestations, and independent decision history."""
 
 import json
+import re
 import unicodedata
 from datetime import UTC, datetime
 from hashlib import sha256
@@ -20,10 +21,23 @@ def digest(value):
     ).hexdigest()
 
 
+# Printable Default_Ignorable_Code_Point letters/marks (Unicode 16.0,
+# DerivedCoreProperties.txt) plus Braille blank. Never rewrite stored identifiers.
+_BLANK_GLYPHS = re.compile(
+    r"[\u034f\u115f\u1160\u17b4\u17b5\u180b-\u180d\u180f"
+    r"\u2800\u3164\ufe00-\ufe0f\uffa0\U000e0100-\U000e01ef]"
+)
+
+
 def checked_id(value):
     # Never trim an identifier into a different event or silently merge records.
-    if not value.strip() or value != value.strip() or not value.isprintable():
+    if not value or value != value.strip() or not value.isprintable():
         raise ValueError("Use a visible identifier without surrounding whitespace or control characters")
+    # Non-empty, trimmed printable ASCII already contains a visible character.
+    if not value.isascii() and not any(
+        unicodedata.category(ch)[0] in "LNPS" for ch in _BLANK_GLYPHS.sub("", value)
+    ):
+        raise ValueError("Include a visible base character in the identifier")
     return value
 
 
@@ -142,7 +156,7 @@ def audit(c, when, coverage, claims, checks, grouped, blockers):
 
 def reviewer_key(value):
     """Compare self-declared labels without modifying signed-off display text or hashes."""
-    folded = unicodedata.normalize("NFKC", value).casefold()
+    folded = unicodedata.normalize("NFKC", _BLANK_GLYPHS.sub("", value)).casefold()
     visible = "".join(ch for ch in folded if unicodedata.category(ch)[0] != "C" or ch.isspace())
     if not any(ch.isalnum() for ch in visible):
         return ""

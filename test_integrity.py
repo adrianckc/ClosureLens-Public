@@ -354,6 +354,17 @@ class Integrity(TestCase):
         )
         self.assertEqual(self.decision(scoped).status_code, 200)
 
+    def test_blank_glyphs_do_not_establish_a_review_identity_or_rationale(self):
+        for symbol in ("\u2800", "\u3164", "\ufe0f", "\u034f", "\U000e0100", "\u115f", "\uffa0"):
+            with self.subTest(symbol=ascii(symbol)):
+                self.assertEqual(self.decision(self.control, reviewer=symbol).status_code, 422)
+                self.assertEqual(self.decision(self.control, reason=symbol).status_code, 422)
+                same = self.control["investigator"] + symbol
+                self.assertEqual(self.decision(self.control, reviewer=same).status_code, 422)
+        reviewer = "覆核員乙\U000e0100"
+        outcome = self.decision(self.control, reviewer=reviewer).raise_for_status().json()
+        self.assertEqual(outcome["case"]["decisions"][-1]["reviewer"], reviewer)
+
     def test_reviewer_identity_is_meaningful_and_distinct(self):
         from test_workflow import intake
         from workflow.api import example

@@ -59,7 +59,11 @@ class StandaloneReview(TestCase):
     def test_subject_and_extra_checks_need_visible_unpadded_identifiers(self):
         case = synthetic_case()
         case["subject"] = "測試 帳戶"
-        for invalid in (" ", "\u200b", "scope\u200b", " scope", "scope\n"):
+        invalid_labels = (
+            " ", "\u200b", "scope\u200b", " scope", "scope\n",
+            "\u2800", "\u3164", "\ufe0f", "\u115f\u1160", "\uffa0", "\u0301",
+        )
+        for invalid in invalid_labels:
             for field, value in (
                 ("subject", invalid),
                 ("additional_checks", {invalid: "viewed"}),
@@ -69,6 +73,16 @@ class StandaloneReview(TestCase):
                     analyze({**case, field: value})
         case["additional_checks"] = {"audit log": "viewed"}
         self.assertEqual(analyze(case)["missing_checks"], [["audit log", "viewed"]])
+
+    def test_visible_identifiers_retain_their_original_unicode(self):
+        case = synthetic_case()
+        for key in ("調查\U000e0100", "Cafe\u0301", "🔎", "A-01"):
+            with self.subTest(key=key):
+                case["case_id"] = key
+                case["additional_checks"] = {key: key}
+                result = analyze(case)
+                self.assertEqual(result["case_id"], key)
+                self.assertEqual(result["missing_checks"], [[key, key]])
 
     def test_late_receipts_count_once_and_never_auto_approve(self):
         case = synthetic_case()

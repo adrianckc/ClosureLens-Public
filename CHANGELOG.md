@@ -4,13 +4,13 @@
 
 - Use `httpx2` for Starlette's test client. Reinstall `requirements.txt` before testing. CI treats warnings as errors and audits both test and runtime dependencies. Docker keeps the runtime and PDF packages. The standalone wheel still requires only Pydantic directly.
 - Check the service release, engine release and subject validation during deployment. Verify the image version in CI. Compare the full evidence trace during handover and require Elastic alongside QRadar, Sentinel and Splunk in the offline comparison. [Use the ClosureLens environment](INTEGRATION.md#engine-provenance-and-checks) to avoid conflicting requirements.
-- Apply the existing identifier rules to `subject` and both sides of `additional_checks`. Blank, padded or non-printable values now fail validation. Check the source before correcting a copy. Keep the original and review the revised case again. Valid identifiers are preserved exactly.
+- Apply identifier checks to `subject` and both sides of `additional_checks`. Identifiers need a visible base character and cannot contain surrounding whitespace or non-printable characters. Ignore blank fillers and variation selectors when comparing reviewer labels. The original text of valid identifiers is preserved. Check the source before correcting a copy. Keep the original and review the revised case again.
 
 ### 香港繁體中文
 
 測試前請用同一個 Python 環境重新安裝 `requirements.txt`。Starlette 測試改用 `httpx2`，Docker 和獨立核心毋須安裝這個測試套件。部署檢查會核對版本和個案範圍，交接測試會比對完整的證據追蹤，涵蓋四種 SIEM 離線模擬格式。
 
-調查對象和自訂檢查的來源、動作均不可留空、前後留有空白或含不可列印字元。如舊個案未能通過驗證，請保留原檔，核實來源後在副本修正，再交由覆核人檢查。已發佈的 RC2 下載檔維持原狀。
+調查對象和自訂檢查的來源、動作都要有可見字元，不可前後留有空白或含不可列印字元。比對覆核人姓名時會忽略空白填充字元和變體選擇符，原文會保留。如舊個案未能通過驗證，請保留原檔，核實來源後在副本修正，再交由覆核人檢查。已發佈的 RC2 下載檔維持原狀。
 
 ## 2.1.0rc2 · Release candidate 2 (v2.1.0-rc.2)
 

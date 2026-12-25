@@ -1,6 +1,6 @@
 # ClosureLens Review · local evidence engine
 
-**Release candidate 2.** The code is source-available under [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0). Required Notice: Copyright (c) 2026 Adrian Choy (@adrianckc). For commercial use contact the author separately. This package is not published to PyPI.
+**Development after RC2.** The package version remains `2.1.0rc2`. The code is source-available under [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0). Required Notice: Copyright (c) 2026 Adrian Choy (@adrianckc). For commercial use contact the author separately. This package is not published to PyPI.
 
 Review structured synthetic cases without the web server, seven tool snapshots, browser, AI or network access. The only direct runtime dependency is Pydantic. Use Python 3.12 or newer and a fresh virtual environment. From the checkout root run the following commands.
 
@@ -25,6 +25,8 @@ print(report["trace"]["missing"])
 
 ## Reading the result
 
+Use exact identifiers for the subject, extra check names and evidence. Use at least one visible base character. For example, a combining accent on its own is insufficient. The engine preserves the original characters for matching and hashing. Reviewer names have separate comparison rules and remain self-declared.
+
 - **Facts** are distinct events recorded by the cutoff. Match by logical source and event ID within a single scoped case. The same pair with conflicting action or time is invalid. Equivalent timezone offsets describe the same instant. Different IDs or sources stay separate. No fuzzy joins.
 - **Receipts** are ordered by receipt time then ID. Each event in `trace.facts` points to zero-based positions in `trace.receipts` in this result only. Repeated rows do not add votes. `import_hash` is a supplied digest of the imported text, or null. It cannot authenticate the collector, reviewer or export completeness.
 - **Judgments** link claim IDs, cited receipt IDs and the computed verdict. The complete counts and coverage live in `claims` and `sources`. A positive policy indicator can block review even when its count is correct.
@@ -35,7 +37,7 @@ LAB-001 starts with two supported zero-count claims. The later receipt E2 change
 
 ## 香港繁體中文
 
-這是第二個候選版本（RC2），沿用 PolyForm Noncommercial 1.0.0。只需安裝上面的核心套件，即可用合成個案離線覆核。毋須啟動網頁、其他七個工具或模型。
+這是 RC2 後的開發版本，版本號仍為 `2.1.0rc2`，沿用 PolyForm Noncommercial 1.0.0。只需安裝上面的核心套件，即可用合成個案離線覆核。毋須啟動網頁、其他七個工具或模型。調查對象、自訂檢查和證據識別碼都要有可見字元，原文會保留作比對及計算摘要。
 
 先看 `trace.facts` 的事件時間，再按索引對照 `trace.receipts` 的接收時間。兩份匯出可能來自同一筆事件，不能當作兩個獨立證人。`trace.judgments` 列出判斷及引證，`trace.missing` 列出缺口。另須查看 `review.holds`，確認有沒有尚未納入的收據或缺口確認紀錄。原始 JSON 包含識別資料，只可在本機使用。只有人工覆核人可以作決定，工具不會更改工單或 SIEM。
 
