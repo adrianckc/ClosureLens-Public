@@ -1,6 +1,6 @@
 # ClosureLens Review · local evidence engine
 
-**Development after RC2.** The package version remains `2.1.0rc2`. The code is source-available under [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0). Required Notice: Copyright (c) 2026 Adrian Choy (@adrianckc). For commercial use contact the author separately. This package is not published to PyPI.
+**2.1.0 Stable.** The code is source-available under [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0). Required Notice: Copyright (c) 2026 Adrian Choy (@adrianckc). For commercial use contact the author separately. This package is not published to PyPI.
 
 Review structured synthetic cases without the web server, seven tool snapshots, browser, AI or network access. The only direct runtime dependency is Pydantic. Use Python 3.12 or newer and a fresh virtual environment. From the checkout root run the following commands.
 
@@ -37,7 +37,7 @@ LAB-001 starts with two supported zero-count claims. The later receipt E2 change
 
 ## 香港繁體中文
 
-這是 RC2 後的開發版本，版本號仍為 `2.1.0rc2`，沿用 PolyForm Noncommercial 1.0.0。只需安裝上面的核心套件，即可用合成個案離線覆核。毋須啟動網頁、其他七個工具或模型。調查對象、自訂檢查和證據識別碼都要有可見字元，原文會保留作比對及計算摘要。
+這是 `2.1.0` 正式版，沿用 PolyForm Noncommercial 1.0.0。只需安裝上面的核心套件，即可用合成個案離線覆核。毋須啟動網頁、其他七個工具或模型。調查對象、自訂檢查和證據識別碼都要有可見字元，原文會保留作比對及計算摘要。
 
 先看 `trace.facts` 的事件時間，再按索引對照 `trace.receipts` 的接收時間。兩份匯出可能來自同一筆事件，不能當作兩個獨立證人。`trace.judgments` 列出判斷及引證，`trace.missing` 列出缺口。另須查看 `review.holds`，確認有沒有尚未納入的收據或缺口確認紀錄。原始 JSON 包含識別資料，只可在本機使用。只有人工覆核人可以作決定，工具不會更改工單或 SIEM。
 

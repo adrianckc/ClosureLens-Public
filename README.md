@@ -1,4 +1,4 @@
-# ClosureLens · 2.1.0rc2
+# ClosureLens · 2.1.0
 
 [繁體中文](README.zh-HK.md) · [Technical guide](docs/TECHNICAL.md) · [All eight tools](https://github.com/adrianckc/SOC-Investigation-Portfolio) · [License](LICENSE)
 
@@ -8,7 +8,7 @@
 **Offline simulation · 離線模擬**　IBM QRadar · Microsoft Sentinel · Splunk · Elastic<br>
 Synthetic exports only. No live SIEM connection or model is required.
 
-**Development after RC2 · source-available under [PolyForm Noncommercial 1.0.0](LICENSE).** This checkout includes [unreleased fixes](CHANGELOG.md) and still reports `2.1.0rc2`. For the original [RC2 archive](https://github.com/adrianckc/ClosureLens-Public/releases/tag/v2.1.0-rc.2), use its own installation instructions. Run commands from one checkout throughout.
+**[v2.1.0 Stable](https://github.com/adrianckc/ClosureLens-Public/releases/tag/v2.1.0) · source-available under [PolyForm Noncommercial 1.0.0](LICENSE).** Review [changes and upgrade guidance](CHANGELOG.md) before opening earlier cases. Run all commands from the same checkout or extracted release.
 
 ## Reproduce a changed verdict
 

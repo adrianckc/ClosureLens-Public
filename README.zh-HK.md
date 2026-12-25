@@ -1,4 +1,4 @@
-# ClosureLens 2.1.0rc2 · 結案證據覆核
+# ClosureLens 2.1.0 · 結案證據覆核
 
 [English overview](README.md) · [English technical guide](docs/TECHNICAL.md) · [八個工具的示範及截圖](https://github.com/adrianckc/SOC-Investigation-Portfolio/blob/main/README.zh-HK.md)
 
@@ -8,7 +8,7 @@
 
 這是獨立開發的模擬項目。平台名稱代表匯出檔案的格式。所有示範都使用合成資料，毋須 SIEM 帳戶、真實日誌或本機模型。測試只核實已列出的情境，沒有連接正式環境、執行即時查詢或修改保安設定。
 
-**RC2 後的開發版本** 沿用 [PolyForm Noncommercial 1.0.0](LICENSE) 源碼可閱授權。這份程式包含[尚未發佈的修正](CHANGELOG.md)，版本號仍為 `2.1.0rc2`。如使用[原有 RC2 下載檔](https://github.com/adrianckc/ClosureLens-Public/releases/tag/v2.1.0-rc.2)，請按檔案內的指引安裝。所有指令都應在同一版本的根目錄執行。
+**[v2.1.0 正式版](https://github.com/adrianckc/ClosureLens-Public/releases/tag/v2.1.0)** 沿用 [PolyForm Noncommercial 1.0.0](LICENSE) 源碼可閱授權。開啟舊個案前，請先閱讀[更新及升級指引](CHANGELOG.md)。請在同一版本的原始碼或解壓目錄執行所有指令。
 
 ## 三步重現一次改判
 
