@@ -1,6 +1,6 @@
-# ClosureLens 2.1.0rc2 technical guide
+# ClosureLens 2.1.0 technical guide
 
-Use one checkout for the following steps. These instructions include [changes since RC2](../CHANGELOG.md). See [the source and data flow diagram](REPLAY.md) and [engine packaging](ENGINE.md). The v2.0 source has a different package layout.
+Use one checkout for the following steps. These instructions include [2.1.0 release changes](../CHANGELOG.md). See [the source and data flow diagram](REPLAY.md) and [engine packaging](ENGINE.md). The v2.0 source has a different package layout.
 
 [Overview](../README.md) · [繁體中文](../README.zh-HK.md) · [Portfolio](https://github.com/adrianckc/SOC-Investigation-Portfolio)
 

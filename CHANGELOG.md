@@ -1,12 +1,24 @@
 # Changelog
 
-## Unreleased · after RC2
+## 2.1.0 · Stable · 2026-12-25
+
+ClosureLens 2.1.0 brings the local evidence review engine, eight-tool dashboard and bilingual reports into one stable release for offline simulations. In the Late evidence case, trace the sign-in back to receipt E2 and see why a previously supported claim changes. The reviewer still makes the decision.
+
+- Trace each distinct event to its receipts. Separate missing coverage from missing citations and hold approval when known evidence falls after the review cutoff.
+- Use the standalone Python wheel for normalized JSON or the dashboard for synthetic exports, the investigation graph and masked English and Hong Kong Traditional Chinese reports. Local AI remains optional.
+- Include the RC2 report and interview safeguards. Refresh the eight bilingual HTML/PDF pairs, app preview and offline interview for 2.1.0.
+
+### Changes since RC2
 
 - Use `httpx2` for Starlette's test client. Reinstall `requirements.txt` before testing. CI treats warnings as errors and audits both test and runtime dependencies. Docker keeps the runtime and PDF packages. The standalone wheel still requires only Pydantic directly.
 - Check the service release, engine release and subject validation during deployment. Verify the image version in CI. Compare the full evidence trace during handover and require Elastic alongside QRadar, Sentinel and Splunk in the offline comparison. [Use the ClosureLens environment](INTEGRATION.md#engine-provenance-and-checks) to avoid conflicting requirements.
 - Apply identifier checks to `subject` and both sides of `additional_checks`. Identifiers need a visible base character and cannot contain surrounding whitespace or non-printable characters. Ignore blank fillers and variation selectors when comparing reviewer labels. The original text of valid identifiers is preserved. Check the source before correcting a copy. Keep the original and review the revised case again.
 
 ### 香港繁體中文
+
+2.1.0 正式版整合本機證據覆核引擎、八工具儀表板和雙語報告。以遲到證據個案為例，覆核人可以由登入事件追溯至收據 E2，了解原來獲支持的陳述為何改判。系統會分開列明資料覆蓋及引證缺口，遇到已知但尚未納入覆核截點的證據時，會暫停接受批准。結案仍須由人手決定。
+
+獨立 Python 套件可處理標準化 JSON。儀表板支援合成匯出資料、調查關聯圖及中英文遮罩報告。本機 AI 維持選用。正式版保留 RC2 的報告及面試示範修正，並更新八組 HTML／PDF、程式預覽和離線面試示範。
 
 測試前請用同一個 Python 環境重新安裝 `requirements.txt`。Starlette 測試改用 `httpx2`，Docker 和獨立核心毋須安裝這個測試套件。部署檢查會核對版本和個案範圍，交接測試會比對完整的證據追蹤，涵蓋四種 SIEM 離線模擬格式。
 
