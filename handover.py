@@ -72,6 +72,19 @@ def fetch(page, title):
     }
 
 
+def upload_and_export(page, root, tool, file):
+    control = page.get_by_label(
+        "Open case JSON" if tool == "MissedSignal" else "Open case", exact=tool != "MissedSignal"
+    )
+    with page.expect_response(root + "/analyze") as event:
+        control.set_input_files(file)
+    assert event.value.ok, (tool, event.value.status)
+    page.wait_for_load_state("networkidle")
+    findings, _ = fetch(page, "↓ Export findings")
+    assert findings["tool"] == tool
+    return findings
+
+
 def stage_file(page, tool):
     from stage_smoke import check_stage
 
@@ -118,30 +131,15 @@ def round_trip(page, roots, packets, original, after):
     for i, key in enumerate(("detection", "review", "shift")):
         page.goto(roots[i], wait_until="networkidle")
         page.locator(".metrics").first.wait_for()
-        control = page.get_by_label("Open case JSON" if i == 0 else "Open case", exact=i != 0)
-        with page.expect_response(roots[i] + "/analyze") as event:
-            control.set_input_files(
-                {"name": key + ".json", "mimeType": "application/json", "buffer": raw[key]}
-            )
-        assert event.value.ok, event.value.status
-        page.wait_for_load_state("networkidle")
-        exported, _ = fetch(page, "↓ Export findings")
+        file = {"name": key + ".json", "mimeType": "application/json", "buffer": raw[key]}
+        exported = upload_and_export(page, roots[i], TOOLS[i], file)
         if key == "detection":
             assert exported == original
             # Native browser replays must also preserve IDs above JS Number's exact integer range.
             large = json.loads(raw[key])
             large["rows"][0]["id"] = 9007199254740993
-            with page.expect_response(roots[i] + "/analyze") as precise:
-                control.set_input_files(
-                    {
-                        "name": "precise.json",
-                        "mimeType": "application/json",
-                        "buffer": json.dumps(large).encode("utf8"),
-                    }
-                )
-            assert precise.value.ok
-            page.wait_for_load_state("networkidle")
-            checked, _ = fetch(page, "↓ Export findings")
+            precise = dict(file, name="precise.json", buffer=json.dumps(large).encode("utf8"))
+            checked = upload_and_export(page, roots[i], TOOLS[i], precise)
             assert checked["runs"][0]["late"] == ["9007199254740993"]
             snapshot = json.loads(stage_file(page, TOOLS[i])["buffer"])
             assert snapshot["case"]["rows"][0]["id"] == 9007199254740993

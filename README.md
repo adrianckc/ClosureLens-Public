@@ -137,7 +137,7 @@ Add an independently verified gap to `confirmed_gaps` only after checking the un
 
 To compare [MissedSignal](https://github.com/adrianckc/MissedSignal-Public) and ClosureLens alone, place the two trusted checkouts side by side with the default `-Public` suffix and run `python check_pair.py`.
 
-For the browser handover through [ShiftTrace](https://github.com/adrianckc/ShiftTrace-Public), the verifier checks all seven sibling revisions first. Follow the [integration setup](INTEGRATION.md#engine-provenance-and-checks) using only ClosureLens's Python dependencies. The other projects pin a different FastAPI version. Run `python handover.py` here to transfer synthetic findings through three local workspaces with AI off. The test stops its temporary servers on exit.
+For the browser handover through [ShiftTrace](https://github.com/adrianckc/ShiftTrace-Public), the verifier compares selected source files in all seven sibling checkouts first. Follow the [integration setup](INTEGRATION.md#engine-provenance-and-checks) using only ClosureLens's Python dependencies. The other projects pin a different FastAPI version. Run `python handover.py` here to transfer synthetic findings through three local workspaces with AI off. The test stops its temporary servers on exit.
 
 In ShiftTrace, **Review intake** accepts the ClosureLens findings for LAB-001 after the synthetic tenant has been confirmed. The three unmet checks become unacknowledged work. Two closure blockers can affect three different checks. Neither handoff closes a ticket. [See the guided interview route](INTERVIEW.md).
 
