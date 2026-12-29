@@ -159,3 +159,8 @@ class MissedSignalAdapter(PinnedAdapter):
 class ShiftTraceAdapter(PinnedAdapter):
     def __init__(self, checkout, scratch):
         super().__init__("shifttrace.handover", checkout, scratch)
+
+
+class ExposureLedgerAdapter(PinnedAdapter):
+    def __init__(self, checkout, scratch):
+        super().__init__("exposureledger.review", checkout, scratch)

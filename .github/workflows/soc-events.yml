@@ -40,6 +40,13 @@ jobs:
           ref: 56f74aabc3656a439f9ce2131da3cb1c30996812
           path: trusted-shifttrace
           persist-credentials: false
+      - name: Fetch pinned public ExposureLedger for test setup only
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: adrianckc/ExposureLedger-Public
+          ref: 8978ecf6ef18bc262286d5f37b55d94550b33f15
+          path: trusted-exposureledger
+          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.12'
@@ -56,6 +63,7 @@ jobs:
           $env:SOC_EVENTS_CLOSURELENS_CHECKOUT=(Resolve-Path trusted-review-engine).Path
           $env:SOC_EVENTS_MISSEDSIGNAL_CHECKOUT=(Resolve-Path trusted-missedsignal).Path
           $env:SOC_EVENTS_SHIFTTRACE_CHECKOUT=(Resolve-Path trusted-shifttrace).Path
+          $env:SOC_EVENTS_EXPOSURELEDGER_CHECKOUT=(Resolve-Path trusted-exposureledger).Path
           Set-Location soc_events
           & $py -m unittest -v test_gateway
           exit $LASTEXITCODE

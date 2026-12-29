@@ -24,6 +24,7 @@ from adapter import (
     ReviewAdapter,
     MissedSignalAdapter,
     ShiftTraceAdapter,
+    ExposureLedgerAdapter,
     clean_env,
     verified_bytes,
 )
@@ -34,6 +35,8 @@ HERE = Path(__file__).resolve().parent
 CHECKOUT = Path(os.environ["SOC_EVENTS_CLOSURELENS_CHECKOUT"])
 MISSED_CHECKOUT = Path(os.environ["SOC_EVENTS_MISSEDSIGNAL_CHECKOUT"])
 SHIFT_CHECKOUT = Path(os.environ["SOC_EVENTS_SHIFTTRACE_CHECKOUT"])
+EXPOSURE_CHECKOUT = Path(os.environ["SOC_EVENTS_EXPOSURELEDGER_CHECKOUT"])
+EXPOSURE = "exposureledger.review"
 SHIFT = "shifttrace.handover"
 MISSED = "missedsignal.replay"
 EVENT = "closurelens.review"
@@ -139,6 +142,8 @@ class GatewayTests(unittest.TestCase):
                 str(MISSED_CHECKOUT),
                 "--shifttrace",
                 str(SHIFT_CHECKOUT),
+                "--exposureledger",
+                str(EXPOSURE_CHECKOUT),
                 "--state-dir",
                 str(self.state),
                 "--secret-file",
@@ -427,6 +432,153 @@ class GatewayTests(unittest.TestCase):
             module.write_text("def analyze(payload):\n    return {'oversize':'x'*9000}\n", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "bound"):
                 adapter.review("lost-context")
+
+    def test_exposureledger_all_four_actual_http_parity_and_trace_invariants(self):
+        spec = MANIFEST[EXPOSURE]
+        expected = {
+            "finance-mailbox": (2, 2, 2, 2, 1, 3, True),
+            "conflicting-traces": (1, 1, 2, 4, 1, 3, True),
+            "internal-actions": (0, 0, 0, 0, 8, 4, True),
+            "partial-history": (2, 0, 0, 10, 0, 0, False),
+        }
+        ids = {}
+        with self.real_process() as port:
+            for fixture, relative in spec["fixture_files"].items():
+                ident = secrets.token_hex(16)
+                ids[fixture] = ident
+                code, accept, _ = request(port, self.secret, ident, payload(fixture, EXPOSURE))
+                self.assertEqual(code, 202)
+                self.assertFalse(accept["duplicate"])
+                self.assertFalse(accept["operational_approval"])
+                done = wait_terminal(port, self.secret, ident)
+                self.assertEqual(done["state"], "completed")
+                self.assertEqual(done["revision"], spec["commit"])
+                self.assertEqual(done["attempts"], 1)
+                self.assertTrue(done["synthetic_only"])
+                self.assertFalse(done["operational_approval"])
+                reference = subprocess.check_output(
+                    [
+                        sys.executable,
+                        "-I",
+                        "-B",
+                        "-c",
+                        "import sys,json;sys.path.insert(0,sys.argv[1]);from engine import analyze;print(json.dumps(analyze(json.load(open(sys.argv[2],encoding='utf-8'))),ensure_ascii=True))",
+                        str(EXPOSURE_CHECKOUT),
+                        str(EXPOSURE_CHECKOUT / relative),
+                    ],
+                    env=clean_env(),
+                    timeout=15,
+                )
+                actual = done["result"]
+                self.assertEqual(actual, json.loads(reference))
+                self.assertEqual(actual["release"], "1.0.1")
+                self.assertLessEqual(
+                    len(json.dumps(actual, ensure_ascii=True, separators=(",", ":")).encode()), 8192
+                )
+                values = expected[fixture]
+                self.assertEqual(
+                    actual["counts"],
+                    dict(
+                        zip(
+                            ("confirmed", "potential", "blocked", "unknown", "local", "outside"), values[:6]
+                        )
+                    ),
+                )
+                self.assertEqual(
+                    actual["metrics"],
+                    dict(zip(("Confirmed", "Potential", "Blocked", "Unknown"), values[:4])),
+                )
+                self.assertEqual(actual["history_complete"], values[-1])
+                self.assertEqual(sum(actual["counts"].values()), 12)
+                rows = {r["id"]: r for r in actual["ledger"]}
+                if fixture in ("finance-mailbox", "conflicting-traces", "partial-history"):
+                    route = rows["M02"]["routes"]
+                    self.assertEqual(
+                        route,
+                        [
+                            {
+                                "rule": "R1",
+                                "revision": "V1",
+                                "action": "forward",
+                                "external": True,
+                                "matched": True,
+                                "outcome": "unknown" if fixture == "conflicting-traces" else "confirmed",
+                                "reason": "conflicting_trace"
+                                if fixture == "conflicting-traces"
+                                else "delivery_trace",
+                                "traces": ["T01", "T06"] if fixture == "conflicting-traces" else ["T01"],
+                            }
+                        ],
+                    )
+                    self.assertEqual(rows["M02"]["time"], "2026-12-01T09:42:00+00:00")
+                    self.assertEqual(actual["windows"][-1]["end"], "2026-12-01T14:18:00+00:00")
+                if fixture == "finance-mailbox":
+                    self.assertEqual(rows["M12"]["outcome"], "outside")
+                if fixture == "internal-actions":
+                    self.assertTrue(
+                        all(not route["external"] for row in rows.values() for route in row["routes"])
+                    )
+                if fixture == "partial-history":
+                    self.assertEqual(rows["M01"]["outcome"], "unknown")
+            same = ids["finance-mailbox"]
+            for fixture, event in (
+                ("late-evidence", EVENT),
+                ("late-arrival", MISSED),
+                ("lost-context", SHIFT),
+            ):
+                self.assertEqual(request(port, self.secret, same, payload(fixture, event))[0], 409)
+                self.assertEqual(
+                    request(port, self.secret, secrets.token_hex(16), payload(fixture, EXPOSURE))[0], 400
+                )
+                self.assertEqual(
+                    request(port, self.secret, secrets.token_hex(16), payload("finance-mailbox", event))[0],
+                    400,
+                )
+            for key in ("../private.json", "https://example.invalid", "unknown"):
+                self.assertEqual(
+                    request(port, self.secret, secrets.token_hex(16), payload(key, EXPOSURE))[0], 400
+                )
+            bad_body = json.dumps(
+                {
+                    "version": 1,
+                    "event": EXPOSURE,
+                    "fixture": "finance-mailbox",
+                    "mailbox": "not-a-supported-input",
+                }
+            ).encode()
+            self.assertEqual(request(port, self.secret, secrets.token_hex(16), bad_body)[0], 400)
+        with self.real_process() as port:
+            ident = ids["finance-mailbox"]
+            reply = request(port, self.secret, ident, payload("finance-mailbox", EXPOSURE))
+            self.assertEqual(reply[0], 202)
+            self.assertTrue(reply[1]["duplicate"])
+            self.assertEqual(status(port, self.secret, ident)[1]["attempts"], 1)
+            with closing(sqlite3.connect(self.state / "events.sqlite3")) as db:
+                self.assertEqual(db.execute("SELECT count(*) FROM deliveries").fetchone()[0], 4)
+                self.assertEqual(db.execute("SELECT count(*) FROM audit").fetchone()[0], 12)
+
+    def test_exposureledger_source_fixture_pins_and_result_bound(self):
+        with tempfile.TemporaryDirectory() as temp:
+            adapter = ExposureLedgerAdapter(EXPOSURE_CHECKOUT, temp)
+            self.assertEqual(
+                list(adapter.cases),
+                ["finance-mailbox", "conflicting-traces", "internal-actions", "partial-history"],
+            )
+            self.assertEqual(
+                sorted(p.name for p in adapter.snapshot.iterdir()),
+                ["adapters.py", "engine.py", "formats.py", "scope.py"],
+            )
+            spec = MANIFEST[EXPOSURE]
+            relative = spec["fixture_files"]["finance-mailbox"]
+            p = Path(temp).resolve() / relative
+            p.parent.mkdir()
+            p.write_bytes((EXPOSURE_CHECKOUT / relative).read_bytes() + b" ")
+            with self.assertRaisesRegex(ValueError, "integrity"):
+                verified_bytes(Path(temp).resolve(), relative, spec["sha256"][relative])
+            module = adapter.snapshot / "engine.py"
+            module.write_text("def analyze(payload):\n    return {'oversize':'x'*9000}\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "bound"):
+                adapter.review("finance-mailbox")
 
     def test_signatures_schema_host_bounds_and_slow_body(self):
         store = Store(self.state / "events.sqlite3", capacity=3)
