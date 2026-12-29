@@ -19,9 +19,11 @@ ROOTS = {
     "exposureledger": Path(os.environ["SOC_MCP_EXPOSURE_CHECKOUT"]),
     "blockimpact": Path(os.environ["SOC_MCP_BLOCKIMPACT_CHECKOUT"]),
     "sightimpact": Path(os.environ["SOC_MCP_SIGHTIMPACT_CHECKOUT"]),
+    "queuetwin": Path(os.environ["SOC_MCP_QUEUETWIN_CHECKOUT"]),
 }
-COUNTS = {"exposureledger": 4, "blockimpact": 5, "sightimpact": 4}
+COUNTS = {"exposureledger": 4, "blockimpact": 5, "sightimpact": 4, "queuetwin": 4}
 FIRST_METRICS = {
+    "queuetwin": {"Scenario arrivals": 114, "Completed": 87, "Known breaches": 61, "Backlog": 27},
     "sightimpact": {
         "Monthly HK cents saved": 690320,
         "Capabilities lost": 5,
@@ -47,6 +49,9 @@ class HubTests(unittest.TestCase):
                 if key == "sightimpact":
                     self.assertFalse((adapter.snapshot / "indexed_optimizer.py").exists())
                     self.assertFalse((adapter.snapshot / "native_optimizer").exists())
+                if key == "queuetwin":
+                    self.assertFalse((adapter.snapshot / "scheduler.py").exists())
+                    self.assertFalse((adapter.snapshot / "native_schedule").exists())
                 with self.assertRaises(ValueError):
                     adapter.analyze("../some.json")
                 with self.assertRaises(ValueError):
@@ -58,7 +63,7 @@ class HubTests(unittest.TestCase):
         self.assertNotIn("GITHUB_TOKEN", environment())
 
     def test_tampered_pinned_source_and_demo_refused(self):
-        for key in ("blockimpact", "sightimpact"):
+        for key in ("blockimpact", "sightimpact", "queuetwin"):
             with self.subTest(key=key):
                 self.check_tamper(key)
 
@@ -104,6 +109,7 @@ class HubTests(unittest.TestCase):
                     "FASTMCP_PORT": "not-a-port",
                     "GITHUB_TOKEN": "synthetic-not-real",
                     "SIGHTIMPACT_OPTIMIZER": "rust",
+                    "QUEUETWIN_ENGINE": "rust",
                 },
             )
             async with stdio_client(params) as (read, write):

@@ -61,6 +61,10 @@ def create_server(adapters):
             "List the verified bundled SightImpact synthetic modeled scenarios (Python backend).",
             "Replay a named synthetic logging-cost and modeled detection-coverage scenario with the pinned default Python engine. Returns exact modeled HK-cent savings, capability changes, constraints and modeled alternative. No live telemetry, actual savings, coverage guarantee, or permission to disable logging.",
         ),
+        "queuetwin": (
+            "List the verified bundled QueueTwin synthetic modeled scenarios (original Python backend).",
+            "Replay a named synthetic SOC queue and staffing scenario with the pinned default Python simulator. Returns exact modeled arrivals, completions, known SLA breaches, backlog and capacity alternatives. Not actual measured staffing, a performance guarantee, or approval to change staffing.",
+        ),
     }
     annotations = ToolAnnotations(
         readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False

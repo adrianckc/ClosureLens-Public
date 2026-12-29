@@ -1,9 +1,9 @@
 name: Optional SOC MCP hub
 on:
   push:
-    paths: ['soc_mcp/**', '.github/workflows/soc-mcp.yml']
+    paths: ['soc_mcp/**', '.agents/skills/soc-investigation/**', '.github/workflows/soc-mcp.yml']
   pull_request:
-    paths: ['soc_mcp/**', '.github/workflows/soc-mcp.yml']
+    paths: ['soc_mcp/**', '.agents/skills/soc-investigation/**', '.github/workflows/soc-mcp.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -40,17 +40,59 @@ jobs:
           ref: 63e2d9af0265b6915cbf40736dab74106bb684f1
           path: trusted-sightimpact
           persist-credentials: false
+      - name: Fetch pinned public QueueTwin source for test setup only
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: adrianckc/QueueTwin-Public
+          ref: 4f773a61902645c0ed1997778b5a3070e0bc05b3
+          path: trusted-queuetwin
+          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.12'
-      - name: Install optional SDK requirements
-        run: python -m pip install -r soc_mcp/requirements.txt
+      - name: Install and check optional SDK in isolated virtual environment
+        shell: pwsh
+        run: |
+          python -m venv .mcp-venv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $py=if ($IsWindows) { ".mcp-venv/Scripts/python.exe" } else { ".mcp-venv/bin/python" }
+          & $py -m pip install --no-deps -r soc_mcp/requirements.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $py -m pip check
+          exit $LASTEXITCODE
       - name: Verify actual SDK stdio, pinned source and exact standalone engine parity
         shell: pwsh
         run: |
           $env:SOC_MCP_EXPOSURE_CHECKOUT=(Resolve-Path trusted-exposureledger).Path
           $env:SOC_MCP_BLOCKIMPACT_CHECKOUT=(Resolve-Path trusted-blockimpact).Path
           $env:SOC_MCP_SIGHTIMPACT_CHECKOUT=(Resolve-Path trusted-sightimpact).Path
+          $env:SOC_MCP_QUEUETWIN_CHECKOUT=(Resolve-Path trusted-queuetwin).Path
+          $py=if ($IsWindows) { (Resolve-Path .mcp-venv/Scripts/python.exe).Path } else { (Resolve-Path .mcp-venv/bin/python).Path }
           Set-Location soc_mcp
-          python -m unittest -v test_stdio
+          & $py -m unittest -v test_stdio
+          exit $LASTEXITCODE
+
+  dependency-audit:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Audit pinned optional runtime separately
+        shell: pwsh
+        run: |
+          python -m venv .mcp-audit-venv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $py=if ($IsWindows) { ".mcp-audit-venv/Scripts/python.exe" } else { ".mcp-audit-venv/bin/python" }
+          & $py -m pip install pip-audit==2.10.1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $py -m pip_audit --strict --disable-pip --no-deps -r soc_mcp/requirements.txt
           exit $LASTEXITCODE

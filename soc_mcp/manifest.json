@@ -78,5 +78,31 @@
       "examples/03 Sampling tradeoff.json": "139f9e037adeb6bb3bce44e620b6b6c1e7b8ad6b1902fd677c3128aefe20ee91",
       "examples/04 Missing field.json": "549639893d84b697a3e2ab4dc208cbbf67caaa8471151b1f52885594188e633b"
     }
+  },
+  "queuetwin": {
+    "commit": "4f773a61902645c0ed1997778b5a3070e0bc05b3",
+    "release": "1.1.0",
+    "sources": [
+      "engine.py",
+      "scope.py",
+      "formats.py",
+      "adapters.py"
+    ],
+    "demos": {
+      "01 Surge and absence": "examples/01 Surge and absence.json",
+      "02 No night L2": "examples/02 No night L2.json",
+      "03 Tune two rules": "examples/03 Tune two rules.json",
+      "04 Volume growth": "examples/04 Volume growth.json"
+    },
+    "sha256": {
+      "engine.py": "d291abc80231ae4192a4e4ac720cb5abf605ff04dd3e7ad8dce715f98a7876d8",
+      "scope.py": "23d90a16e7fde0d034697fb17a400bf962d7ee3d0f9a8494fae3a520aa03d6c8",
+      "formats.py": "352c323f7715b74fe7149983c83ac29750f1e083c9c8b9733bda4980f222eee8",
+      "adapters.py": "0de86c05fb5ae28abb3cf61875a5f7fc30eca1a66390379945448abf571ac580",
+      "examples/01 Surge and absence.json": "0774ad4b18ddab545577cd31bc79ee56971a2bcf6840e2a56fcdd5cb9e898fb4",
+      "examples/02 No night L2.json": "34b95a15508643c758275d8ca945dc20def1ff39da36f71609a1a824b0804b14",
+      "examples/03 Tune two rules.json": "921a66177533dd1c0991b75314e58737821881a6c8043ce59d75271fb4c86f9b",
+      "examples/04 Volume growth.json": "59ed7476a6e89aeabb58b6d112f864252757e5ce95e9a6f72c5f8a42d65d839c"
+    }
   }
 }
