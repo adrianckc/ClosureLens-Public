@@ -57,6 +57,10 @@ def create_server(adapters):
             "List the verified bundled BlockImpact synthetic cases.",
             "Replay a named synthetic historical impact case, returning exact connection counts, affected endpoints, applications, critical assets, exceptions and uncertainty. Not a live lookup, forecast guarantee, block recommendation or firewall action.",
         ),
+        "sightimpact": (
+            "List the verified bundled SightImpact synthetic modeled scenarios (Python backend).",
+            "Replay a named synthetic logging-cost and modeled detection-coverage scenario with the pinned default Python engine. Returns exact modeled HK-cent savings, capability changes, constraints and modeled alternative. No live telemetry, actual savings, coverage guarantee, or permission to disable logging.",
+        ),
     }
     annotations = ToolAnnotations(
         readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False

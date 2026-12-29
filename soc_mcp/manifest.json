@@ -52,5 +52,31 @@
       "examples/04 Incomplete scope.json": "9bf75947bae8ccd2790361c11aeea9b2f2d5a9f425a8bde2ccc101f51737a519",
       "examples/05 Network exception.json": "900b4b867da2895ae2ce926b348451fe7d9c02fc110acca95cf40ceb8d3b7567"
     }
+  },
+  "sightimpact": {
+    "commit": "63e2d9af0265b6915cbf40736dab74106bb684f1",
+    "release": "1.1.0",
+    "sources": [
+      "engine.py",
+      "scope.py",
+      "formats.py",
+      "adapters.py"
+    ],
+    "demos": {
+      "01 Retire endpoint logs": "examples/01 Retire endpoint logs.json",
+      "02 Short retention": "examples/02 Short retention.json",
+      "03 Sampling tradeoff": "examples/03 Sampling tradeoff.json",
+      "04 Missing field": "examples/04 Missing field.json"
+    },
+    "sha256": {
+      "engine.py": "e3d7ee85070b143902ec2d05d1dfe9ba0c8a6947d36c7020c27b6212d725e5b9",
+      "scope.py": "23d90a16e7fde0d034697fb17a400bf962d7ee3d0f9a8494fae3a520aa03d6c8",
+      "formats.py": "352c323f7715b74fe7149983c83ac29750f1e083c9c8b9733bda4980f222eee8",
+      "adapters.py": "0de86c05fb5ae28abb3cf61875a5f7fc30eca1a66390379945448abf571ac580",
+      "examples/01 Retire endpoint logs.json": "79967775e087d0a531ca59e6e6eda52979c91d2ddbb5c520b11b1d651085917b",
+      "examples/02 Short retention.json": "da6ced92092ccb81c5d93344091a2b4530f6ab5825428d9e90f1c16374edd990",
+      "examples/03 Sampling tradeoff.json": "139f9e037adeb6bb3bce44e620b6b6c1e7b8ad6b1902fd677c3128aefe20ee91",
+      "examples/04 Missing field.json": "549639893d84b697a3e2ab4dc208cbbf67caaa8471151b1f52885594188e633b"
+    }
   }
 }

@@ -18,9 +18,16 @@ HERE = Path(__file__).resolve().parent
 ROOTS = {
     "exposureledger": Path(os.environ["SOC_MCP_EXPOSURE_CHECKOUT"]),
     "blockimpact": Path(os.environ["SOC_MCP_BLOCKIMPACT_CHECKOUT"]),
+    "sightimpact": Path(os.environ["SOC_MCP_SIGHTIMPACT_CHECKOUT"]),
 }
-COUNTS = {"exposureledger": 4, "blockimpact": 5}
+COUNTS = {"exposureledger": 4, "blockimpact": 5, "sightimpact": 4}
 FIRST_METRICS = {
+    "sightimpact": {
+        "Monthly HK cents saved": 690320,
+        "Capabilities lost": 5,
+        "Critical lost": 2,
+        "Alternative savings cents": 653318,
+    },
     "exposureledger": {"Confirmed": 2, "Potential": 2, "Blocked": 2, "Unknown": 2},
     "blockimpact": {
         "Allowed connections": 112,
@@ -37,6 +44,9 @@ class HubTests(unittest.TestCase):
             for key, root in ROOTS.items():
                 adapter = EngineAdapter(key, str(root), temp)
                 self.assertEqual(len(adapter.demos), COUNTS[key])
+                if key == "sightimpact":
+                    self.assertFalse((adapter.snapshot / "indexed_optimizer.py").exists())
+                    self.assertFalse((adapter.snapshot / "native_optimizer").exists())
                 with self.assertRaises(ValueError):
                     adapter.analyze("../some.json")
                 with self.assertRaises(ValueError):
@@ -48,7 +58,11 @@ class HubTests(unittest.TestCase):
         self.assertNotIn("GITHUB_TOKEN", environment())
 
     def test_tampered_pinned_source_and_demo_refused(self):
-        key = "blockimpact"
+        for key in ("blockimpact", "sightimpact"):
+            with self.subTest(key=key):
+                self.check_tamper(key)
+
+    def check_tamper(self, key):
         root = ROOTS[key]
         spec = MANIFEST[key]
         with tempfile.TemporaryDirectory() as temp:
@@ -86,7 +100,11 @@ class HubTests(unittest.TestCase):
                 command=sys.executable,
                 args=args,
                 cwd=temp,
-                env={"FASTMCP_PORT": "not-a-port", "GITHUB_TOKEN": "synthetic-not-real"},
+                env={
+                    "FASTMCP_PORT": "not-a-port",
+                    "GITHUB_TOKEN": "synthetic-not-real",
+                    "SIGHTIMPACT_OPTIMIZER": "rust",
+                },
             )
             async with stdio_client(params) as (read, write):
                 async with ClientSession(read, write) as session:

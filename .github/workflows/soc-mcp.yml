@@ -33,6 +33,13 @@ jobs:
           ref: fe2c91e929a7287573bf45c1e8201283728e841a
           path: trusted-blockimpact
           persist-credentials: false
+      - name: Fetch pinned public SightImpact source for test setup only
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: adrianckc/SightImpact-Public
+          ref: 63e2d9af0265b6915cbf40736dab74106bb684f1
+          path: trusted-sightimpact
+          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.12'
@@ -43,6 +50,7 @@ jobs:
         run: |
           $env:SOC_MCP_EXPOSURE_CHECKOUT=(Resolve-Path trusted-exposureledger).Path
           $env:SOC_MCP_BLOCKIMPACT_CHECKOUT=(Resolve-Path trusted-blockimpact).Path
+          $env:SOC_MCP_SIGHTIMPACT_CHECKOUT=(Resolve-Path trusted-sightimpact).Path
           Set-Location soc_mcp
           python -m unittest -v test_stdio
           exit $LASTEXITCODE
