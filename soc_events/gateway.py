@@ -29,6 +29,7 @@ from adapter import (
     no_redirect,
 )
 from store import Store
+from dfir_adapter import DfirAdapter
 
 MAX_BODY = 4096
 MAX_RESPONSE = MAX_RESULT + 4096
@@ -359,6 +360,10 @@ def main():
     parser.add_argument(
         "--exposureledger", required=True, help="Pinned absolute standalone ExposureLedger checkout"
     )
+    parser.add_argument(
+        "--dfir", required=True, help="Pinned absolute standalone DFIR checkout with release build"
+    )
+    parser.add_argument("--dfir-sha256", required=True, help="SHA-256 of the operator-trusted built CLI")
     parser.add_argument("--state-dir", required=True, help="Pre-created private absolute local directory")
     parser.add_argument("--secret-file", required=True, help="Private file containing 32 random bytes")
     parser.add_argument("--port", type=int, default=8780)
@@ -390,6 +395,7 @@ def main():
                 "missedsignal.replay": MissedSignalAdapter(args.missedsignal, tmp),
                 "shifttrace.handover": ShiftTraceAdapter(args.shifttrace, tmp),
                 "exposureledger.review": ExposureLedgerAdapter(args.exposureledger, tmp),
+                "dfir.review": DfirAdapter(args.dfir, args.dfir_sha256, tmp),
             }
             store = Store(directory / "events.sqlite3")
             with Gateway(args.port, store, secret) as server:

@@ -169,5 +169,124 @@
       "examples/03 Internal actions.json": "fc8f766a51068aeab357215b5fe2a7c40277c6b8ce3a17e785d02da28a2238f8",
       "examples/04 Partial history.json": "5e7e6bd40b1af4e3026f5cd8a7655898e6ea22043268fe9ff8997652f25c4d3b"
     }
+  },
+  "dfir.review": {
+    "repository": "adrianckc/DFIR-Lab-Rust",
+    "release": "0.3.1",
+    "commit": "58d093977bf1245c43c96c6f7450fafc8fbc96cf",
+    "tool": "DFIR Lab Rust",
+    "license": "Apache-2.0",
+    "sources": [
+      "Cargo.toml",
+      "Cargo.lock",
+      "src/bin/ai_reviewer.rs",
+      "src/journal/mod.rs",
+      "src/journal/parser.rs",
+      "src/lib.rs",
+      "src/main.rs",
+      "src/reviewer/mod.rs",
+      "src/reviewer/ollama.rs",
+      "src/reviewer/tests.rs",
+      "src/v3/ai.rs",
+      "src/v3/ai/tests.rs",
+      "src/v3/bundle.rs",
+      "src/v3/mod.rs",
+      "src/v3/parse.rs",
+      "src/v3/parse/audit.rs",
+      "src/v3/report.rs"
+    ],
+    "fixture_files": {
+      "journal": "fixtures/v3-journal.jsonl",
+      "auth": "fixtures/v3-auth.txt",
+      "audit": "fixtures/v3-audit.txt"
+    },
+    "ids": [
+      "journal",
+      "auth",
+      "audit"
+    ],
+    "max_result": 8192,
+    "integrity": [
+      {
+        "path": "Cargo.toml",
+        "sha256": "71222fdba2118853de57aaaa13cd7c15ebee68fa58a7632b32cb8576889decb4"
+      },
+      {
+        "path": "Cargo.lock",
+        "sha256": "532f58e053c5b3ac3eb13bfb175f8b8a7b39e52d51eadcc689c01e5d9712ed8c"
+      },
+      {
+        "path": "src/bin/ai_reviewer.rs",
+        "sha256": "9ce56853c3ff0ef97807f2fe7f1210175e7ef8e0feee4ea721950c30a8bd70b8"
+      },
+      {
+        "path": "src/journal/mod.rs",
+        "sha256": "16713c18e69e73c1e265b9039777208cd132c2cce35df598a3e4b27fcffb6b5b"
+      },
+      {
+        "path": "src/journal/parser.rs",
+        "sha256": "571515e260046f9fbb456872d12e9cf8a5e819d1633f72746fe342fe9ca9f51a"
+      },
+      {
+        "path": "src/lib.rs",
+        "sha256": "87d52093472379c7e62c5e2618336b066cfed5fa2c3050a15b2535640a280da9"
+      },
+      {
+        "path": "src/main.rs",
+        "sha256": "b6f5d6d0b64b0a33e312924a1414a5c8afe9d90222c15ca2d7c168a2b0205ae9"
+      },
+      {
+        "path": "src/reviewer/mod.rs",
+        "sha256": "f138239c00c3bc65c629ce89dce17594726213e3fd28ce2018417211265c02ff"
+      },
+      {
+        "path": "src/reviewer/ollama.rs",
+        "sha256": "cb55bc670c4cb11e51bbc503dd230c29e733fedcd96db23bc127ac78bb2cba0b"
+      },
+      {
+        "path": "src/reviewer/tests.rs",
+        "sha256": "4b5b908dcd2fb9cb03958872c41dda27b9903c8f997f79b618e99cd378ad287d"
+      },
+      {
+        "path": "src/v3/ai.rs",
+        "sha256": "7bb35ee6478296df6a839881abc072ac576b0c34228f797a7cbf620b8596b76c"
+      },
+      {
+        "path": "src/v3/ai/tests.rs",
+        "sha256": "225ef11bf741b34051ee1ea77dd045cbb69ab5bef26f61288dd6b4366e8f950b"
+      },
+      {
+        "path": "src/v3/bundle.rs",
+        "sha256": "3831f38c215bded774fd0d5e2813a3566656bab0287ad131c95baa093c3b358f"
+      },
+      {
+        "path": "src/v3/mod.rs",
+        "sha256": "bb6aa3bd8bd50198ace6812b052050894092f75e234d9a6e991d1d7a96951b60"
+      },
+      {
+        "path": "src/v3/parse.rs",
+        "sha256": "e2fb20d59ed6db3a06579360ba04d7528b5fad118f9b00167a6b4b0dc5481932"
+      },
+      {
+        "path": "src/v3/parse/audit.rs",
+        "sha256": "99f99ba717d82a0fe942b6636ed8e931cdd909881c848d6c1c7b2d69f5ff7cf3"
+      },
+      {
+        "path": "src/v3/report.rs",
+        "sha256": "7811e3520a7cdc0215ceecfb343a71182d7984c580a65542706bdb31f1913ae9"
+      },
+      {
+        "path": "fixtures/v3-journal.jsonl",
+        "sha256": "07771a65120bbfd4a6193c44510fb2781e44581cfc4dd8315bdc62dc0c6bb481"
+      },
+      {
+        "path": "fixtures/v3-auth.txt",
+        "sha256": "492708592030f72dd37e5485c1c8f945d11c718ff58be440ee97a7e760e62703"
+      },
+      {
+        "path": "fixtures/v3-audit.txt",
+        "sha256": "3368a984192fccd95bd6ee09e6caf46346949d2597ba70cd10987ef28934f2d1"
+      }
+    ]
   }
 }

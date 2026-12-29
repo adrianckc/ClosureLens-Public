@@ -47,6 +47,16 @@ jobs:
           ref: 8978ecf6ef18bc262286d5f37b55d94550b33f15
           path: trusted-exposureledger
           persist-credentials: false
+      - name: Fetch pinned public DFIR for test setup only
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: adrianckc/DFIR-Lab-Rust
+          ref: 58d093977bf1245c43c96c6f7450fafc8fbc96cf
+          path: trusted-dfir
+          persist-credentials: false
+      - name: Build actual pinned Rust CLI (setup only)
+        working-directory: trusted-dfir
+        run: cargo +stable build --locked --release --bin dfir-lab
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.12'
@@ -64,6 +74,9 @@ jobs:
           $env:SOC_EVENTS_MISSEDSIGNAL_CHECKOUT=(Resolve-Path trusted-missedsignal).Path
           $env:SOC_EVENTS_SHIFTTRACE_CHECKOUT=(Resolve-Path trusted-shifttrace).Path
           $env:SOC_EVENTS_EXPOSURELEDGER_CHECKOUT=(Resolve-Path trusted-exposureledger).Path
+          $env:SOC_EVENTS_DFIR_CHECKOUT=(Resolve-Path trusted-dfir).Path
+          $binary=if ($IsWindows) { 'trusted-dfir/target/release/dfir-lab.exe' } else { 'trusted-dfir/target/release/dfir-lab' }
+          $env:SOC_EVENTS_DFIR_SHA256=(Get-FileHash -Algorithm SHA256 -LiteralPath $binary).Hash.ToLowerInvariant()
           Set-Location soc_events
           & $py -m unittest -v test_gateway
           exit $LASTEXITCODE

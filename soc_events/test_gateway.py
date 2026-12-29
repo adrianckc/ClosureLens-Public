@@ -30,12 +30,17 @@ from adapter import (
 )
 from gateway import Gateway, Worker, signed_value, state_lock, MAX_BODY, REQUEST_TIMEOUT
 from store import Store
+from dfir_adapter import DfirAdapter, command, MAX_STDOUT
 
 HERE = Path(__file__).resolve().parent
 CHECKOUT = Path(os.environ["SOC_EVENTS_CLOSURELENS_CHECKOUT"])
 MISSED_CHECKOUT = Path(os.environ["SOC_EVENTS_MISSEDSIGNAL_CHECKOUT"])
 SHIFT_CHECKOUT = Path(os.environ["SOC_EVENTS_SHIFTTRACE_CHECKOUT"])
 EXPOSURE_CHECKOUT = Path(os.environ["SOC_EVENTS_EXPOSURELEDGER_CHECKOUT"])
+DFIR_CHECKOUT = Path(os.environ["SOC_EVENTS_DFIR_CHECKOUT"])
+DFIR_BINARY = DFIR_CHECKOUT / "target" / "release" / ("dfir-lab.exe" if os.name == "nt" else "dfir-lab")
+DFIR_SHA256 = os.environ["SOC_EVENTS_DFIR_SHA256"]
+DFIR = "dfir.review"
 EXPOSURE = "exposureledger.review"
 SHIFT = "shifttrace.handover"
 MISSED = "missedsignal.replay"
@@ -144,6 +149,10 @@ class GatewayTests(unittest.TestCase):
                 str(SHIFT_CHECKOUT),
                 "--exposureledger",
                 str(EXPOSURE_CHECKOUT),
+                "--dfir",
+                str(DFIR_CHECKOUT),
+                "--dfir-sha256",
+                DFIR_SHA256,
                 "--state-dir",
                 str(self.state),
                 "--secret-file",
@@ -579,6 +588,165 @@ class GatewayTests(unittest.TestCase):
             module.write_text("def analyze(payload):\n    return {'oversize':'x'*9000}\n", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "bound"):
                 adapter.review("finance-mailbox")
+
+    def test_dfir_all_three_actual_http_full_report_and_receipt_parity(self):
+        spec = MANIFEST[DFIR]
+        hashes = {record["path"]: record["sha256"] for record in spec["integrity"]}
+        # Independent original CLI invocations; fixed cases and parameters from upstream docs.
+        trials = {
+            "journal": ("fixtures/v3-journal.jsonl", (), (8, 6, 2, 2)),
+            "auth": (
+                "fixtures/v3-auth.txt",
+                ("--year", "2025", "--offset", "+08:00", "--boot", "lab-boot"),
+                (7, 5, 0, 2),
+            ),
+            "audit": ("fixtures/v3-audit.txt", ("--boot", "lab-boot"), (10, 8, 1, 2)),
+        }
+        self.assertEqual(hashlib.sha256(DFIR_BINARY.read_bytes()).hexdigest(), DFIR_SHA256)
+        ids = {}
+        with self.real_process() as port:
+            for fixture, (relative, options, counts) in trials.items():
+                ident = secrets.token_hex(16)
+                ids[fixture] = ident
+                code, accept, _ = request(port, self.secret, ident, payload(fixture, DFIR))
+                self.assertEqual(code, 202)
+                self.assertFalse(accept["operational_approval"])
+                done = wait_terminal(port, self.secret, ident, limit=40)
+                self.assertEqual(done["state"], "completed")
+                self.assertEqual(done["revision"], spec["commit"])
+                self.assertEqual(done["attempts"], 1)
+                self.assertTrue(done["synthetic_only"])
+                self.assertFalse(done["operational_approval"])
+                actual = done["result"]
+                with tempfile.TemporaryDirectory() as directory:
+                    tmp = Path(directory)
+                    case, receipt = tmp / "case", tmp / "receipt.sha256"
+                    subprocess.run(
+                        [
+                            str(DFIR_BINARY),
+                            "analyze",
+                            str(case),
+                            fixture,
+                            str(DFIR_CHECKOUT / relative),
+                            *options,
+                            "--receipt",
+                            str(receipt),
+                        ],
+                        cwd=tmp,
+                        env=clean_env(),
+                        check=True,
+                        timeout=15,
+                        capture_output=True,
+                    )
+                    verification = subprocess.check_output(
+                        [str(DFIR_BINARY), "verify-v3", str(case), "--receipt", str(receipt)],
+                        cwd=tmp,
+                        env=clean_env(),
+                        timeout=15,
+                    )
+                    reference_report = json.loads((case / "report.json").read_bytes())
+                    reference_manifest_raw = (case / "manifest.json").read_bytes()
+                    reference_manifest = json.loads(reference_manifest_raw)
+                    independent_digest = hashlib.sha256(reference_manifest_raw).hexdigest()
+                    self.assertEqual(receipt.read_bytes(), (independent_digest + "\n").encode())
+                    self.assertIn(independent_digest.encode(), verification)
+                    self.assertEqual(actual["report"], reference_report)
+                    # Native serde manifest uses compact insertion-ordered ASCII for these fixtures.
+                    actual_raw = json.dumps(
+                        actual["manifest"], ensure_ascii=True, separators=(",", ":")
+                    ).encode()
+                    self.assertEqual(
+                        actual["integrity"]["receipt_sha256"], hashlib.sha256(actual_raw).hexdigest()
+                    )
+                    actual_manifest = dict(actual["manifest"])
+                    self.assertIs(type(actual_manifest.pop("created_utc_micros")), int)
+                    self.assertIs(type(reference_manifest.pop("created_utc_micros")), int)
+                    self.assertEqual(actual_manifest, reference_manifest)
+                    for name, digest in actual_manifest["files"].items():
+                        self.assertEqual(hashlib.sha256((case / name).read_bytes()).hexdigest(), digest)
+                self.assertEqual(actual["integrity"]["receipt_trust"], "unsigned_ephemeral")
+                self.assertEqual(actual["integrity"]["engine_version"], "dfir-lab 0.3.1")
+                self.assertTrue(actual["integrity"]["replay_verified"])
+                self.assertTrue(actual["integrity"]["receipt_verified"])
+                r = actual["report"]
+                self.assertEqual(
+                    (r["lines"], len(r["observations"]), len(r["candidates"]), len(r["issues"])), counts
+                )
+                self.assertEqual(r["omitted_candidates"], 0)
+                self.assertEqual(r["source_sha256"], hashes[relative])
+                self.assertLessEqual(
+                    len(json.dumps(actual, ensure_ascii=True, separators=(",", ":")).encode()), 8192
+                )
+            same = ids["journal"]
+            for fixture, event in (
+                ("late-evidence", EVENT),
+                ("late-arrival", MISSED),
+                ("lost-context", SHIFT),
+                ("finance-mailbox", EXPOSURE),
+            ):
+                self.assertEqual(request(port, self.secret, same, payload(fixture, event))[0], 409)
+                self.assertEqual(
+                    request(port, self.secret, secrets.token_hex(16), payload(fixture, DFIR))[0], 400
+                )
+                self.assertEqual(
+                    request(port, self.secret, secrets.token_hex(16), payload("journal", event))[0], 400
+                )
+            for key in ("../private.log", "https://example.invalid", "unknown"):
+                self.assertEqual(
+                    request(port, self.secret, secrets.token_hex(16), payload(key, DFIR))[0], 400
+                )
+            for extra in ("path", "command", "args", "receipt", "format"):
+                bad = json.dumps(
+                    {"version": 1, "event": DFIR, "fixture": "journal", extra: "not-allowed"}
+                ).encode()
+                self.assertEqual(request(port, self.secret, secrets.token_hex(16), bad)[0], 400)
+        with self.real_process() as port:
+            ident = ids["journal"]
+            reply = request(port, self.secret, ident, payload("journal", DFIR))
+            self.assertEqual(reply[0], 202)
+            self.assertTrue(reply[1]["duplicate"])
+            self.assertEqual(status(port, self.secret, ident)[1]["attempts"], 1)
+            with closing(sqlite3.connect(self.state / "events.sqlite3")) as db:
+                self.assertEqual(db.execute("SELECT count(*) FROM deliveries").fetchone()[0], 3)
+                self.assertEqual(db.execute("SELECT count(*) FROM audit").fetchone()[0], 9)
+
+    def test_dfir_pin_binary_version_integrity_receipt_and_cleanup(self):
+        with tempfile.TemporaryDirectory() as temp:
+            with self.assertRaisesRegex(ValueError, "executable integrity"):
+                DfirAdapter(DFIR_CHECKOUT, "0" * 64, temp)
+        with tempfile.TemporaryDirectory() as temp:
+            adapter = DfirAdapter(DFIR_CHECKOUT, DFIR_SHA256, temp)
+            self.assertEqual(list(adapter.cases), ["journal", "auth", "audit"])
+            self.assertEqual(list(adapter.snapshot.iterdir()), [adapter.binary])
+            self.assertEqual(
+                command(adapter.binary, ["--version"], adapter.snapshot).strip(), b"dfir-lab 0.3.1"
+            )
+            self.assertTrue(adapter.review("audit")["integrity"]["receipt_verified"])
+            self.assertEqual(list(adapter.snapshot.iterdir()), [adapter.binary])
+            with patch("dfir_adapter.command", side_effect=ValueError("command failed")):
+                with self.assertRaisesRegex(ValueError, "command failed"):
+                    adapter.review("journal")
+            self.assertEqual(list(adapter.snapshot.iterdir()), [adapter.binary])
+            original = command
+
+            def wrong_receipt(binary, args, cwd, **kwargs):
+                output = original(binary, args, cwd, **kwargs)
+                if args[0] == "verify-v3":
+                    (cwd / "receipt.sha256").write_bytes(b"0" * 65)
+                return output
+
+            with patch("dfir_adapter.command", side_effect=wrong_receipt):
+                with self.assertRaisesRegex(ValueError, "receipt mismatch"):
+                    adapter.review("journal")
+            self.assertEqual(list(adapter.snapshot.iterdir()), [adapter.binary])
+            with patch("dfir_adapter.MAX_FILE", 32):
+                with self.assertRaisesRegex(ValueError, "bounded file"):
+                    adapter.review("audit")
+            self.assertEqual(list(adapter.snapshot.iterdir()), [adapter.binary])
+            with patch("dfir_adapter.MAX_STDOUT", 1):
+                with self.assertRaisesRegex(ValueError, "bound"):
+                    command(adapter.binary, ["--version"], adapter.snapshot)
+            self.assertGreater(MAX_STDOUT, 1)
 
     def test_signatures_schema_host_bounds_and_slow_body(self):
         store = Store(self.state / "events.sqlite3", capacity=3)

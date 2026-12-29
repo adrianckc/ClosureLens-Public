@@ -50,26 +50,31 @@ def verified_bytes(root, relative, expected):
     return raw
 
 
+def pinned_checkout(checkout, commit):
+    root = no_redirect(checkout)
+    if not root.is_dir() or not no_redirect(root / ".git").is_dir():
+        raise ValueError("Regular standalone Git clone required")
+    git = shutil.which("git")
+    if not git:
+        raise ValueError("Git is required for checkout verification")
+    result = subprocess.run(
+        [git, "-c", "core.fsmonitor=false", "-C", str(root), "rev-parse", "--verify", "HEAD"],
+        env=clean_env(),
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        timeout=5,
+        check=True,
+    )
+    if result.stdout.decode("ascii").strip() != commit:
+        raise ValueError("Checkout is not the pinned engine commit")
+    return root
+
+
 class PinnedAdapter:
     def __init__(self, event, checkout, scratch):
         self.event = event
         self.spec = MANIFEST[event]
-        root = no_redirect(checkout)
-        if not root.is_dir() or not no_redirect(root / ".git").is_dir():
-            raise ValueError("Regular standalone Git clone required")
-        git = shutil.which("git")
-        if not git:
-            raise ValueError("Git is required for checkout verification")
-        result = subprocess.run(
-            [git, "-c", "core.fsmonitor=false", "-C", str(root), "rev-parse", "--verify", "HEAD"],
-            env=clean_env(),
-            stdin=subprocess.DEVNULL,
-            capture_output=True,
-            timeout=5,
-            check=True,
-        )
-        if result.stdout.decode("ascii").strip() != self.spec["commit"]:
-            raise ValueError("Checkout is not the pinned engine commit")
+        root = pinned_checkout(checkout, self.spec["commit"])
         self.snapshot = Path(scratch) / event
         self.snapshot.mkdir()
         for relative in self.spec["sources"]:
