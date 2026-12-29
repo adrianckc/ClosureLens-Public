@@ -1,0 +1,40 @@
+name: Optional SOC MCP hub
+on:
+  push:
+    paths: ['soc_mcp/**', '.github/workflows/soc-mcp.yml']
+  pull_request:
+    paths: ['soc_mcp/**', '.github/workflows/soc-mcp.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  stdio:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Fetch explicitly pinned public source for test setup only
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: adrianckc/ExposureLedger-Public
+          ref: 8978ecf6ef18bc262286d5f37b55d94550b33f15
+          path: trusted-exposureledger
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Install optional SDK requirements
+        run: python -m pip install -r soc_mcp/requirements.txt
+      - name: Verify actual SDK stdio, pinned source and exact standalone engine parity
+        shell: pwsh
+        run: |
+          $env:SOC_MCP_EXPOSURE_CHECKOUT=(Resolve-Path trusted-exposureledger).Path
+          Set-Location soc_mcp
+          python -m unittest -v test_stdio
+          exit $LASTEXITCODE

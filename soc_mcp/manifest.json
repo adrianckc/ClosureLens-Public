@@ -1,0 +1,28 @@
+{
+  "exposureledger": {
+    "commit": "8978ecf6ef18bc262286d5f37b55d94550b33f15",
+    "release": "1.0.1",
+    "sources": [
+      "engine.py",
+      "scope.py",
+      "formats.py",
+      "adapters.py"
+    ],
+    "demos": {
+      "01 Finance mailbox": "examples/01 Finance mailbox.json",
+      "02 Conflicting traces": "examples/02 Conflicting traces.json",
+      "03 Internal actions": "examples/03 Internal actions.json",
+      "04 Partial history": "examples/04 Partial history.json"
+    },
+    "sha256": {
+      "engine.py": "3deab2b441250ba210cdf637af2b3ad7ce64a0b22e4cd5bb52d8405f7ec10d8b",
+      "scope.py": "23d90a16e7fde0d034697fb17a400bf962d7ee3d0f9a8494fae3a520aa03d6c8",
+      "formats.py": "352c323f7715b74fe7149983c83ac29750f1e083c9c8b9733bda4980f222eee8",
+      "adapters.py": "0de86c05fb5ae28abb3cf61875a5f7fc30eca1a66390379945448abf571ac580",
+      "examples/01 Finance mailbox.json": "f2864ed777b8432dd6e117b4706410fabd51fbdd96ae715a7ca8c001297aa6ba",
+      "examples/02 Conflicting traces.json": "4edf3d0966e4592cdee7fcc49a81bc0a6ad1ba48e86a35ed55af07f470a85525",
+      "examples/03 Internal actions.json": "fc8f766a51068aeab357215b5fe2a7c40277c6b8ce3a17e785d02da28a2238f8",
+      "examples/04 Partial history.json": "5e7e6bd40b1af4e3026f5cd8a7655898e6ea22043268fe9ff8997652f25c4d3b"
+    }
+  }
+}
