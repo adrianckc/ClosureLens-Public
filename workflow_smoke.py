@@ -349,6 +349,21 @@ def exercise_workflow(browser, base, refresh=False):
     state(page, "evidence")
     assert "EV-01" in page.locator(".inspector").inner_text()
     page.screenshot(path=str(dest / "dashboard.png"), full_page=True)
+    stage(page, "review")
+    page.locator("[data-review-summary]").wait_for()
+    failed = page.locator("[data-view=review] span").inner_text()
+    assert page.locator("[data-failed-count]").inner_text() == failed
+    page.locator("[data-jump-review-checks]").click()
+    assert page.evaluate("document.activeElement.id === 'closure-checks'")
+    n = page.locator(".receipt").count()
+    assert n > 0
+    page.locator("[data-receipt-search]").fill("nonexistent-synthetic-receipt")
+    assert page.locator("[data-receipt-empty]").is_visible()
+    assert page.locator("[data-receipt-count]").inner_text() == f"0 / {n}"
+    page.locator("[data-receipt-clear]").click()
+    assert page.locator("[data-receipt-count]").inner_text() == f"{n} / {n}"
+    assert page.evaluate("document.activeElement.id === 'receipt-query'")
+    stage(page, "overview")
     page.locator('[data-point="run"]').first.click()
     assert "Late arrival" in page.locator(".inspector").inner_text()
     page.keyboard.press("ArrowRight")

@@ -33,9 +33,31 @@ function Receipt({e}:{e:Data}){
 }
 
 export function Review(){
-  const {v,tr,time,zone,label,config,go}=useDesk()
+  const {v,tr,time,zone,label,config,go,focus}=useDesk()
+  const [receiptQuery,setReceiptQuery]=useState("")
+  const receiptInput=useRef<HTMLInputElement>(null)
+  useEffect(()=>{if(focus)setReceiptQuery("")},[focus])
+  const needle=receiptQuery.trim().toLowerCase()
+  const receipts=v.evidence.filter((e:Data)=>!needle||[e.id,e.source,e.profile,e.status].some(value=>String(value).toLowerCase().includes(needle)))
+  const jumpToChecks=()=>{
+    const target=document.getElementById("closure-checks")
+    target?.focus({preventScroll:true})
+    target?.scrollIntoView({block:"start"})
+  }
   const gate=(pass:boolean)=>pass?<span className="ok">{tr("Pass","通過")}</span>:<span className="warn">{tr("Hold","暫緩")}</span>
   return <>
+    <section className="review-summary" data-review-summary aria-labelledby="review-summary-title">
+      <div className="review-summary-title">
+        <h2 id="review-summary-title">{tr("Review at a glance","覆核重點")}</h2>
+        <p>{tr("All closure checks must pass. A completeness score is not approval.","所有結案檢查必須通過；完整度分數不等於批准。")}</p>
+      </div>
+      <dl className="review-summary-facts">
+        <div><dt>{tr("Failed checks","未通過檢查")}</dt><dd className={v.failed.length?"warn":""} data-failed-count>{v.failed.length}</dd></div>
+        <div><dt>{tr("Deferred receipts","尚待納入的證據")}</dt><dd>{v.deferred.length}</dd></div>
+        <div><dt>{tr("Decision","覆核決定")}</dt><dd>{label(terms[v.decision.state])}</dd></div>
+      </dl>
+      <button className="review-jump" data-jump-review-checks onClick={jumpToChecks}>{tr("View closure checks","查看結案檢查")}<Icon id="arrow"/></button>
+    </section>
     {v.studies.ExposureLedger&&<div className="cross-check">
       <div><h3>ExposureLedger · {tr("External delivery","外部送達")}</h3>
         <p>{v.mail_hold?tr("Reconcile the linked ledger with a proof-backed shift task before approval. Mail analysis cannot fill a receipt gap.","批准前須透過交更工作及證明核實郵件紀錄。郵件分析不能填補收件證據缺口。"):
@@ -72,11 +94,21 @@ export function Review(){
         {row.gaps.map(([a,b]:string[],i:number)=><small className="warn" key={i}>{tr("Gap","缺口")} [{time(a)}, {time(b)})</small>)}
         {!!row.confirmed.length&&<small>{tr("Confirmed gaps","已確認缺口")} · {row.confirmed.join(", ")}</small>}
       </div>)}</div>
-      {v.evidence.map((e:Data)=><Receipt key={e.id} e={e}/>)}
+      {!!v.evidence.length&&<div className="receipt-filter">
+        <div className="receipt-search">
+          <label htmlFor="receipt-query">{tr("Find an evidence receipt","搜尋證據紀錄")}</label>
+          <input id="receipt-query" ref={receiptInput} data-receipt-search type="search" value={receiptQuery}
+            placeholder={tr("ID, source, profile or status","ID、來源、平台或狀態")} onChange={e=>setReceiptQuery(e.target.value)}/>
+        </div>
+        <button data-receipt-clear onClick={()=>{setReceiptQuery("");receiptInput.current?.focus()}}>{tr("Clear","清除")}</button>
+        <span role="status" className="muted"><span data-receipt-count>{receipts.length} / {v.evidence.length}</span> {tr("receipts","筆紀錄")}</span>
+      </div>}
+      {receipts.map((e:Data)=><Receipt key={e.id} e={e}/>)}
+      {!!v.evidence.length&&!receipts.length&&<p className="notice" data-receipt-empty>{tr("No matching receipts. Clear the search to see every receipt.","沒有相符紀錄。清除搜尋可查看所有紀錄。")}</p>}
       {!v.evidence.length&&<p className="notice">{tr("No independent receipts yet. Import each source for the review interval.","尚無獨立證據。請逐一匯入覆核時段內各來源的紀錄。")}</p>}
     </section>
     <div className="split">
-      <section className="surface">
+      <section id="closure-checks" tabIndex={-1} className="surface" aria-label={tr("Closure checks","結案檢查")}>
         <Heading title={tr("Closure checks","結案檢查")} meta={tr("Every check must pass, even with a score of 100.","即使完整度達 100 分，每項檢查仍須通過。")}/>
         <Table caption="Gates" labels={[tr("Check","檢查"),tr("Before","初次"),tr("Now","現時"),tr("Follow-up","跟進")]}>
           {Object.keys(v.gates).map(k=><tr key={k}><td>{label(config.gates[k])}<small>{k}</small></td>
