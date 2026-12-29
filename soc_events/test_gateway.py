@@ -19,13 +19,22 @@ import time
 import unittest
 from unittest.mock import patch
 
-from adapter import MANIFEST, ReviewAdapter, MissedSignalAdapter, clean_env, verified_bytes
+from adapter import (
+    MANIFEST,
+    ReviewAdapter,
+    MissedSignalAdapter,
+    ShiftTraceAdapter,
+    clean_env,
+    verified_bytes,
+)
 from gateway import Gateway, Worker, signed_value, state_lock, MAX_BODY, REQUEST_TIMEOUT
 from store import Store
 
 HERE = Path(__file__).resolve().parent
 CHECKOUT = Path(os.environ["SOC_EVENTS_CLOSURELENS_CHECKOUT"])
 MISSED_CHECKOUT = Path(os.environ["SOC_EVENTS_MISSEDSIGNAL_CHECKOUT"])
+SHIFT_CHECKOUT = Path(os.environ["SOC_EVENTS_SHIFTTRACE_CHECKOUT"])
+SHIFT = "shifttrace.handover"
 MISSED = "missedsignal.replay"
 EVENT = "closurelens.review"
 REVISION = MANIFEST[EVENT]["commit"]
@@ -128,6 +137,8 @@ class GatewayTests(unittest.TestCase):
                 str(CHECKOUT),
                 "--missedsignal",
                 str(MISSED_CHECKOUT),
+                "--shifttrace",
+                str(SHIFT_CHECKOUT),
                 "--state-dir",
                 str(self.state),
                 "--secret-file",
@@ -297,6 +308,126 @@ class GatewayTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "bound"):
                 adapter.review("late-arrival")
 
+    def test_shifttrace_all_four_actual_http_parity_and_handover_invariants(self):
+        spec = MANIFEST[SHIFT]
+        expected = {
+            "lost-context": ((3, 2, 2, 3), "closed", True, "Mint", False),
+            "ownership-gap": ((3, 2, 2, 1), "investigating", True, None, False),
+            "verified-close": ((0, 0, 0, 2), "closed", False, "Slate", True),
+            "review-intake": ((0, 0, 0, 0), "investigating", False, "Blue", False),
+        }
+        ids = {}
+        with self.real_process() as port:
+            for fixture, relative in spec["fixture_files"].items():
+                ident = secrets.token_hex(16)
+                ids[fixture] = ident
+                code, accept, _ = request(port, self.secret, ident, payload(fixture, SHIFT))
+                self.assertEqual(code, 202)
+                self.assertFalse(accept["duplicate"])
+                self.assertFalse(accept["operational_approval"])
+                done = wait_terminal(port, self.secret, ident)
+                self.assertEqual(done["state"], "completed")
+                self.assertEqual(done["revision"], spec["commit"])
+                self.assertEqual(done["attempts"], 1)
+                self.assertFalse(done["operational_approval"])
+                self.assertTrue(done["synthetic_only"])
+                reference = subprocess.check_output(
+                    [
+                        sys.executable,
+                        "-I",
+                        "-B",
+                        "-c",
+                        "import sys,json;sys.path.insert(0,sys.argv[1]);from engine import analyze;print(json.dumps(analyze(json.load(open(sys.argv[2],encoding='utf-8'))),ensure_ascii=True))",
+                        str(SHIFT_CHECKOUT),
+                        str(SHIFT_CHECKOUT / relative),
+                    ],
+                    env=clean_env(),
+                    timeout=15,
+                )
+                actual = done["result"]
+                self.assertEqual(actual, json.loads(reference))
+                self.assertEqual(actual["release"], "1.0.0")
+                self.assertLessEqual(
+                    len(json.dumps(actual, ensure_ascii=True, separators=(",", ":")).encode()), 8192
+                )
+                metrics, state, hold, owner, supported = expected[fixture]
+                self.assertEqual(
+                    actual["metrics"], dict(zip(("Open", "Missing now", "Overdue", "Transfers"), metrics))
+                )
+                self.assertEqual(actual["timeline"][-1]["state"], state)
+                self.assertEqual(actual["timeline"][-1]["decision_supported"], supported)
+                self.assertEqual(actual["hold"], hold)
+                self.assertEqual(actual["draft"]["owner_to_confirm"], owner)
+                self.assertFalse(actual["draft"]["acknowledged"])
+                self.assertEqual(
+                    actual["draft"]["as_of"],
+                    "2026-12-01T12:00:00+00:00"
+                    if fixture == "review-intake"
+                    else "2026-12-02T13:00:00+00:00",
+                )
+                if fixture in ("lost-context", "ownership-gap"):
+                    self.assertEqual(
+                        [(r["id"], r["due"], r["refs"], r["overdue"]) for r in actual["draft"]["work"]],
+                        [
+                            ("A1", "2026-12-01T22:00:00+00:00", ["E1"], True),
+                            ("H1", "2026-12-02T04:00:00+00:00", ["E1"], True),
+                            ("A3", "2026-12-02T16:00:00+00:00", ["E4"], False),
+                        ],
+                    )
+                    self.assertEqual(actual["timeline"][-1]["rejected"], ["A3"])
+                if fixture == "ownership-gap":
+                    self.assertIn({"code": "UNKNOWN_REF", "subject": "X1"}, actual["draft"]["verify"])
+                    self.assertIn({"code": "NOT_AVAILABLE", "subject": "E5"}, actual["draft"]["verify"])
+            same = ids["lost-context"]
+            self.assertEqual(request(port, self.secret, same, payload("late-evidence", EVENT))[0], 409)
+            self.assertEqual(request(port, self.secret, same, payload("late-arrival", MISSED))[0], 409)
+            for key, event in (
+                ("late-evidence", SHIFT),
+                ("late-arrival", SHIFT),
+                ("lost-context", EVENT),
+                ("lost-context", MISSED),
+                ("../private.json", SHIFT),
+                ("https://example.invalid", SHIFT),
+            ):
+                self.assertEqual(
+                    request(port, self.secret, secrets.token_hex(16), payload(key, event))[0], 400
+                )
+            bad_body = json.dumps(
+                {"version": 1, "event": SHIFT, "fixture": "lost-context", "ticket": "not-a-supported-input"}
+            ).encode()
+            self.assertEqual(request(port, self.secret, secrets.token_hex(16), bad_body)[0], 400)
+        with self.real_process() as port:
+            ident = ids["lost-context"]
+            reply = request(port, self.secret, ident, payload("lost-context", SHIFT))
+            self.assertEqual(reply[0], 202)
+            self.assertTrue(reply[1]["duplicate"])
+            self.assertEqual(status(port, self.secret, ident)[1]["attempts"], 1)
+            with closing(sqlite3.connect(self.state / "events.sqlite3")) as db:
+                self.assertEqual(db.execute("SELECT count(*) FROM deliveries").fetchone()[0], 4)
+                self.assertEqual(db.execute("SELECT count(*) FROM audit").fetchone()[0], 12)
+
+    def test_shifttrace_source_fixture_pins_and_result_bound(self):
+        with tempfile.TemporaryDirectory() as temp:
+            adapter = ShiftTraceAdapter(SHIFT_CHECKOUT, temp)
+            self.assertEqual(
+                list(adapter.cases), ["lost-context", "ownership-gap", "verified-close", "review-intake"]
+            )
+            self.assertEqual(
+                sorted(p.name for p in adapter.snapshot.iterdir()),
+                ["adapters.py", "engine.py", "formats.py", "scope.py"],
+            )
+            spec = MANIFEST[SHIFT]
+            relative = spec["fixture_files"]["lost-context"]
+            p = Path(temp).resolve() / relative
+            p.parent.mkdir()
+            p.write_bytes((SHIFT_CHECKOUT / relative).read_bytes() + b" ")
+            with self.assertRaisesRegex(ValueError, "integrity"):
+                verified_bytes(Path(temp).resolve(), relative, spec["sha256"][relative])
+            module = adapter.snapshot / "engine.py"
+            module.write_text("def analyze(payload):\n    return {'oversize':'x'*9000}\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "bound"):
+                adapter.review("lost-context")
+
     def test_signatures_schema_host_bounds_and_slow_body(self):
         store = Store(self.state / "events.sqlite3", capacity=3)
         with server_only(store, self.secret) as port:
@@ -305,7 +436,8 @@ class GatewayTests(unittest.TestCase):
                 (401, dict(secret=secrets.token_bytes(32))),
                 (401, dict(signature_body=b"tampered")),
                 (401, dict(timestamp=int(time.time()) - 301)),
-                (401, dict(timestamp=int(time.time()) + 301)),
+                # Leave enough time margin for the HTTP round trip at a second boundary.
+                (401, dict(timestamp=int(time.time()) + 360)),
                 (401, dict(overrides={"X-SOC-Signature": None})),
                 (401, dict(overrides={"X-SOC-Delivery-ID": None})),
                 (401, dict(overrides={"X-SOC-Timestamp": None})),

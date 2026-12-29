@@ -154,3 +154,8 @@ class ReviewAdapter(PinnedAdapter):
 class MissedSignalAdapter(PinnedAdapter):
     def __init__(self, checkout, scratch):
         super().__init__("missedsignal.replay", checkout, scratch)
+
+
+class ShiftTraceAdapter(PinnedAdapter):
+    def __init__(self, checkout, scratch):
+        super().__init__("shifttrace.handover", checkout, scratch)

@@ -97,5 +97,41 @@
       "examples/16 Counterevidence.json": "c7c99006e08e7044c301d2d441db0734bc00c86489229fb0d51d33ffb9e1f18b",
       "examples/17 Duplicate risk.json": "0f5d294f6078d425432777c693d6b0f6349ab234f5f455b195d15b7b300a6219"
     }
+  },
+  "shifttrace.handover": {
+    "repository": "adrianckc/ShiftTrace-Public",
+    "release": "1.0.0",
+    "commit": "56f74aabc3656a439f9ce2131da3cb1c30996812",
+    "tool": "ShiftTrace",
+    "license": "PolyForm Noncommercial 1.0.0",
+    "sources": [
+      "engine.py",
+      "scope.py",
+      "formats.py",
+      "adapters.py"
+    ],
+    "fixture_files": {
+      "lost-context": "examples/01 Lost context.json",
+      "ownership-gap": "examples/02 Ownership gap.json",
+      "verified-close": "examples/03 Verified close.json",
+      "review-intake": "examples/04 Review intake.json"
+    },
+    "ids": [
+      "lost-context",
+      "ownership-gap",
+      "verified-close",
+      "review-intake"
+    ],
+    "max_result": 8192,
+    "sha256": {
+      "engine.py": "d8b87ef5f3bb50b35809ba60d85fb2bcd435ee5f203c3346d1a7057b5ef5bc68",
+      "scope.py": "23d90a16e7fde0d034697fb17a400bf962d7ee3d0f9a8494fae3a520aa03d6c8",
+      "formats.py": "352c323f7715b74fe7149983c83ac29750f1e083c9c8b9733bda4980f222eee8",
+      "adapters.py": "0de86c05fb5ae28abb3cf61875a5f7fc30eca1a66390379945448abf571ac580",
+      "examples/01 Lost context.json": "b170198e9364125dbac4b3b1fd2fdadec3e54d2928bc60b60e07595840558941",
+      "examples/02 Ownership gap.json": "b8eb11853b17110af7892ceb076ab408e9aad39ae04e212329249ecc2130055b",
+      "examples/03 Verified close.json": "f13c04047bcfadad39300733fb9932cc2e568adeb2f79ebe7b4468f20b939c9c",
+      "examples/04 Review intake.json": "b8e21b5ceef6a08a51c7249a97143617bbd802f52ae1a3cc64583e5f485c01d3"
+    }
   }
 }

@@ -13,6 +13,7 @@ def main():
     if not snapshot.is_absolute() or (event, bound) not in (
         ("closurelens.review", 262144),
         ("missedsignal.replay", 32768),
+        ("shifttrace.handover", 8192),
     ):
         raise ValueError("Invalid worker invocation")
     data = sys.stdin.buffer.read(65537)

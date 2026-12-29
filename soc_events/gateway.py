@@ -19,7 +19,7 @@ import time
 
 # Trusted repo-scoped modules; launch with python -I -B.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from adapter import MANIFEST, MAX_RESULT, ReviewAdapter, MissedSignalAdapter, no_redirect
+from adapter import MANIFEST, MAX_RESULT, ReviewAdapter, MissedSignalAdapter, ShiftTraceAdapter, no_redirect
 from store import Store
 
 MAX_BODY = 4096
@@ -345,6 +345,9 @@ def main():
     parser.add_argument(
         "--missedsignal", required=True, help="Pinned absolute standalone MissedSignal checkout"
     )
+    parser.add_argument(
+        "--shifttrace", required=True, help="Pinned absolute standalone ShiftTrace checkout"
+    )
     parser.add_argument("--state-dir", required=True, help="Pre-created private absolute local directory")
     parser.add_argument("--secret-file", required=True, help="Private file containing 32 random bytes")
     parser.add_argument("--port", type=int, default=8780)
@@ -374,6 +377,7 @@ def main():
             adapters = {
                 "closurelens.review": ReviewAdapter(args.closurelens, tmp),
                 "missedsignal.replay": MissedSignalAdapter(args.missedsignal, tmp),
+                "shifttrace.handover": ShiftTraceAdapter(args.shifttrace, tmp),
             }
             store = Store(directory / "events.sqlite3")
             with Gateway(args.port, store, secret) as server:
