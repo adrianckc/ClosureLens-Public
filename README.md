@@ -1,4 +1,4 @@
-# ClosureLens · 2.1.0
+# ClosureLens · 2.2.0
 
 [繁體中文](README.zh-HK.md) · [Technical guide](docs/TECHNICAL.md) · [All eight tools](https://github.com/adrianckc/SOC-Investigation-Portfolio) · [License](LICENSE)
 
@@ -8,7 +8,13 @@
 **Offline simulation · 離線模擬**　IBM QRadar · Microsoft Sentinel · Splunk · Elastic<br>
 Synthetic exports only. No live SIEM connection or model is required.
 
-**[v2.1.0 Stable](https://github.com/adrianckc/ClosureLens-Public/releases/tag/v2.1.0) · source-available under [PolyForm Noncommercial 1.0.0](LICENSE).** Review [changes and upgrade guidance](CHANGELOG.md) before opening earlier cases. Run all commands from the same checkout or extracted release.
+**[v2.2.0 Stable](https://github.com/adrianckc/ClosureLens-Public/releases/tag/v2.2.0) · source-available under [PolyForm Noncommercial 1.0.0](LICENSE).** Review [changes and upgrade guidance](CHANGELOG.md) before opening earlier cases. Run all commands from the same checkout or extracted release.
+
+## What's new in 2.2.0
+
+The **Review** view makes closure readiness visible before the claims table: failed checks, deferred receipts, decision state and a direct jump to closure checks. Search receipts without changing the investigation. Completeness is not approval. The underlying evidence engine and existing case schema are unchanged apart from the release identifier. [Release validation](docs/UI_REVIEW_CANDIDATE.md).
+
+![Synthetic LAB-008 Review showing four failed checks and Pending decision](docs/review-overview.png)
 
 ## Reproduce a changed verdict
 

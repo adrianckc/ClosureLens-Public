@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.2.0 · Stable · 2026-12-29
+
+A focused Review UI update for the existing local eight-tool dashboard. It does not change the evidence engine's decision semantics or the standalone ClosureLens Review Engine repository.
+
+- Display failed checks, deferred receipts and decision state before the claims table; clearly distinguish completeness from approval.
+- Provide a keyboard-focusable jump to closure checks, receipt search with a visible result count and a clear action that restores focus. Existing evidence and coverage remain visible.
+- Preserve the synthetic case schema, review gates, report behavior and optional read-only integrations; no new runtime dependencies. Refresh first-party synthetic samples and portable interview for the release label.
+- Use the new persistent browser interaction checks in the locked regression suite. See [candidate validation](docs/UI_REVIEW_CANDIDATE.md).
+
+### 香港繁體中文
+
+覆核頁加入未通過檢查、待納入證據及決定狀態，提醒完整度分數不等於批准。新增結案檢查跳轉及證據紀錄搜尋，清除後焦點回到輸入框。沿用原有證據引擎、覆核門檻、資料邊界及報告規則，無新增執行依賴。獨立 ClosureLens Review Engine repo、Optional SOC MCP Hub 和 Event Gateway release 不變。請用全新目錄及相同版本依賴進行升級。
+
 ## 2.1.0 · Stable · 2026-12-25
 
 ClosureLens 2.1.0 brings the local evidence review engine, eight-tool dashboard and bilingual reports into one stable release for offline simulations. In the Late evidence case, trace the sign-in back to receipt E2 and see why a previously supported claim changes. The reviewer still makes the decision.

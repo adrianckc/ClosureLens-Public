@@ -1,4 +1,4 @@
-# ClosureLens 2.1.0 · 結案證據覆核
+# ClosureLens 2.2.0 · 結案證據覆核
 
 [English overview](README.md) · [English technical guide](docs/TECHNICAL.md) · [八個工具的示範及截圖](https://github.com/adrianckc/SOC-Investigation-Portfolio/blob/main/README.zh-HK.md)
 
@@ -8,7 +8,11 @@
 
 這是獨立開發的模擬項目。平台名稱代表匯出檔案的格式。所有示範都使用合成資料，毋須 SIEM 帳戶、真實日誌或本機模型。測試只核實已列出的情境，沒有連接正式環境、執行即時查詢或修改保安設定。
 
-**[v2.1.0 正式版](https://github.com/adrianckc/ClosureLens-Public/releases/tag/v2.1.0)** 沿用 [PolyForm Noncommercial 1.0.0](LICENSE) 源碼可閱授權。開啟舊個案前，請先閱讀[更新及升級指引](CHANGELOG.md)。請在同一版本的原始碼或解壓目錄執行所有指令。
+**[v2.2.0 正式版](https://github.com/adrianckc/ClosureLens-Public/releases/tag/v2.2.0)** 沿用 [PolyForm Noncommercial 1.0.0](LICENSE) 源碼可閱授權。開啟舊個案前，請先閱讀[更新及升級指引](CHANGELOG.md)。請在同一版本的原始碼或解壓目錄執行所有指令。
+
+## 2.2.0 更新
+
+覆核頁先顯示未通過檢查、待納入證據及決定狀態，再查看陳述和證據。新增快速跳轉至結案檢查、證據搜尋和鍵盤焦點回復。完整度分數不等於批准。除版本標籤外，證據引擎、個案格式及人工結案門檻保持原樣。[候選版驗證](docs/UI_REVIEW_CANDIDATE.md)。 [查看合成案例覆核畫面（英語）](docs/review-overview.png)。
 
 ## 三步重現一次改判
 
