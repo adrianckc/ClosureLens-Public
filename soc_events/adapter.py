@@ -50,9 +50,10 @@ def verified_bytes(root, relative, expected):
     return raw
 
 
-class ReviewAdapter:
-    def __init__(self, checkout, scratch):
-        self.spec = MANIFEST["closurelens.review"]
+class PinnedAdapter:
+    def __init__(self, event, checkout, scratch):
+        self.event = event
+        self.spec = MANIFEST[event]
         root = no_redirect(checkout)
         if not root.is_dir() or not no_redirect(root / ".git").is_dir():
             raise ValueError("Regular standalone Git clone required")
@@ -68,15 +69,21 @@ class ReviewAdapter:
             check=True,
         )
         if result.stdout.decode("ascii").strip() != self.spec["commit"]:
-            raise ValueError("Checkout is not the pinned Review Engine commit")
-        self.snapshot = Path(scratch) / "closurelens"
+            raise ValueError("Checkout is not the pinned engine commit")
+        self.snapshot = Path(scratch) / event
         self.snapshot.mkdir()
         for relative in self.spec["sources"]:
             p = self.snapshot / relative
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_bytes(verified_bytes(root, relative, self.spec["sha256"][relative]))
-        relative = self.spec["fixtures"]
-        cases = json.loads(verified_bytes(root, relative, self.spec["sha256"][relative]))
+        if "fixtures" in self.spec:
+            relative = self.spec["fixtures"]
+            cases = json.loads(verified_bytes(root, relative, self.spec["sha256"][relative]))
+        else:
+            cases = {
+                name: json.loads(verified_bytes(root, relative, self.spec["sha256"][relative]))
+                for name, relative in self.spec["fixture_files"].items()
+            }
         if list(cases) != self.spec["ids"]:
             raise ValueError("Invalid fixture registry")
         self.cases = {
@@ -91,7 +98,15 @@ class ReviewAdapter:
             inp.write(raw)
             inp.seek(0)
             with subprocess.Popen(
-                [sys.executable, "-I", "-B", str(HERE / "engine_worker.py"), str(self.snapshot)],
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(HERE / "engine_worker.py"),
+                    str(self.snapshot),
+                    self.event,
+                    str(self.spec["max_result"]),
+                ],
                 env=clean_env(),
                 cwd=self.snapshot,
                 stdin=inp,
@@ -103,7 +118,7 @@ class ReviewAdapter:
 
                 def drain():
                     while chunk := proc.stdout.read(8192):
-                        if len(output) + len(chunk) > MAX_RESULT:
+                        if len(output) + len(chunk) > self.spec["max_result"]:
                             exceeded.set()
                             proc.kill()
                             return
@@ -125,7 +140,17 @@ class ReviewAdapter:
         if (
             not isinstance(result, dict)
             or result.get("release") != self.spec["release"]
-            or result.get("tool") != "ClosureLens"
+            or result.get("tool") != self.spec["tool"]
         ):
             raise ValueError("Unexpected engine result")
         return result
+
+
+class ReviewAdapter(PinnedAdapter):
+    def __init__(self, checkout, scratch):
+        super().__init__("closurelens.review", checkout, scratch)
+
+
+class MissedSignalAdapter(PinnedAdapter):
+    def __init__(self, checkout, scratch):
+        super().__init__("missedsignal.replay", checkout, scratch)

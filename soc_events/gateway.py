@@ -19,7 +19,7 @@ import time
 
 # Trusted repo-scoped modules; launch with python -I -B.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from adapter import MANIFEST, MAX_RESULT, ReviewAdapter, no_redirect
+from adapter import MANIFEST, MAX_RESULT, ReviewAdapter, MissedSignalAdapter, no_redirect
 from store import Store
 
 MAX_BODY = 4096
@@ -342,6 +342,9 @@ def main():
     parser.add_argument(
         "--closurelens", required=True, help="Pinned absolute standalone Review Engine checkout"
     )
+    parser.add_argument(
+        "--missedsignal", required=True, help="Pinned absolute standalone MissedSignal checkout"
+    )
     parser.add_argument("--state-dir", required=True, help="Pre-created private absolute local directory")
     parser.add_argument("--secret-file", required=True, help="Private file containing 32 random bytes")
     parser.add_argument("--port", type=int, default=8780)
@@ -368,10 +371,13 @@ def main():
                     no_redirect(p)
                     if not p.is_file():
                         raise ValueError("Invalid state file")
-            adapter = ReviewAdapter(args.closurelens, tmp)
+            adapters = {
+                "closurelens.review": ReviewAdapter(args.closurelens, tmp),
+                "missedsignal.replay": MissedSignalAdapter(args.missedsignal, tmp),
+            }
             store = Store(directory / "events.sqlite3")
             with Gateway(args.port, store, secret) as server:
-                worker = Worker(store, {"closurelens.review": adapter})
+                worker = Worker(store, adapters)
                 worker.start()
                 print(f"READY 127.0.0.1:{server.server_port}", flush=True)
                 try:

@@ -19,19 +19,21 @@ import time
 import unittest
 from unittest.mock import patch
 
-from adapter import MANIFEST, ReviewAdapter, clean_env, verified_bytes
+from adapter import MANIFEST, ReviewAdapter, MissedSignalAdapter, clean_env, verified_bytes
 from gateway import Gateway, Worker, signed_value, state_lock, MAX_BODY, REQUEST_TIMEOUT
 from store import Store
 
 HERE = Path(__file__).resolve().parent
 CHECKOUT = Path(os.environ["SOC_EVENTS_CLOSURELENS_CHECKOUT"])
+MISSED_CHECKOUT = Path(os.environ["SOC_EVENTS_MISSEDSIGNAL_CHECKOUT"])
+MISSED = "missedsignal.replay"
 EVENT = "closurelens.review"
 REVISION = MANIFEST[EVENT]["commit"]
 DEMOS = MANIFEST[EVENT]["ids"]
 
 
-def payload(fixture="late-evidence"):
-    return json.dumps({"version": 1, "event": EVENT, "fixture": fixture}, separators=(",", ":")).encode()
+def payload(fixture="late-evidence", event=EVENT):
+    return json.dumps({"version": 1, "event": event, "fixture": fixture}, separators=(",", ":")).encode()
 
 
 def request(
@@ -124,6 +126,8 @@ class GatewayTests(unittest.TestCase):
                 str(HERE / "gateway.py"),
                 "--closurelens",
                 str(CHECKOUT),
+                "--missedsignal",
+                str(MISSED_CHECKOUT),
                 "--state-dir",
                 str(self.state),
                 "--secret-file",
@@ -200,6 +204,98 @@ class GatewayTests(unittest.TestCase):
                 self.assertEqual(db.execute("SELECT count(*) FROM deliveries").fetchone()[0], 6)
                 self.assertEqual(db.execute("SELECT count(*) FROM audit").fetchone()[0], 18)
                 self.assertNotIn(self.secret.hex(), str(db.execute("SELECT * FROM audit").fetchall()))
+
+    def test_missedsignal_all_17_actual_http_parity(self):
+        spec = MANIFEST[MISSED]
+        ids = {}
+        with self.real_process() as port:
+            for fixture, relative in spec["fixture_files"].items():
+                ident = secrets.token_hex(16)
+                ids[fixture] = ident
+                code, accept, _ = request(port, self.secret, ident, payload(fixture, MISSED))
+                self.assertEqual(code, 202)
+                self.assertFalse(accept["duplicate"])
+                done = wait_terminal(port, self.secret, ident)
+                self.assertEqual(done["state"], "completed")
+                self.assertEqual(done["revision"], spec["commit"])
+                self.assertEqual(done["attempts"], 1)
+                self.assertFalse(done["operational_approval"])
+                reference = subprocess.check_output(
+                    [
+                        sys.executable,
+                        "-I",
+                        "-B",
+                        "-c",
+                        "import sys,json;sys.path.insert(0,sys.argv[1]);from engine import analyze;print(json.dumps(analyze(json.load(open(sys.argv[2],encoding='utf-8'))),ensure_ascii=True))",
+                        str(MISSED_CHECKOUT),
+                        str(MISSED_CHECKOUT / relative),
+                    ],
+                    env=clean_env(),
+                    timeout=15,
+                )
+                actual = done["result"]
+                self.assertEqual(actual, json.loads(reference))
+                self.assertEqual(actual["release"], "1.0.2")
+                self.assertLessEqual(
+                    len(json.dumps(actual, ensure_ascii=True, separators=(",", ":")).encode()), 32768
+                )
+                self.assertTrue(
+                    all(r["observed_alerts"] is None and r["ticket"] is None for r in actual["trial"])
+                )
+                if fixture == "late-arrival":
+                    self.assertEqual(
+                        actual["metrics"], {"Events": 2, "Runs": 3, "Late runs": 1, "Trial matches": 1}
+                    )
+                    self.assertEqual([r["observed_alerts"] for r in actual["runs"]], [0, 0, 0])
+                    self.assertEqual(
+                        [r["prediction"] for r in actual["trial"]],
+                        ["LATE_ARRIVAL", "MATCH", "BELOW_THRESHOLD"],
+                    )
+                    self.assertEqual(actual["trial"][1]["matched"], ["EV-01"])
+                if fixture == "shared-dependency":
+                    self.assertTrue(actual["related_replays"])
+            latest = ids["late-arrival"]
+            self.assertEqual(request(port, self.secret, latest, payload("late-evidence", EVENT))[0], 409)
+            for key, event in (
+                ("late-evidence", MISSED),
+                ("late-arrival", EVENT),
+                ("../private.json", MISSED),
+                ("https://example.invalid", MISSED),
+            ):
+                self.assertEqual(
+                    request(port, self.secret, secrets.token_hex(16), payload(key, event))[0], 400
+                )
+        with self.real_process() as port:
+            ident = ids["late-arrival"]
+            code, reply, _ = request(port, self.secret, ident, payload("late-arrival", MISSED))
+            self.assertEqual(code, 202)
+            self.assertTrue(reply["duplicate"])
+            self.assertEqual(status(port, self.secret, ident)[1]["attempts"], 1)
+            with closing(sqlite3.connect(self.state / "events.sqlite3")) as db:
+                self.assertEqual(db.execute("SELECT count(*) FROM deliveries").fetchone()[0], 17)
+                self.assertEqual(db.execute("SELECT count(*) FROM audit").fetchone()[0], 51)
+
+    def test_missedsignal_source_fixture_pins_and_result_bound(self):
+        with tempfile.TemporaryDirectory() as temp:
+            adapter = MissedSignalAdapter(MISSED_CHECKOUT, temp)
+            self.assertEqual(len(adapter.cases), 17)
+            self.assertFalse((adapter.snapshot / "app.py").exists())
+            self.assertFalse((adapter.snapshot / "mcp_server.py").exists())
+            self.assertFalse((adapter.snapshot / "experiments").exists())
+            spec = MANIFEST[MISSED]
+            relative = spec["fixture_files"]["late-arrival"]
+            p = Path(temp).resolve() / relative
+            p.parent.mkdir()
+            p.write_bytes((MISSED_CHECKOUT / relative).read_bytes() + b" ")
+            with self.assertRaisesRegex(ValueError, "integrity"):
+                verified_bytes(Path(temp).resolve(), relative, spec["sha256"][relative])
+            # Private test snapshot only; actual engine and checkout remain intact.
+            module = adapter.snapshot / "engine.py"
+            module.write_text(
+                "def analyze(payload):\n    return {'oversize':'x'*33000}\n", encoding="utf-8"
+            )
+            with self.assertRaisesRegex(ValueError, "bound"):
+                adapter.review("late-arrival")
 
     def test_signatures_schema_host_bounds_and_slow_body(self):
         store = Store(self.state / "events.sqlite3", capacity=3)
