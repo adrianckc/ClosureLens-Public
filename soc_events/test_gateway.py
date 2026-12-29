@@ -1,0 +1,430 @@
+"""Actual loopback HTTP, persistent idempotence, worker, and pinned engine parity."""
+
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager, closing
+import hashlib
+import http.client
+import json
+import os
+from pathlib import Path
+import queue
+import secrets
+import socket
+import sqlite3
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import unittest
+from unittest.mock import patch
+
+from adapter import MANIFEST, ReviewAdapter, clean_env, verified_bytes
+from gateway import Gateway, Worker, signed_value, state_lock, MAX_BODY, REQUEST_TIMEOUT
+from store import Store
+
+HERE = Path(__file__).resolve().parent
+CHECKOUT = Path(os.environ["SOC_EVENTS_CLOSURELENS_CHECKOUT"])
+EVENT = "closurelens.review"
+REVISION = MANIFEST[EVENT]["commit"]
+DEMOS = MANIFEST[EVENT]["ids"]
+
+
+def payload(fixture="late-evidence"):
+    return json.dumps({"version": 1, "event": EVENT, "fixture": fixture}, separators=(",", ":")).encode()
+
+
+def request(
+    port,
+    secret,
+    ident,
+    body=None,
+    *,
+    method="POST",
+    path="/events",
+    timestamp=None,
+    overrides=None,
+    signature_body=None,
+):
+    stamp = str(int(time.time()) if timestamp is None else timestamp)
+    raw = body if body is not None else b""
+    headers = {
+        "Host": f"127.0.0.1:{port}",
+        "X-SOC-Timestamp": stamp,
+        "X-SOC-Delivery-ID": ident,
+        "X-SOC-Signature": signed_value(
+            secret, method, path, stamp, ident, raw if signature_body is None else signature_body
+        ),
+    }
+    if method == "POST":
+        headers.update({"Content-Type": "application/json", "Content-Length": str(len(raw))})
+    for key, value in (overrides or {}).items():
+        if value is None:
+            headers.pop(key, None)
+        else:
+            headers[key] = value
+    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=8)
+    try:
+        conn.request(method, path, body=raw if method == "POST" else None, headers=headers)
+        resp = conn.getresponse()
+        raw = resp.read(300000)
+        return resp.status, json.loads(raw), dict(resp.getheaders())
+    finally:
+        conn.close()
+
+
+def status(port, secret, ident):
+    return request(port, secret, ident, method="GET", path="/events/" + ident)
+
+
+def wait_terminal(port, secret, ident, limit=25):
+    deadline = time.monotonic() + limit
+    while time.monotonic() < deadline:
+        code, data, _ = status(port, secret, ident)
+        if data.get("state") in ("completed", "failed"):
+            return data
+        if code != 202:
+            raise AssertionError((code, data))
+        time.sleep(0.05)
+    raise AssertionError("Job did not reach terminal state")
+
+
+@contextmanager
+def server_only(store, secret):
+    server = Gateway(0, store, secret)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield server.server_port
+    finally:
+        server.shutdown()
+        thread.join(5)
+        server.server_close()
+
+
+class GatewayTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name).resolve()
+        self.secret = secrets.token_bytes(32)
+        self.secret_path = self.root / "secret"
+        self.secret_path.write_bytes(self.secret)
+        self.secret_path.chmod(0o600)
+        self.state = self.root / "state"
+        self.state.mkdir(mode=0o700)
+
+    @contextmanager
+    def real_process(self):
+        p = subprocess.Popen(
+            [
+                sys.executable,
+                "-I",
+                "-B",
+                str(HERE / "gateway.py"),
+                "--closurelens",
+                str(CHECKOUT),
+                "--state-dir",
+                str(self.state),
+                "--secret-file",
+                str(self.secret_path),
+                "--port",
+                "0",
+            ],
+            env={**clean_env(), "PATH": os.environ["PATH"], "SOC_LOCAL_MODEL": "fake-not-real"},
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            cwd=HERE,
+        )
+        try:
+            lines = queue.Queue()
+            t = threading.Thread(target=lambda: lines.put(p.stdout.readline()), daemon=True)
+            t.start()
+            line = lines.get(timeout=20)
+            if not line.startswith(b"READY 127.0.0.1:"):
+                raise AssertionError("Gateway did not start")
+            yield int(line.split(b":")[-1])
+        finally:
+            p.terminate()
+            p.wait(timeout=8)
+            p.stdout.close()
+            p.stderr.close()
+
+    def test_real_entrypoint_all_six_parity_and_persistent_replay(self):
+        ids = {}
+        with self.real_process() as port:
+            for fixture in DEMOS:
+                ident = secrets.token_hex(16)
+                ids[fixture] = ident
+                code, accept, headers = request(port, self.secret, ident, payload(fixture))
+                self.assertEqual(code, 202)
+                self.assertFalse(accept["duplicate"])
+                self.assertFalse(accept["operational_approval"])
+                self.assertEqual(headers["Cache-Control"], "no-store")
+                done = wait_terminal(port, self.secret, ident)
+                self.assertEqual(done["state"], "completed")
+                self.assertEqual(done["attempts"], 1)
+                self.assertEqual(done["revision"], REVISION)
+                reference = subprocess.check_output(
+                    [
+                        sys.executable,
+                        "-I",
+                        "-B",
+                        "-c",
+                        "import sys,json;sys.path.insert(0,sys.argv[1]);from closurelens_review import analyze;print(json.dumps(analyze(json.load(open(sys.argv[2],encoding='utf-8'))[sys.argv[3]]),ensure_ascii=True))",
+                        str(CHECKOUT),
+                        str(CHECKOUT / "closurelens_review/mcp_cases.json"),
+                        fixture,
+                    ],
+                    env=clean_env(),
+                    timeout=15,
+                )
+                self.assertEqual(done["result"], json.loads(reference))
+                self.assertFalse(done["operational_approval"])
+        # Gateway restart keeps IDs and complete result; same delivery cannot enqueue again.
+        with self.real_process() as port:
+            ident = ids["late-evidence"]
+            code, replay, _ = request(port, self.secret, ident, payload())
+            self.assertEqual(code, 202)
+            self.assertTrue(replay["duplicate"])
+            self.assertEqual(status(port, self.secret, ident)[1]["attempts"], 1)
+            self.assertEqual(
+                request(port, self.secret, ident, payload(), timestamp=int(time.time()) - 301)[0], 401
+            )
+            self.assertEqual(
+                request(port, self.secret, secrets.token_hex(16), method="GET", path="/events/" + ident)[0],
+                401,
+            )
+            self.assertEqual(request(port, self.secret, ident, payload("phishing"))[0], 409)
+            with closing(sqlite3.connect(self.state / "events.sqlite3")) as db:
+                self.assertEqual(db.execute("SELECT count(*) FROM deliveries").fetchone()[0], 6)
+                self.assertEqual(db.execute("SELECT count(*) FROM audit").fetchone()[0], 18)
+                self.assertNotIn(self.secret.hex(), str(db.execute("SELECT * FROM audit").fetchall()))
+
+    def test_signatures_schema_host_bounds_and_slow_body(self):
+        store = Store(self.state / "events.sqlite3", capacity=3)
+        with server_only(store, self.secret) as port:
+            ident = secrets.token_hex(16)
+            tests = [
+                (401, dict(secret=secrets.token_bytes(32))),
+                (401, dict(signature_body=b"tampered")),
+                (401, dict(timestamp=int(time.time()) - 301)),
+                (401, dict(timestamp=int(time.time()) + 301)),
+                (401, dict(overrides={"X-SOC-Signature": None})),
+                (401, dict(overrides={"X-SOC-Delivery-ID": None})),
+                (401, dict(overrides={"X-SOC-Timestamp": None})),
+                (403, dict(overrides={"Host": "localhost"})),
+                (400, dict(overrides={"Origin": "https://example.invalid"})),
+                (400, dict(overrides={"Transfer-Encoding": "chunked"})),
+                (400, dict(overrides={"Content-Encoding": "gzip"})),
+                (415, dict(overrides={"Content-Type": "text/plain"})),
+                (400, dict(body=b"not-json")),
+                (
+                    400,
+                    dict(
+                        body=b'{"version":1,"version":1,"event":"closurelens.review","fixture":"late-evidence"}'
+                    ),
+                ),
+                (
+                    400,
+                    dict(body=b'{"version":true,"event":"closurelens.review","fixture":"late-evidence"}'),
+                ),
+                (400, dict(body=b'{"version":1,"event":"unknown","fixture":"late-evidence"}')),
+                (400, dict(body=payload("../../private.json"))),
+                (400, dict(body=payload("https://invalid.example"))),
+                (
+                    400,
+                    dict(
+                        body=b'{"version":1,"event":"closurelens.review","fixture":"late-evidence","case":{}}'
+                    ),
+                ),
+                (413, dict(body=b"x" * (MAX_BODY + 1))),
+                (404, dict(path="/arbitrary")),
+            ]
+            for code, overrides in tests:
+                with self.subTest(overrides=overrides):
+                    params = {
+                        "port": port,
+                        "secret": self.secret,
+                        "ident": ident,
+                        "body": payload(),
+                        **overrides,
+                    }
+                    self.assertEqual(request(**params)[0], code)
+            self.assertEqual(status(port, self.secret, ident)[0], 404)
+            self.assertEqual(
+                request(
+                    port,
+                    self.secret,
+                    ident,
+                    method="GET",
+                    path="/events/" + ident,
+                    overrides={"X-SOC-Signature": None},
+                )[0],
+                401,
+            )
+            with socket.create_connection(("127.0.0.1", port), timeout=8) as raw_socket:
+                raw_socket.sendall(
+                    f"POST /events HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nContent-Type: application/json\r\nContent-Length: 1\r\nContent-Length: 2\r\n\r\n".encode()
+                )
+                with raw_socket.makefile("rb") as stream:
+                    self.assertIn(b" 400 ", stream.readline())
+            with socket.create_connection(("127.0.0.1", port), timeout=8) as s:
+                s.settimeout(REQUEST_TIMEOUT + 3)
+                s.sendall(
+                    f"POST /events HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nContent-Type: application/json\r\nContent-Length: 100\r\n\r\nx".encode()
+                )
+                start = time.monotonic()
+                try:
+                    response = s.recv(1)
+                except ConnectionResetError:
+                    response = b""
+                self.assertEqual(response, b"")
+                self.assertLess(time.monotonic() - start, REQUEST_TIMEOUT + 2)
+
+    def test_atomic_concurrency_duplicate_conflict_and_capacity(self):
+        store = Store(self.state / "events.sqlite3", capacity=2, total_limit=3)
+        with server_only(store, self.secret) as port:
+            ident = secrets.token_hex(16)
+            with ThreadPoolExecutor(max_workers=6) as pool:
+                responses = list(
+                    pool.map(lambda _: request(port, self.secret, ident, payload()), range(12))
+                )
+            self.assertTrue(all(x[0] == 202 for x in responses))
+            self.assertEqual(sum(not x[1]["duplicate"] for x in responses), 1)
+            self.assertEqual(request(port, self.secret, ident, payload("phishing"))[0], 409)
+            second = secrets.token_hex(16)
+            self.assertEqual(request(port, self.secret, second, payload())[0], 202)
+            self.assertEqual(request(port, self.secret, secrets.token_hex(16), payload())[0], 503)
+            # Complete one slot, admit third, then full lifetime retention even after terminal.
+            for _ in range(2):
+                row = store.claim()
+                store.finish(row[0], row[-1], {"synthetic": True})
+            third = secrets.token_hex(16)
+            self.assertEqual(request(port, self.secret, third, payload())[0], 202)
+            row = store.claim()
+            store.finish(row[0], row[-1], {"synthetic": True})
+            self.assertEqual(request(port, self.secret, secrets.token_hex(16), payload())[0], 503)
+            self.assertEqual(request(port, self.secret, ident, payload())[0], 202)
+            with closing(sqlite3.connect(store.path)) as db:
+                self.assertEqual(db.execute("SELECT count(*) FROM deliveries").fetchone()[0], 3)
+
+    def test_recovery_failure_retry_and_exclusive_lock(self):
+        ident = secrets.token_hex(16)
+        with state_lock(self.state):
+            store = Store(self.state / "events.sqlite3")
+            store.accept(ident, hashlib.sha256(payload()).hexdigest(), EVENT, "late-evidence", REVISION)
+            self.assertEqual(store.claim()[-1], 1)
+            with self.assertRaises(OSError):
+                with state_lock(self.state):
+                    pass
+        # A crashed worker's running job is reclaimed exactly once; terminal after max attempts.
+        with state_lock(self.state):
+            store = Store(self.state / "events.sqlite3")
+            self.assertEqual(store.status(ident)["state"], "pending")
+
+            class Failing:
+                def review(self, fixture):
+                    raise ValueError("internal failure text must not be recorded")
+
+            worker = Worker(store, {EVENT: Failing()})
+            with server_only(store, self.secret) as port:
+                worker.start()
+                try:
+                    failed = wait_terminal(port, self.secret, ident)
+                    self.assertEqual(failed["state"], "failed")
+                    self.assertEqual(failed["attempts"], 2)
+                    self.assertIsNone(failed["result"])
+                    fresh = secrets.token_hex(16)
+                    self.assertEqual(request(port, self.secret, fresh, payload())[0], 202)
+                    self.assertEqual(wait_terminal(port, self.secret, fresh)["attempts"], 2)
+                finally:
+                    worker.stopping.set()
+                    worker.join(5)
+            with closing(sqlite3.connect(store.path)) as db:
+                self.assertNotIn("internal failure", str(db.execute("SELECT * FROM audit").fetchall()))
+
+    def test_nonblocking_worker_and_running_queue_backpressure(self):
+        store = Store(self.state / "events.sqlite3", capacity=2)
+        started = threading.Event()
+        proceed = threading.Event()
+
+        class HeldWorker:
+            def review(self, fixture):
+                started.set()
+                if not proceed.wait(10):
+                    raise TimeoutError()
+                return {"synthetic": True}
+
+        worker = Worker(store, {EVENT: HeldWorker()})
+        with server_only(store, self.secret) as port:
+            worker.start()
+            try:
+                first = secrets.token_hex(16)
+                t = time.monotonic()
+                self.assertEqual(request(port, self.secret, first, payload())[0], 202)
+                self.assertLess(time.monotonic() - t, 3)
+                self.assertTrue(started.wait(3))
+                self.assertEqual(status(port, self.secret, first)[1]["state"], "running")
+                second = secrets.token_hex(16)
+                self.assertEqual(request(port, self.secret, second, payload())[0], 202)
+                self.assertEqual(request(port, self.secret, secrets.token_hex(16), payload())[0], 503)
+                proceed.set()
+                self.assertEqual(wait_terminal(port, self.secret, first)["state"], "completed")
+                self.assertEqual(wait_terminal(port, self.secret, second)["state"], "completed")
+            finally:
+                proceed.set()
+                worker.stopping.set()
+                worker.join(5)
+
+    def test_worker_result_bound(self):
+        store = Store(self.state / "events.sqlite3")
+        ident = secrets.token_hex(16)
+
+        class Oversize:
+            def review(self, fixture):
+                return {"synthetic": "x" * (256 * 1024 + 1)}
+
+        worker = Worker(store, {EVENT: Oversize()})
+        with server_only(store, self.secret) as port:
+            worker.start()
+            try:
+                self.assertEqual(request(port, self.secret, ident, payload())[0], 202)
+                result = wait_terminal(port, self.secret, ident)
+                self.assertEqual(result["state"], "failed")
+                self.assertEqual(result["attempts"], 2)
+                self.assertIsNone(result["result"])
+            finally:
+                worker.stopping.set()
+                worker.join(5)
+
+    def test_actual_subprocess_timeout_and_oversize(self):
+        with tempfile.TemporaryDirectory() as temp:
+            adapter = ReviewAdapter(CHECKOUT, temp)
+            # Test-only private snapshot mutation exercises actual subprocess controls.
+            # Never alter the pinned checkout or source in the production gateway.
+            module = adapter.snapshot / "closurelens_review" / "__init__.py"
+            module.write_text("import time\ndef analyze(payload):\n    time.sleep(10)\n", encoding="utf-8")
+            with patch("adapter.ENGINE_TIMEOUT", 0.25), self.assertRaisesRegex(ValueError, "timeout"):
+                adapter.review("late-evidence")
+            module.write_text(
+                "def analyze(payload):\n    return {'oversize':'x'*300000}\n", encoding="utf-8"
+            )
+            with self.assertRaisesRegex(ValueError, "bound"):
+                adapter.review("late-evidence")
+
+    def test_source_integrity(self):
+        with tempfile.TemporaryDirectory() as temp:
+            adapter = ReviewAdapter(CHECKOUT, temp)
+            self.assertEqual(list(adapter.cases), DEMOS)
+            self.assertFalse((adapter.snapshot / "closurelens_review/mcp_server.py").exists())
+            with self.assertRaises(ValueError):
+                ReviewAdapter(".", temp)
+            path = Path(temp).resolve() / "fake.py"
+            path.write_bytes(b"tampered")
+            with self.assertRaisesRegex(ValueError, "integrity"):
+                verified_bytes(Path(temp).resolve(), "fake.py", "0" * 64)
+
+
+if __name__ == "__main__":
+    unittest.main()

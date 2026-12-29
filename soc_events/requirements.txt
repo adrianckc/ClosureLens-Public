@@ -1,0 +1,6 @@
+# Separate gateway only; existing app/MCP requirements unchanged.
+annotated-types==0.9.0
+pydantic==2.12.5
+pydantic_core==2.41.5
+typing-inspection==0.4.5
+typing_extensions==4.16.0

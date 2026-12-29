@@ -1,0 +1,61 @@
+name: Optional SOC Event Gateway
+on:
+  push:
+    paths: ['soc_events/**', '.github/workflows/soc-events.yml']
+  pull_request:
+    paths: ['soc_events/**', '.github/workflows/soc-events.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gateway:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Fetch pinned standalone Review Engine for test setup only
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: adrianckc/ClosureLens-Review-Engine
+          ref: d5282401150fc7834d31aafa11bf2f05d6440e96
+          path: trusted-review-engine
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Install isolated pinned optional dependencies
+        shell: pwsh
+        run: |
+          python -m venv .events-venv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $py=if ($IsWindows) { (Resolve-Path .events-venv/Scripts/python.exe).Path } else { (Resolve-Path .events-venv/bin/python).Path }
+          & $py -m pip install --no-deps -r soc_events/requirements.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $py -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:SOC_EVENTS_CLOSURELENS_CHECKOUT=(Resolve-Path trusted-review-engine).Path
+          Set-Location soc_events
+          & $py -m unittest -v test_gateway
+          exit $LASTEXITCODE
+
+  dependency-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Audit optional runtime pins in separate environment
+        run: |
+          python -m venv .events-audit-venv
+          .events-audit-venv/bin/python -m pip install pip-audit==2.10.1
+          .events-audit-venv/bin/python -m pip_audit --strict --disable-pip --no-deps -r soc_events/requirements.txt

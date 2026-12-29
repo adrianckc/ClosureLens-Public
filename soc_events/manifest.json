@@ -1,0 +1,26 @@
+{
+  "closurelens.review": {
+    "commit": "d5282401150fc7834d31aafa11bf2f05d6440e96",
+    "release": "2.2.0",
+    "sources": [
+      "closurelens_review/__init__.py",
+      "closurelens_review/core.py",
+      "closurelens_review/quality.py"
+    ],
+    "fixtures": "closurelens_review/mcp_cases.json",
+    "ids": [
+      "late-evidence",
+      "partial-coverage",
+      "missing-citation",
+      "brute-force",
+      "phishing",
+      "clean-control"
+    ],
+    "sha256": {
+      "closurelens_review/__init__.py": "5b7e2fbbc7665361da6c943e194122135f5008d291f82f58bede2ffcd07dfc10",
+      "closurelens_review/core.py": "fb11f9632675927f7aa52a0b47184702d43ece730a7a0a47cb4c28ee2a3a16d4",
+      "closurelens_review/quality.py": "271937d269c8fdf0bf654e99f2d2d56acbcd0db88cc9cec68d8b117ac4fb31b8",
+      "closurelens_review/mcp_cases.json": "e8e15b1ae8e08bfb8e25b75b4d095bb8de00058a74bf93512da398e9247539fa"
+    }
+  }
+}
