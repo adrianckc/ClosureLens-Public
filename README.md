@@ -84,6 +84,8 @@ Use **← / →** to move, **N** for presenter notes and **End** for the wrap-up
 
 ## Eight-tool SOC investigation workflow
 
+**Optional AI-agent integration:** [SOC MCP Hub v1.0.0 setup](https://github.com/adrianckc/ClosureLens-Public/blob/soc-mcp-v1.0.0/soc_mcp/README.md) provides eight read-only tools for pinned standalone ExposureLedger, BlockImpact, SightImpact and QueueTwin synthetic demonstrations via local stdio. This separate capability does not change the application, connect to live systems or authorize operational actions.
+
 Start **ClosureLens** and open [the unified dashboard](http://127.0.0.1:8766/workflow). The synthetic finance-mailbox case opens with two external deliveries. Only one trace matches a separate review receipt. Follow that discrepancy from a detection replay through service-impact checks, evidence review and shift ownership. One local process runs all eight engines. No SIEM account or model is required.
 
 [Four-minute interview demo](EIGHT_TOOLS.md) · [Setup](RUNBOOK.md) · [Workflow](WORKFLOW.md) · [API and source checks](INTEGRATION.md) · [Mailbox](samples/workflow/eight-mail.png) · [Mobile](samples/workflow/eight-mobile.png) · [Queue](samples/workflow/queue.png)
