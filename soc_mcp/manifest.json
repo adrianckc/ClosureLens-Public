@@ -24,5 +24,33 @@
       "examples/03 Internal actions.json": "fc8f766a51068aeab357215b5fe2a7c40277c6b8ce3a17e785d02da28a2238f8",
       "examples/04 Partial history.json": "5e7e6bd40b1af4e3026f5cd8a7655898e6ea22043268fe9ff8997652f25c4d3b"
     }
+  },
+  "blockimpact": {
+    "commit": "fe2c91e929a7287573bf45c1e8201283728e841a",
+    "release": "1.0.0",
+    "sources": [
+      "engine.py",
+      "scope.py",
+      "formats.py",
+      "adapters.py"
+    ],
+    "demos": {
+      "01 Shared service": "examples/01 Shared service.json",
+      "02 Exact domain": "examples/02 Exact domain.json",
+      "03 Expired indicator": "examples/03 Expired indicator.json",
+      "04 Incomplete scope": "examples/04 Incomplete scope.json",
+      "05 Network exception": "examples/05 Network exception.json"
+    },
+    "sha256": {
+      "engine.py": "b06699dae36e9e3f1e93a8f37c628b70eecb2d7f916d9a9346bfac5391080f31",
+      "scope.py": "23d90a16e7fde0d034697fb17a400bf962d7ee3d0f9a8494fae3a520aa03d6c8",
+      "formats.py": "352c323f7715b74fe7149983c83ac29750f1e083c9c8b9733bda4980f222eee8",
+      "adapters.py": "0de86c05fb5ae28abb3cf61875a5f7fc30eca1a66390379945448abf571ac580",
+      "examples/01 Shared service.json": "fef54f29ebf0efdd86bfe3f2491f1fa549f6305c2a986885d9aada087ccedaad",
+      "examples/02 Exact domain.json": "386ac0bbf916779f43539b991bae4aa498c10c94f50267c4bbae1811760aec0b",
+      "examples/03 Expired indicator.json": "bc31daea2f521c4866881d8ac01fb95761e7ad6b8612efdfc640323d8b78fea7",
+      "examples/04 Incomplete scope.json": "9bf75947bae8ccd2790361c11aeea9b2f2d5a9f425a8bde2ccc101f51737a519",
+      "examples/05 Network exception.json": "900b4b867da2895ae2ce926b348451fe7d9c02fc110acca95cf40ceb8d3b7567"
+    }
   }
 }

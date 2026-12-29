@@ -19,7 +19,7 @@ from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.server import Settings
 
 Settings.model_config = {**Settings.model_config, "env_file": None}
-from adapter import EngineAdapter
+from adapter import EngineAdapter, MANIFEST
 from mcp.types import ToolAnnotations
 from jsonschema import validate, ValidationError
 
@@ -48,37 +48,55 @@ def create_server(adapters):
         instructions="Read-only synthetic exercises only. No operational approvals.",
     )
 
-    @server.tool(
-        structured_output=True,
-        annotations=ToolAnnotations(
-            readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False
+    descriptions = {
+        "exposureledger": (
+            "List the verified bundled ExposureLedger synthetic cases.",
+            "Replay a named synthetic mailbox case, returning exact counts, routes, evidence and coverage-related outcomes. Not proof of readership or approval to act.",
         ),
+        "blockimpact": (
+            "List the verified bundled BlockImpact synthetic cases.",
+            "Replay a named synthetic historical impact case, returning exact connection counts, affected endpoints, applications, critical assets, exceptions and uncertainty. Not a live lookup, forecast guarantee, block recommendation or firewall action.",
+        ),
+    }
+    annotations = ToolAnnotations(
+        readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False
     )
-    def exposureledger_demo_list() -> dict[str, Any]:
-        """List the verified bundled ExposureLedger synthetic cases."""
-        return adapters["exposureledger"].list_demos()
 
-    @server.tool(
-        structured_output=True,
-        annotations=ToolAnnotations(
-            readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False
-        ),
-    )
-    def exposureledger_review(demo: str) -> dict[str, Any]:
-        """Replay one named synthetic demo with the pinned standalone engine; returns exact counts, routes, coverage-related outcomes and review evidence. Not proof of readership or approval to act."""
-        return adapters["exposureledger"].analyze(demo)
+    def register(key):
+        def demo_list() -> dict[str, Any]:
+            return adapters[key].list_demos()
+
+        def review(demo: str) -> dict[str, Any]:
+            return adapters[key].analyze(demo)
+
+        server.add_tool(
+            demo_list,
+            name=key + "_demo_list",
+            description=descriptions[key][0],
+            structured_output=True,
+            annotations=annotations,
+        )
+        server.add_tool(
+            review,
+            name=key + "_review",
+            description=descriptions[key][1],
+            structured_output=True,
+            annotations=annotations,
+        )
+
+    for key in adapters:
+        register(key)
 
     return server
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--exposureledger", required=True, help="Trusted absolute standalone pinned checkout"
-    )
+    for key in MANIFEST:
+        parser.add_argument("--" + key, required=True, help="Trusted absolute standalone pinned checkout")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="soc-mcp-") as scratch:
-        adapters = {"exposureledger": EngineAdapter("exposureledger", args.exposureledger, scratch)}
+        adapters = {key: EngineAdapter(key, getattr(args, key), scratch) for key in MANIFEST}
         create_server(adapters).run(transport="stdio")
 
 

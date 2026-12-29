@@ -132,6 +132,10 @@ class EngineAdapter:
                 if reader.is_alive() or overflow.is_set() or proc.returncode:
                     raise ValueError("Analysis failed or exceeded output bound")
         result = json.loads(output)
-        if not isinstance(result, dict) or result.get("release") != self.spec["release"]:
+        if (
+            not isinstance(result, dict)
+            or result.get("release") != self.spec["release"]
+            or result.get("tool", "").casefold() != self.key
+        ):
             raise ValueError("Invalid engine result")
         return result

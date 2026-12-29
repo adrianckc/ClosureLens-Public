@@ -1,10 +1,10 @@
 # Optional SOC Investigation Lab MCP hub
 
-This separate, read-only stdio adapter runs the standalone pinned ExposureLedger engine (not the older ClosureLens embedded snapshot). The only enabled tools are synthetic demo listing and exact review. It does not read caller files, contact a mailbox, approve operational action, or accept URLs, credentials, shell commands or raw data. No runtime fetch, clone, build or model call. Existing ClosureLens UI/CLI, dependencies and Docker images are unchanged.
+This separate, read-only stdio adapter runs the standalone pinned ExposureLedger and BlockImpact engines (not the older ClosureLens embedded snapshot). Each engine exposes a separate synthetic demo list and exact review. BlockImpact reviews past connection counts, affected assets, applications, exceptions and uncertain scope; it does not change firewall rules. It does not read caller files, contact a mailbox, approve operational action, or accept URLs, credentials, shell commands or raw data. No runtime fetch, clone, build or model call. Existing ClosureLens UI/CLI, dependencies and Docker images are unchanged.
 
 ## Setup (trusted operator only)
 
-Use Python 3.12+ and Git. Install the optional requirements in a separate virtual environment. Clone the public [ExposureLedger](https://github.com/adrianckc/ExposureLedger-Public) separately, checkout the precise commit in manifest.json (v1.0.1), and keep it clean. Source and demos are checked against pinned SHA-256 hashes; use normal LF checkout. The engine imports only verified source bytes in a private temporary snapshot, runs in a separate isolated Python interpreter, and expires each fixed execution after 15 seconds; input 64 KiB and stdout 2 MiB. No sandbox claim: the trusted engine and installed packages are Python code and must be reviewed by the operator. No inherited credentials or dotenv configurations are used by the hub/worker. Only stdio is enabled; do not expose as a network service.
+Use Python 3.12+ and Git. Install the optional requirements in a separate virtual environment. Clone the public [ExposureLedger](https://github.com/adrianckc/ExposureLedger-Public) separately, checkout the precise commit in manifest.json (v1.0.1), and keep it clean. Do the same for [BlockImpact](https://github.com/adrianckc/BlockImpact-Public), pinned to v1.0.0 source commit in manifest.json. Source and demos are checked against pinned SHA-256 hashes; use normal LF checkout. The engine imports only verified source bytes in a private temporary snapshot, runs in a separate isolated Python interpreter, and expires each fixed execution after 15 seconds; input 64 KiB and stdout 2 MiB. No sandbox claim: the trusted engine and installed packages are Python code and must be reviewed by the operator. No inherited credentials or dotenv configurations are used by the hub/worker. Only stdio is enabled; do not expose as a network service.
 
 For example, configure an MCP client with the executable being the absolute Python interpreter of the hub virtual environment and arguments:
 
@@ -13,10 +13,12 @@ For example, configure an MCP client with the executable being the absolute Pyth
     /absolute/path/ClosureLens-Public/soc_mcp/server.py
     --exposureledger
     /absolute/path/ExposureLedger-Public
+    --blockimpact
+    /absolute/path/BlockImpact-Public
 
-The checkout must be a regular, absolute standalone Git clone (not redirected by symlink/junction); the pinned HEAD and exact selected file hashes are checked before tools become available. The operator controls paths, not the MCP client. Use the demo list then pass one exact demo name to the review tool. The review returns the complete deterministic report, including route evidence, unmatched traces, and uncertain conditions. A matching rule alone does not prove delivery; delivery does not prove readership. Use for human-reviewed synthetic lab work only.
+The checkout must be a regular, absolute standalone Git clone (not redirected by symlink/junction); the pinned HEAD and exact selected file hashes are checked before tools become available. The operator controls paths, not the MCP client. Use the demo list then pass one exact demo name to the review tool. The review returns the complete deterministic standalone report. ExposureLedger includes route evidence, unmatched traces and uncertain conditions. BlockImpact includes historical impact and exception evidence, not a future impact guarantee. A matching rule alone does not prove delivery; delivery does not prove readership. Use for human-reviewed synthetic lab work only.
 
-Run the actual SDK stdio and parity regression by setting SOC_MCP_EXPOSURE_CHECKOUT to the trusted absolute checkout and executing the separate environment's Python from this directory:
+Run the actual SDK stdio and parity regression by setting SOC_MCP_EXPOSURE_CHECKOUT and SOC_MCP_BLOCKIMPACT_CHECKOUT to the respective trusted absolute checkouts and executing the separate environment's Python from this directory:
 
     python -m unittest -v test_stdio
 
