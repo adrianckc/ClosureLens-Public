@@ -74,10 +74,14 @@ def render(doc, options, priority=None, synthetic=False):
         for section in doc.get("sections") or [doc["tables"]]:
             body = "<aside>" + e(doc["limit"]) + "</aside>"
             for title, columns, rows in section:
+                # Stack single-record facts on narrow screens. Keep comparison grids scrollable.
+                facts = len(rows) == 1
+                layout = f' class="facts" style="--fields:{len(columns)}"' if facts else ""
+                region = "" if facts else f' role="region" aria-label="{e(title)}" tabindex="0"'
                 body += (
                     "<h2>"
                     + e(title)
-                    + "</h2><table><thead><tr>"
+                    + f'</h2><div class="table-wrap"{region}><table{layout}><thead><tr>'
                     + "".join("<th>" + e(v) + "</th>" for v in columns)
                     + "</tr></thead><tbody>"
                 )
@@ -85,7 +89,7 @@ def render(doc, options, priority=None, synthetic=False):
                     body += "<tr>" + "".join("<td>" + e(x) + "</td>" for x in row) + "</tr>"
                 if not rows:
                     body += f'<tr><td colspan="{len(columns)}">' + tr("No items", "沒有項目") + "</td></tr>"
-                body += "</tbody></table>"
+                body += "</tbody></table></div>"
             pages.append(page(tr("TECHNICAL REVIEW", "技術覆核"), body))
     return (
         f'<!doctype html><html lang="{e(options.language)}"><head><meta charset="utf-8">'

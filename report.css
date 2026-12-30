@@ -16,4 +16,31 @@ small{display:inline-block;margin-left:6px;color:#03554f;background:#d9f3ea;padd
 footer{margin-top:21px;border-top:1px solid #cfdae0;padding-top:10px;break-inside:avoid}table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}th,td{padding:7px 8px;overflow-wrap:anywhere;border-bottom:1px solid #d1dde3}
 th{background:#153952;color:white}tr{break-inside:avoid}tbody tr:nth-child(even){background:#f1f6f8}
 @media print{body{background:white;-webkit-print-color-adjust:exact;print-color-adjust:exact}article{padding:0;margin:0;break-after:page}article:last-child{break-after:auto}}
-@media screen and (max-width:680px){article{padding:20px 12px;overflow:auto}h1{font-size:26px}.metrics{grid-template-columns:1fr 1fr;gap:14px 0}header{flex-wrap:wrap}th,td{padding:5px 4px;font-size:12px}}
+@media screen and (max-width:680px){article{padding:20px 12px;overflow:auto}h1{font-size:26px}.metrics{grid-template-columns:1fr 1fr;gap:14px 0}header{flex-wrap:wrap}th,td{padding:9px 5px;font-size:14px}}
+
+@media screen{
+  .table-wrap{overflow-x:auto}
+  .table-wrap:focus-visible{outline:3px solid #00746c;outline-offset:2px}
+  th,td{overflow-wrap:normal;font-variant-numeric:tabular-nums}
+  table:not(.facts) :is(th,td):first-child{position:sticky;left:0;box-shadow:1px 0 #c8d6dd}
+  table:not(.facts) td:first-child{background:white}
+  table:not(.facts) tr:nth-child(even) td:first-child{background:#f1f6f8}
+}
+@media screen and (max-width:680px){
+  .facts{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(var(--fields),auto);grid-auto-flow:column}
+  .facts :is(thead,tbody,tr){display:contents}
+  .facts :is(th,td){padding:9px 10px}
+  .facts td{text-align:right}
+  table:not(.facts) td{white-space:nowrap}
+  .table-wrap[role]{background:linear-gradient(to left,#c8d6dd,transparent 12px) right/100% 100% no-repeat}
+}
+
+@media screen and (max-width:500px){
+  .table-wrap[role]:has(th:nth-child(5)):not(:has(td[colspan]))::before{
+    content:"Wide tables scroll sideways →";display:block;position:sticky;left:0;
+    font-size:13px;color:#006963;margin-bottom:4px;background:white
+  }
+  .table-wrap[role]:lang(zh-HK):has(th:nth-child(5)):not(:has(td[colspan]))::before{
+    content:"寬表格可左右捲動 →"
+  }
+}

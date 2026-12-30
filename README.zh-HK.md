@@ -58,6 +58,10 @@ python3 -m venv .venv
 
 兩項判斷中有一項獲證據支持，一項有變，仍有兩個問題妨礙結案。最終決定由覆核人員作出。
 
+## 離線面試示範
+
+[下載離線面試示範（ZIP）](https://adrianchoy.xyz/assets/ClosureLens-Interview.zip)，解壓後在電腦瀏覽器開啟 HTML，再按「繁中」。如要直接下載 [HTML 原始碼](samples/workflow/ClosureLens-Interview.html)，電腦選 **Download raw file**，手機在檔案工具列選 **⋯ → Download**。
+
 ## 用 Docker Compose 啟動
 
 使用 Linux 容器及支援 `--wait` 的 Docker Compose v2。首次建置會下載指明版本的 Python 基礎映像、套件、Chromium 無頭瀏覽器及中日韓字型。完成建置後即可離線操作示範。
