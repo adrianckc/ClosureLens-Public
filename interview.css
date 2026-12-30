@@ -81,7 +81,7 @@ small{font-size:14px;color:var(--dim)}
 .rail nav button:last-child i{border-radius:7px}
 .rail-end{margin-top:auto;padding:20px 16px 22px;font-size:14px;color:var(--muted)}
 .rail-end a,.offline{vertical-align:middle}
-.mobile-nav,.portable-mobile{display:none}
+.mobile-nav,.portable-mobile,.mobile-nav .advance{display:none}
 main{width:100%;max-width:1180px;margin:0 auto;display:flex;flex-direction:column;padding:clamp(26px,4vh,54px) clamp(30px,4.65vw,78px) 0;overflow-wrap:anywhere}
 .chapter{display:flex;flex-direction:column;flex:1;animation:arrive .22s ease-out}
 .eyebrow{justify-content:space-between;gap:8px;min-height:24px;font-size:14px;flex-wrap:wrap}
@@ -420,7 +420,7 @@ dialog details p{margin-top:8px}
   dialog{padding:16px 18px 20px}
   footer{gap:7px;padding:10px 0 13px}
   footer [data-notes]{padding:5px;min-width:38px}
-  footer [data-notes] span{display:none}
+  footer [data-notes] span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
   footer [data-notes] svg{height:20px;width:20px}
   footer .primary{gap:6px}
   button[data-back],footer .primary{font-size:14px;padding:10px}
@@ -439,6 +439,21 @@ dialog details p{margin-top:8px}
   .decide{flex-direction:column}
   .decide button{max-width:none}
   .summary button{font-size:14px}
+}
+/* Keep the coverage bars close to the counts and their explanation. */
+@media screen and (max-width:930px){
+  .visual:has(.coverage){flex:none}
+  .coverage{padding-block:clamp(20px,4vh,36px)}
+}
+/* Give short screens a second way forward without overlaying the exercise. */
+@media screen and (max-width:540px) and (max-height:830px), screen and (max-width:365px){
+  .mobile-nav:has(.advance){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;margin-bottom:6px}
+  .mobile-nav:has(.advance) select{max-width:100%;width:100%}
+  .mobile-nav:has(.advance)>span{grid-column:1/-1;grid-row:2}
+  .mobile-nav .advance{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:6px 12px;color:var(--accent);font-size:14px}
+  .timeline{gap:3px;padding-block:6px}
+  .visual{padding:12px}
+  .toolbar{margin-bottom:8px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 

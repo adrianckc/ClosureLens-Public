@@ -99,6 +99,7 @@ function Demo({pack}:{pack:Pack}){
             {items.map((item,i)=><option key={i} value={i}>{i===last?item.label:number(i)+"/"+number(last-1)+" · "+tools[i]}</option>)}
           </select>
           <span>{story.case_id} · {tr("Synthetic","合成")}</span>
+          {!wrap&&<button className="advance" onClick={()=>go(step+1)}>{tr("Next","下一步")}<Icon id="arrow" size={16}/></button>}
         </div>
         <section className="chapter" key={step+"-"+round} data-step={step} aria-labelledby="question">
           <div className="eyebrow" data-progress={!wrap}>
@@ -116,8 +117,8 @@ function Demo({pack}:{pack:Pack}){
         </section>
         {!wrap&&<div className="bridge"><Icon id="link" size={17}/><span>{current.bridge}</span></div>}
         <footer>
-          <button data-back aria-label={tr("Previous step","上一步")} disabled={step===0} onClick={()=>go(step-1)}><Icon id="left"/>{tr("Back","上一步")}</button>
-          <button data-notes className="text" aria-label={tr("Presenter notes","講稿提示")} title={tr("Presenter notes","講稿提示")} onClick={()=>show("notes")}>
+          <button data-back disabled={step===0} onClick={()=>go(step-1)}><Icon id="left"/>{tr("Back","上一步")}</button>
+          <button data-notes className="text" aria-keyshortcuts="N" title={tr("Presenter notes","講稿提示")} onClick={()=>show("notes")}>
             <Icon id="notes"/><span>{tr("Presenter notes","講稿提示")}</span><kbd>N</kbd>
           </button>
           <button data-next className="primary" onClick={()=>wrap?show("restart"):go(step+1)}>

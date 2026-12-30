@@ -33,10 +33,11 @@ export function Timer(){
     return ()=>clearInterval(id)
   },[end])
   const label=running?tr("Pause timer","暫停計時"):remaining===limit||!remaining?tr("Start 4-minute timer","開始四分鐘計時"):tr("Resume timer","繼續計時")
+  const display=`${String(Math.floor(remaining/60)).padStart(2,"0")}:${String(remaining%60).padStart(2,"0")}`
   return <div className={"timer"+(remaining<=30?" warn":"")}>
-    <button title={label} aria-label={label} onClick={toggle} data-timer aria-pressed={running}>
+    <button title={label} aria-label={label+" · "+display} onClick={toggle} data-timer aria-pressed={running}>
       <Icon id={running?"pause":"play"} size={16}/>
-      <span role="timer">{String(Math.floor(remaining/60)).padStart(2,"0")}:{String(remaining%60).padStart(2,"0")}</span>
+      <span role="timer">{display}</span>
     </button>
     {(running||remaining!==limit)&&<button data-zero title={tr("Reset timer","重設計時")} aria-label={tr("Reset timer","重設計時")} onClick={reset}><Icon id="reset" size={16}/></button>}
     <span role="status" className="sr">{!remaining&&tr("Time is up. Continue at your own pace.","時間到，可以按自己步伐繼續。")}</span>

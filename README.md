@@ -75,12 +75,12 @@ Review structured SOC claims against evidence available at two points in time. I
 
 **Two messages left a finance mailbox. Why is the case still open?** Walk through one synthetic investigation across all eight tools. Change the detection window, challenge a claim, test a staffing decision and hand the evidence gap to the next shift.
 
-- **Without a server** — [Download the single HTML file](samples/workflow/ClosureLens-Interview.html) using GitHub's **Download raw file** button. Open the saved file in a desktop browser. All eight steps, presenter notes and masked HTML reports are inside.
+- **Without a server** — Open the [HTML source for the offline demo](samples/workflow/ClosureLens-Interview.html) and select **Download raw file** on GitHub. Open the saved file in a desktop browser. All eight steps, presenter notes and masked HTML reports are inside.
 - **With the dashboard** — Choose **Interview demo** in [the workspace](http://127.0.0.1:8766/workflow) or [open the demo directly](http://127.0.0.1:8766/workflow/interview). The new tab starts from LAB-008 regardless of your active case. Use **Inspect original** to examine the corresponding dashboard stage in another tab.
 
 Use **← / →** to move, **N** for presenter notes and **End** for the wrap-up. The four-minute countdown is optional. [Printable cue sheets · English and 香港繁體中文](samples/workflow/Interview-Cues.pdf) · [Walkthrough and scope](EIGHT_TOOLS.md#interactive-interview-mode)
 
-**香港繁體中文**　下載[單檔離線示範](samples/workflow/ClosureLens-Interview.html)後，用瀏覽器開啟，按「繁中」。亦可以在統一總覽按「面試示範」，用獨立分頁演練，不會改動手上的調查。按 **N** 查看廣東話講稿和面試追問。所有演練都用合成資料，毋須連接 SIEM 或啟用 AI。
+**香港繁體中文**　在[離線示範的 HTML 原始碼頁](samples/workflow/ClosureLens-Interview.html)選取 **Download raw file**，用瀏覽器開啟已儲存的檔案，再按「繁中」。亦可以在統一總覽按「面試示範」，用獨立分頁演練，不會改動手上的調查。按 **N** 查看廣東話講稿和面試追問。所有演練都用合成資料，毋須連接 SIEM 或啟用 AI。
 
 **Try the same sign-in in two systems.** Switch from QRadar to Elastic and change the lookback from 5 to 10 minutes. Elastic matches AR-11 twice, but it is still one sign-in with zero recorded alerts. Compare Sentinel and Splunk, then return to Elastic and open **ClosureLens → Later cutoff** to reconcile E2 and E3.
 

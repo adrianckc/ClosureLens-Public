@@ -246,7 +246,7 @@ def restart(page):
 
 
 def layouts(page):
-    for width, height in [(1366, 768), (1280, 720), (768, 1024), (390, 844), (320, 640)]:
+    for width, height in [(1366, 768), (1280, 720), (768, 1024), (390, 844), (375, 667), (320, 640)]:
         page.set_viewport_size(dict(width=width, height=height))
         for i in range(9):
             if width >= 1000:
@@ -261,6 +261,15 @@ def layouts(page):
                 assert page.locator("[data-switch=siem] button").evaluate_all(
                     "xs=>xs.every(n=>n.getBoundingClientRect().right<=innerWidth && n.scrollWidth<=n.clientWidth+1)"
                 )
+            if i == 0 and width in (320, 375):
+                shortcut = page.locator(".mobile-nav .advance")
+                assert shortcut.is_visible() and shortcut.evaluate("n=>n.getBoundingClientRect().bottom<=innerHeight")
+                shortcut.click()
+                step(page, 1)
+                label = page.locator("[data-back]").inner_text()
+                assert label in ("Back", "上一步")
+                page.get_by_role("button", name=label, exact=True).click()
+                step(page, 0)
             if width >= 1000:
                 assert page.locator("[data-next]").evaluate(
                     "n=>n.getBoundingClientRect().bottom <= innerHeight"
