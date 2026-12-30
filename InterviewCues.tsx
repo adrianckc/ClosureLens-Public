@@ -22,7 +22,7 @@ export const cues=[
   },{
     at:"2:00",
     actions:["Compare 7, 30 and 90 days of Identity retention.","比較保留 Identity 紀錄七日、三十日同九十日嘅影響。"],
-    takeaway:["At 30 days all 11 rule and asset pairs are covered. Monthly savings are HK$21.60 versus 90 days.","保留三十日可以覆蓋全部 11 組規則及資產配對，每月比九十日方案慳 HK$21.60。"]
+    takeaway:["At 30 days all 11 asset and detection technique pairs are covered. Monthly savings are HK$21.60 versus 90 days.","保留三十日可以覆蓋全部 11 組資產與偵測技術組合，每月比九十日方案慳 HK$21.60。"]
   },{
     at:"2:25",
     actions:["Add one L2 analyst, then open the separate surge drill.","加一名 L2 分析員，再睇獨立嘅高峰演練。"],

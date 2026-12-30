@@ -338,12 +338,15 @@ dialog details p{margin-top:8px}
   .clock-lab code{font-size:13px}
   dialog.formats p{font-size:14px;line-height:1.45}
   :root{--top:56px;--space:14px}
-  .identity strong,.eyebrow em,.eyebrow b,.controls .square[data-fullscreen],footer [data-back] svg{display:none}
-  .top .frame{padding-inline:12px}
+  .identity i,.eyebrow em,.eyebrow b,.controls .square[data-fullscreen],footer [data-back] svg{display:none}
+  .top .frame{padding-inline:12px;gap:5px;flex-wrap:wrap}
+  .identity strong{font-size:16px}
+  .eyebrow[data-progress=true]>span{display:none}
+  .eyebrow[data-progress=true]:not(:has(.demo-links)){display:none}
   .timer button{gap:3px}
   .controls button{padding-inline:5px}
-  .mobile-nav{font-size:12px;margin-bottom:16px}
-  .mobile-nav select{font-size:13px;max-width:56%}
+  .mobile-nav{font-size:12px;margin-bottom:10px;flex-wrap:wrap;gap:4px}
+  .mobile-nav select{font-size:13px;max-width:64%}
   .eyebrow,.eyebrow a{font-size:13px}
   .eyebrow>span{gap:4px}
   .eyebrow a{gap:4px}
@@ -358,7 +361,7 @@ dialog details p{margin-top:8px}
   .toolbar .text{font-size:13px;padding-inline:2px}
   .visual{max-height:none;padding:14px}
   .trace-heading,.trace-heading code{font-size:14px}
-  .timeline{flex-direction:column;align-items:stretch;gap:8px;margin:0;padding:14px 0}
+  .timeline{flex-direction:column;align-items:stretch;gap:5px;margin:0;padding:10px 0}
   .timeline li{display:grid;grid-template-columns:53px 30px 1fr;align-items:center;text-align:left;gap:12px}
   .timeline time{font-size:16px}
   .timeline li:not(:last-child):before{top:50%;bottom:auto;left:79px;width:2px;height:calc(100% + 10px)}
@@ -366,7 +369,7 @@ dialog details p{margin-top:8px}
   .timeline svg{width:16px}
   .timeline strong{font-size:14px}
   .comparison{padding-top:13px;align-items:stretch}
-  .comparison:has(.segments){flex-wrap:wrap;gap:11px 0}
+  .comparison:has(.segments){flex-wrap:wrap;gap:6px 0}
   .comparison:has(.segments)>div:first-child{display:flex;align-items:center;justify-content:space-between;flex-basis:100%}
   .comparison .segments{margin:0}
   .comparison .segments button{padding-inline:10px}
@@ -407,7 +410,7 @@ dialog details p{margin-top:8px}
   .gates{grid-template-columns:1fr}
   .track{font-size:12px}
   .finding{font-size:15px;margin-top:12px}
-  .bridge{font-size:14px;align-items:start}
+  .bridge{font-size:14px;align-items:start;margin-block:8px 10px}
   .bridge svg{margin-top:3px}
   .summary button{flex-wrap:wrap;gap:4px;padding:11px 0;font-size:15px}
   .summary button span{width:100%;font-size:13px}
@@ -423,6 +426,8 @@ dialog details p{margin-top:8px}
   button[data-back],footer .primary{font-size:14px;padding:10px}
 }
 @media(max-width:365px){
+  .top .frame{padding-inline:7px}
+  .identity strong{font-size:14px}
   .controls,.controls button,.controls button[data-zone]{font-size:13px}
   .controls [data-restart]{min-width:28px}
   .timer button{padding-inline:4px}

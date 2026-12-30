@@ -11,7 +11,7 @@ export function Retention(){
       <span>Identity · {tr("100% sampling","100% 取樣")}</span>
     </div>
     <div className="visual">
-      <div className="trace-heading"><span>{tr("Rule and asset pairs covered","受覆蓋嘅規則及資產配對")}</span><code data-coverage>{row.coverage} / {total}</code></div>
+      <div className="trace-heading"><span>{tr("Assets × detection techniques covered","已覆蓋嘅資產 × 偵測技術組合")}</span><code data-coverage>{row.coverage} / {total}</code></div>
       <div className="coverage" aria-hidden="true" key={c.retention}>
         {Array.from({length:total},(_,i)=><i key={i} className={i<row.coverage?"kept":i>=total-row.critical?"lost critical":"lost"}>
           <Icon id={i<row.coverage?"check":"close"}/>

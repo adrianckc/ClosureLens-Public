@@ -96,12 +96,12 @@ function Demo({pack}:{pack:Pack}){
       <main>
         <div className="mobile-nav">
           <select data-jump value={step} aria-label={tr("Jump to tool","跳到工具")} onChange={e=>go(+e.target.value)}>
-            {items.map((item,i)=><option key={i} value={i}>{i===last?item.label:number(i)+" · "+tools[i]}</option>)}
+            {items.map((item,i)=><option key={i} value={i}>{i===last?item.label:number(i)+"/"+number(last-1)+" · "+tools[i]}</option>)}
           </select>
           <span>{story.case_id} · {tr("Synthetic","合成")}</span>
         </div>
         <section className="chapter" key={step+"-"+round} data-step={step} aria-labelledby="question">
-          <div className="eyebrow">
+          <div className="eyebrow" data-progress={!wrap}>
             <span>{wrap?tr(`${opened.length} of ${last} tools viewed`,`已檢視 ${opened.length} / ${last} 個工具`):<>
               {tr("Step","步驟")} {number(step)} / {number(last-1)} <em/> <b>{tools[step]}</b></>}</span>
             {!pack.reports&&<div className="demo-links">
