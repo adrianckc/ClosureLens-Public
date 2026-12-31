@@ -25,7 +25,7 @@
 
 </details>
 
-[離線示範](#離線面試示範) · [用 Python 重播另一宗個案](#三步重現一次改判)
+[離線面試示範（ZIP）](#離線面試示範) · [用 Python 重播另一宗個案](#三步重現一次改判)
 
 **四平台離線模擬**　IBM QRadar · Microsoft Sentinel · Splunk · Elastic
 

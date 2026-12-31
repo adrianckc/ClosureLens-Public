@@ -26,7 +26,7 @@ If you’d reuse this exercise, star the repository to find it again. [Suggest a
 
 </details>
 
-[Run the offline demo](#interactive-interview-demo) · [Replay a different case in Python](#reproduce-a-changed-verdict)
+[Offline interview demo (ZIP)](#interactive-interview-demo) · [Replay a different case in Python](#reproduce-a-changed-verdict)
 
 **Offline SIEM simulation** · IBM QRadar · Microsoft Sentinel · Splunk · Elastic<br>
 Synthetic exports only. No live SIEM connection or model is required.

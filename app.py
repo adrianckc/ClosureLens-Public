@@ -233,7 +233,7 @@ def deliver_report(kind, doc, options, result, synthetic, suffix=""):
             if exc.status_code not in (409, 502):
                 raise
             ai = "unavailable"
-    html = render(doc, options, selected, synthetic)
+    html = render(doc, options, selected, synthetic, interview=suffix == "-interview")
     filename = f"{NAME}{suffix}-{options.language}-{options.audience}-masked.{kind}"
     headers = {"Content-Disposition": f'attachment; filename="{filename}"', "X-Report-AI": ai}
     if kind == "html":

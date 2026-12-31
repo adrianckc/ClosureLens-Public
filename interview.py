@@ -17,7 +17,9 @@ def payload():
     reports = {}
     for (key, view), language, zone in product(stages().items(), ("en", "zh-HK"), ("UTC", "HKT")):
         opt = InterviewOptions(language=language, zone=zone)
-        reports[f"{key}-{language}-{zone}"] = render(workflow_brief(view, opt), opt, synthetic=True)
+        reports[f"{key}-{language}-{zone}"] = render(
+            workflow_brief(view, opt), opt, synthetic=True, interview=True
+        )
     return dict(story=story(), ai=False, reports=reports)
 
 

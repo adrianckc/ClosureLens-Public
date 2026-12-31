@@ -39,7 +39,7 @@ def story(case, result, options):
     return describe(case, result, tr, stamp)
 
 
-def render(doc, options, priority=None, synthetic=False):
+def render(doc, options, priority=None, synthetic=False, *, interview=False):
     def tr(en, hk):
         return hk if options.language == "zh-HK" else en
 
@@ -74,21 +74,30 @@ def render(doc, options, priority=None, synthetic=False):
         for section in doc.get("sections") or [doc["tables"]]:
             body = "<aside>" + e(doc["limit"]) + "</aside>"
             for title, columns, rows in section:
+                plans = title.startswith("SightImpact / ")
+                if plans:
+                    context = tr("Interview demo", "面試演練") if interview else tr("Workflow", "調查流程")
+                    title += f" · {context} · {options.zone}"
                 # Stack single-record facts on narrow screens. Keep comparison grids scrollable.
                 facts = len(rows) == 1
                 layout = f' class="facts" style="--fields:{len(columns)}"' if facts else ""
                 region = "" if facts else f' role="region" aria-label="{e(title)}" tabindex="0"'
                 hint = tr("Scroll sideways ↔", "左右捲動 ↔")
                 cue = "" if facts else f'<span class="scroll-hint">{hint}</span>'
+                plan_class = " plan-comparison" if plans and rows else ""
                 body += (
                     "<h2>"
                     + e(title)
-                    + f'</h2><div class="table-wrap"{region}>{cue}<table{layout}><thead><tr>'
+                    + f'</h2><div class="table-wrap{plan_class}"{region}>{cue}<table{layout}><thead><tr>'
                     + "".join("<th>" + e(v) + "</th>" for v in columns)
                     + "</tr></thead><tbody>"
                 )
                 for row in rows:
-                    body += "<tr>" + "".join("<td>" + e(x) + "</td>" for x in row) + "</tr>"
+                    cells = []
+                    for i, value in enumerate(row):
+                        label = f' data-label="{e(columns[i])}"' if plan_class and i else ""
+                        cells.append(f"<td{label}>{e(value)}</td>")
+                    body += "<tr>" + "".join(cells) + "</tr>"
                 if not rows:
                     body += f'<tr><td colspan="{len(columns)}">' + tr("No items", "沒有項目") + "</td></tr>"
                 body += "</tbody></table></div>"
