@@ -99,7 +99,9 @@ function Demo({pack}:{pack:Pack}){
             {items.map((item,i)=><option key={i} value={i}>{i===last?item.label:number(i)+"/"+number(last-1)+" · "+tools[i]}</option>)}
           </select>
           <span>{story.case_id} · {tr("Synthetic","合成")}</span>
-          {!wrap&&<button className="advance" onClick={()=>go(step+1)}>{tr("Next","下一步")}<Icon id="arrow" size={16}/></button>}
+          {wrap
+            ?<button className="advance" onClick={()=>show("restart")}>{restartLabel}<Icon id="reset" size={16}/></button>
+            :<button className="advance" onClick={()=>go(step+1)}>{tr("Next","下一步")}<Icon id="arrow" size={16}/></button>}
         </div>
         <section className="chapter" key={step+"-"+round} data-step={step} aria-labelledby="question">
           <div className="eyebrow" data-progress={!wrap}>

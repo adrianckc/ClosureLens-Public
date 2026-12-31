@@ -53,8 +53,8 @@ function Report(){
   return <div className="export">
     <div className="toolbar"><b>{tr("Masked report","已遮蔽報告")} · {zh?"繁中":"EN"} / {zone}</b>
       <div className="formats">
-        <button data-report="html" onClick={()=>save("html")} disabled={busy}><Icon id="save"/>HTML</button>
-        {!reports&&<button data-report="pdf" onClick={()=>save("pdf")} disabled={busy}><Icon id="save"/>PDF</button>}
+        <button data-report="html" onClick={()=>save("html")} disabled={busy}><Icon id="save"/>{tr("Export HTML","匯出 HTML")}</button>
+        {!reports&&<button data-report="pdf" onClick={()=>save("pdf")} disabled={busy}><Icon id="save"/>{tr("Export PDF","匯出 PDF")}</button>}
       </div>
     </div>
     <p>{tr("Includes the original case and this transfer stage. What-if changes and practice answers stay out.","報告包括原本個案同目前交更進度。試算變更同練習答案唔會寫入。")}</p>

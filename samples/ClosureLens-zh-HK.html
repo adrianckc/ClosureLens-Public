@@ -5,7 +5,7 @@ header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;
 header b{font-size:22px;letter-spacing:-.5px}header span,footer{font-size:13px;color:#475c70}
 .label{color:#006963;font-weight:700;font-size:13px;letter-spacing:1.5px;margin:22px 0 5px}
 h1{font-size:32px;line-height:1.16;letter-spacing:-.7px;margin:0 0 17px;text-wrap:balance}h2{margin:20px 0 9px;font-size:19px;color:#114661;break-after:avoid}
-.lead{font-size:18px;text-wrap:pretty;margin:0 0 24px}
+.lead{overflow-wrap:anywhere;font-size:18px;text-wrap:pretty;margin:0 0 24px}
 .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#12344a;color:#fff;border-radius:6px;padding:18px 0;margin:20px 0 27px}
 .metrics div{padding:0 14px;font-size:14px;overflow-wrap:anywhere;border-left:1px solid #446172}
 .metrics div:first-child{border-left:0}
@@ -32,16 +32,23 @@ th{background:#153952;color:white}tr{break-inside:avoid}tbody tr:nth-child(even)
   .facts :is(th,td){padding:9px 10px}
   .facts td{text-align:right}
   table:not(.facts) td{white-space:nowrap}
-  .table-wrap[role]{background:linear-gradient(to left,#c8d6dd,transparent 12px) right/100% 100% no-repeat}
 }
 
-@media screen and (max-width:500px){
-  .table-wrap[role]:has(th:nth-child(5)):not(:has(td[colspan]))::before{
-    content:"Wide tables scroll sideways →";display:block;position:sticky;left:0;
-    font-size:13px;color:#006963;margin-bottom:4px;background:white
+.scroll-hint{display:none}
+@media screen{
+  .table-wrap[role]{container-type:scroll-state}
+  @container scroll-state(scrollable: inline){
+    .scroll-hint{display:block;position:sticky;left:0;font-size:13px;color:#006963;margin-bottom:4px}
   }
-  .table-wrap[role]:lang(zh-HK):has(th:nth-child(5)):not(:has(td[colspan]))::before{
-    content:"寬表格可左右捲動 →"
+  /* Older readers get one conditional instruction per report. */
+  @supports not (container-type:scroll-state){
+    html{--table-help:"If columns are cut off, scroll sideways inside the table."}
+    html:lang(zh-HK){--table-help:"如有欄位未能完全顯示，可在表格內左右捲動。"}
+    .table-wrap[role]{background:linear-gradient(white,white) right/12px 100% local no-repeat,linear-gradient(to left,#c8d6dd,transparent) right/12px 100% scroll no-repeat}
+    article:nth-child(1 of :has(.table-wrap[role])) :nth-child(1 of .table-wrap[role])::before{
+      content:var(--table-help);
+      display:block;position:sticky;left:0;font-size:13px;color:#006963;margin-bottom:4px
+    }
   }
 }
-</style></head><body><article><header><b>ClosureLens</b><span>合成演練　/　HKT　/　v2.2.0</span></header><div class="label">管理層摘要</div><h1>調查結案覆核</h1><h2>須進一步調查 · 待覆核</h2><p class="lead">由 2026-12-01 18:06:00 至 2026-12-01 18:15:00，共有 1 項陳述的判斷出現變化。完整度評分由 100.0 變為 75.0 分，滿分為 100。</p><div class="metrics"><div><b>2</b>陳述</div><div><b>1</b>有證據支持</div><div><b>2</b>阻礙事項</div><div><b>1</b>變動</div></div><h2>優先覆核事項</h2><ol><li>按覆核截點可用的證據，重新核對未獲支持的數量。</li><li>修正引用，涵蓋所有相關事件及完整時段。</li><li>確認已觀察到的必要調查指標，再決定處理方式。</li></ol><aside>統計依賴所申報的覆蓋範圍。多份紀錄可能來自同一來源。評分不能代替人工結案決定。</aside><footer>只供人工覆核。採取行動前，請先核對原始匯出資料及假設。</footer></article><article><header><b>ClosureLens</b><span>合成演練　/　HKT　/　v2.2.0</span></header><div class="label">技術覆核</div><h1>調查結案覆核</h1><aside>統計依賴所申報的覆蓋範圍。多份紀錄可能來自同一來源。評分不能代替人工結案決定。</aside><h2>覆核截點的紀錄事實</h2><div class="table-wrap"><table class="facts" style="--fields:5"><thead><tr><th>證據份數</th><th>初審後收到</th><th>不同事件</th><th>重複行數</th><th>失敗或無法取得</th></tr></thead><tbody><tr><td>3</td><td>1</td><td>1</td><td>0</td><td>0</td></tr></tbody></table></div><h2>陳述核對</h2><div class="table-wrap" role="region" aria-label="陳述核對" tabindex="0"><table><thead><tr><th>陳述</th><th>來源</th><th>聲稱</th><th>觀察</th><th>初審</th><th>現況</th></tr></thead><tbody><tr><td>C1</td><td>S1</td><td>0</td><td>1</td><td>有證據支持</td><td>證據矛盾</td></tr><tr><td>C2</td><td>S2</td><td>0</td><td>0</td><td>有證據支持</td><td>有證據支持</td></tr></tbody></table></div><h2>來源覆蓋</h2><div class="table-wrap" role="region" aria-label="來源覆蓋" tabindex="0"><table><thead><tr><th>來源</th><th>覆蓋</th><th>範圍內證據</th><th>缺口</th><th>已核實缺口</th></tr></thead><tbody><tr><td>S1</td><td>100%</td><td>2</td><td>0</td><td>0</td></tr><tr><td>S2</td><td>100%</td><td>1</td><td>0</td><td>0</td></tr></tbody></table></div><h2>缺失時段</h2><div class="table-wrap" role="region" aria-label="缺失時段" tabindex="0"><table><thead><tr><th>來源</th><th>開始</th><th>結束</th></tr></thead><tbody><tr><td colspan="3">沒有項目</td></tr></tbody></table></div><footer>只供人工覆核。採取行動前，請先核對原始匯出資料及假設。</footer></article></body></html>
+</style></head><body><article><header><b>ClosureLens</b><span>合成演練　/　HKT　/　v2.2.0</span></header><div class="label">管理層摘要</div><h1>調查結案覆核</h1><h2>須進一步調查 · 待覆核</h2><p class="lead">由 2026-12-01 18:06:00 至 2026-12-01 18:15:00，共有 1 項陳述的判斷出現變化。完整度評分由 100.0 變為 75.0 分，滿分為 100。</p><div class="metrics"><div><b>2</b>陳述</div><div><b>1</b>有證據支持</div><div><b>2</b>阻礙事項</div><div><b>1</b>變動</div></div><h2>優先覆核事項</h2><ol><li>按覆核截點可用的證據，重新核對未獲支持的數量。</li><li>修正引用，涵蓋所有相關事件及完整時段。</li><li>確認已觀察到的必要調查指標，再決定處理方式。</li></ol><aside>統計依賴所申報的覆蓋範圍。多份紀錄可能來自同一來源。評分不能代替人工結案決定。</aside><footer>只供人工覆核。採取行動前，請先核對原始匯出資料及假設。</footer></article><article><header><b>ClosureLens</b><span>合成演練　/　HKT　/　v2.2.0</span></header><div class="label">技術覆核</div><h1>調查結案覆核</h1><aside>統計依賴所申報的覆蓋範圍。多份紀錄可能來自同一來源。評分不能代替人工結案決定。</aside><h2>覆核截點的紀錄事實</h2><div class="table-wrap"><table class="facts" style="--fields:5"><thead><tr><th>證據份數</th><th>初審後收到</th><th>不同事件</th><th>重複行數</th><th>失敗或無法取得</th></tr></thead><tbody><tr><td>3</td><td>1</td><td>1</td><td>0</td><td>0</td></tr></tbody></table></div><h2>陳述核對</h2><div class="table-wrap" role="region" aria-label="陳述核對" tabindex="0"><span class="scroll-hint">左右捲動 ↔</span><table><thead><tr><th>陳述</th><th>來源</th><th>聲稱</th><th>觀察</th><th>初審</th><th>現況</th></tr></thead><tbody><tr><td>C1</td><td>S1</td><td>0</td><td>1</td><td>有證據支持</td><td>證據矛盾</td></tr><tr><td>C2</td><td>S2</td><td>0</td><td>0</td><td>有證據支持</td><td>有證據支持</td></tr></tbody></table></div><h2>來源覆蓋</h2><div class="table-wrap" role="region" aria-label="來源覆蓋" tabindex="0"><span class="scroll-hint">左右捲動 ↔</span><table><thead><tr><th>來源</th><th>覆蓋</th><th>範圍內證據</th><th>缺口</th><th>已核實缺口</th></tr></thead><tbody><tr><td>S1</td><td>100%</td><td>2</td><td>0</td><td>0</td></tr><tr><td>S2</td><td>100%</td><td>1</td><td>0</td><td>0</td></tr></tbody></table></div><h2>缺失時段</h2><div class="table-wrap" role="region" aria-label="缺失時段" tabindex="0"><span class="scroll-hint">左右捲動 ↔</span><table><thead><tr><th>來源</th><th>開始</th><th>結束</th></tr></thead><tbody><tr><td colspan="3">沒有項目</td></tr></tbody></table></div><footer>只供人工覆核。採取行動前，請先核對原始匯出資料及假設。</footer></article></body></html>

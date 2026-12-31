@@ -78,10 +78,12 @@ def render(doc, options, priority=None, synthetic=False):
                 facts = len(rows) == 1
                 layout = f' class="facts" style="--fields:{len(columns)}"' if facts else ""
                 region = "" if facts else f' role="region" aria-label="{e(title)}" tabindex="0"'
+                hint = tr("Scroll sideways ↔", "左右捲動 ↔")
+                cue = "" if facts else f'<span class="scroll-hint">{hint}</span>'
                 body += (
                     "<h2>"
                     + e(title)
-                    + f'</h2><div class="table-wrap"{region}><table{layout}><thead><tr>'
+                    + f'</h2><div class="table-wrap"{region}>{cue}<table{layout}><thead><tr>'
                     + "".join("<th>" + e(v) + "</th>" for v in columns)
                     + "</tr></thead><tbody>"
                 )

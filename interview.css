@@ -203,6 +203,13 @@ progress::-moz-progress-bar{background:var(--accent);border-radius:6px}
 .export{padding:20px 0 0}
 .export .toolbar{margin-bottom:9px;font-size:17px}
 .formats{gap:9px}
+.export .formats{flex-wrap:wrap}
+.export .toolbar{flex-wrap:wrap;gap:9px}
+.export .formats button{white-space:nowrap}
+@media screen and (max-width:365px){
+  .export .toolbar b{font-size:14px}
+  .export .formats button{padding-inline:7px;gap:5px}
+}
 .formats button{min-height:36px;font-size:14px}
 .export p{color:var(--muted);font-size:15px}
 .export small{display:block;margin-top:6px}

@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from "react"
+import {useEffect,useLayoutEffect,useRef,useState} from "react"
 import {Icon} from "./DeskShared"
 import {chapters} from "./InterviewCopy"
 import {cues} from "./InterviewCues"
@@ -130,10 +130,15 @@ export type Popup="notes"|"formats"|"restart"
 export function Dialog({mode,close,restart}:{mode:Popup,close:()=>void,restart:()=>void}){
   const {tr}=useSession()
   const box=useRef<HTMLDialogElement>(null)
-  useEffect(()=>{
+  // Close while the dialog is still mounted so native focus restoration can run.
+  useLayoutEffect(()=>{
     const d=box.current!
+    const opener=document.activeElement
     d.showModal()
-    return ()=>d.close()
+    return ()=>{
+      d.close()
+      if(opener instanceof HTMLElement&&opener.isConnected)opener.focus({preventScroll:true})
+    }
   },[])
   const title=mode==="notes"?tr("Presenter notes","講稿提示"):mode==="formats"?tr("Export mappings","匯出欄位對照"):tr("Restart the demo?","重新開始示範？")
   return <dialog ref={box} className={mode} aria-labelledby="dialog-title" onCancel={e=>{e.preventDefault();close()}}>

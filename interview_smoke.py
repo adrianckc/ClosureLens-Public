@@ -60,6 +60,11 @@ def controls(page):
     step(page, 0)
     page.locator("[data-zero]").click()
     assert page.locator("[role=timer]").inner_text() == "04:00"
+    opener = page.locator("[data-notes]")
+    opener.focus()
+    page.keyboard.press("Enter")
+    page.locator("[data-dismiss]").click()
+    assert opener.evaluate("e=>e===document.activeElement")
     page.keyboard.press("n")
     page.locator("dialog[open] details summary").click()
     assert page.locator("dialog details p").is_visible()
@@ -67,6 +72,7 @@ def controls(page):
     step(page, 0)
     page.keyboard.press("Escape")
     page.locator("dialog").wait_for(state="detached")
+    assert opener.evaluate("e=>e===document.activeElement")
     page.locator("[data-formats]").click()
     assert page.locator("dialog tbody tr").count() == 12
     assert "metadata.eventTimestamp" in page.locator("dialog tbody").inner_text()
@@ -261,6 +267,17 @@ def layouts(page):
                 assert page.locator("[data-switch=siem] button").evaluate_all(
                     "xs=>xs.every(n=>n.getBoundingClientRect().right<=innerWidth && n.scrollWidth<=n.clientWidth+1)"
                 )
+            if i == 8:
+                assert page.locator("[data-report=html]").inner_text().strip() in ("Export HTML", "匯出 HTML")
+                if width in (320, 375):
+                    reset = page.locator(".mobile-nav .advance")
+                    assert reset.is_visible() and reset.evaluate("e=>e.getBoundingClientRect().bottom<=innerHeight")
+                    reset.click()
+                    page.locator("[data-confirm-restart]").wait_for()
+                    page.keyboard.press("Escape")
+                    page.locator("dialog").wait_for(state="detached")
+                    assert reset.evaluate("e=>e===document.activeElement")
+                    step(page, 8)
             if i == 0 and width in (320, 375):
                 shortcut = page.locator(".mobile-nav .advance")
                 assert shortcut.is_visible() and shortcut.evaluate("n=>n.getBoundingClientRect().bottom<=innerHeight")

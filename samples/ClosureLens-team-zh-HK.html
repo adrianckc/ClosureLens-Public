@@ -5,7 +5,7 @@ header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;
 header b{font-size:22px;letter-spacing:-.5px}header span,footer{font-size:13px;color:#475c70}
 .label{color:#006963;font-weight:700;font-size:13px;letter-spacing:1.5px;margin:22px 0 5px}
 h1{font-size:32px;line-height:1.16;letter-spacing:-.7px;margin:0 0 17px;text-wrap:balance}h2{margin:20px 0 9px;font-size:19px;color:#114661;break-after:avoid}
-.lead{font-size:18px;text-wrap:pretty;margin:0 0 24px}
+.lead{overflow-wrap:anywhere;font-size:18px;text-wrap:pretty;margin:0 0 24px}
 .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#12344a;color:#fff;border-radius:6px;padding:18px 0;margin:20px 0 27px}
 .metrics div{padding:0 14px;font-size:14px;overflow-wrap:anywhere;border-left:1px solid #446172}
 .metrics div:first-child{border-left:0}
@@ -32,16 +32,23 @@ th{background:#153952;color:white}tr{break-inside:avoid}tbody tr:nth-child(even)
   .facts :is(th,td){padding:9px 10px}
   .facts td{text-align:right}
   table:not(.facts) td{white-space:nowrap}
-  .table-wrap[role]{background:linear-gradient(to left,#c8d6dd,transparent 12px) right/100% 100% no-repeat}
 }
 
-@media screen and (max-width:500px){
-  .table-wrap[role]:has(th:nth-child(5)):not(:has(td[colspan]))::before{
-    content:"Wide tables scroll sideways →";display:block;position:sticky;left:0;
-    font-size:13px;color:#006963;margin-bottom:4px;background:white
+.scroll-hint{display:none}
+@media screen{
+  .table-wrap[role]{container-type:scroll-state}
+  @container scroll-state(scrollable: inline){
+    .scroll-hint{display:block;position:sticky;left:0;font-size:13px;color:#006963;margin-bottom:4px}
   }
-  .table-wrap[role]:lang(zh-HK):has(th:nth-child(5)):not(:has(td[colspan]))::before{
-    content:"寬表格可左右捲動 →"
+  /* Older readers get one conditional instruction per report. */
+  @supports not (container-type:scroll-state){
+    html{--table-help:"If columns are cut off, scroll sideways inside the table."}
+    html:lang(zh-HK){--table-help:"如有欄位未能完全顯示，可在表格內左右捲動。"}
+    .table-wrap[role]{background:linear-gradient(white,white) right/12px 100% local no-repeat,linear-gradient(to left,#c8d6dd,transparent) right/12px 100% scroll no-repeat}
+    article:nth-child(1 of :has(.table-wrap[role])) :nth-child(1 of .table-wrap[role])::before{
+      content:var(--table-help);
+      display:block;position:sticky;left:0;font-size:13px;color:#006963;margin-bottom:4px
+    }
   }
 }
-</style></head><body><article><header><b>ClosureLens</b><span>合成演練　/　HKT　/　v2.2.0</span></header><div class="label">管理層摘要</div><h1>團隊調查質量覆核</h1><h2>最常見缺口 · 陳述依據</h2><p class="lead">共 6 宗不同案件，5 宗未通過覆核，1 宗陳述判斷有變，0 宗偵測引用有歧義。同一案件可有多項未通過檢查。</p><div class="metrics"><div><b>6</b>案件</div><div><b>5</b>未通過</div><div><b>1</b>判斷有變</div><div><b>0</b>待重審</div></div><h2>優先覆核事項</h2><ol><li>抽查最常見的未通過項目，逐一核實原始來源。</li><li>重審已過時的決定，為待覆核案件指派獨立覆核人。</li><li>選擇一個重複缺口設計團隊演練，之後再覆核。</li></ol><aside>每行代表一宗已提供的案件。未知有否缺漏及重複人員，請勿用作個人排名。</aside><footer>只供人工覆核。採取行動前，請先核對原始匯出資料及假設。</footer></article><article><header><b>ClosureLens</b><span>合成演練　/　HKT　/　v2.2.0</span></header><div class="label">技術覆核</div><h1>團隊調查質量覆核</h1><aside>每行代表一宗已提供的案件。未知有否缺漏及重複人員，請勿用作個人排名。</aside><h2>未通過的檢查</h2><div class="table-wrap" role="region" aria-label="未通過的檢查" tabindex="0"><table><thead><tr><th>檢查</th><th>案件</th><th>佔比</th></tr></thead><tbody><tr><td>陳述依據</td><td>5</td><td>83.3%</td></tr><tr><td>引用完整性</td><td>3</td><td>50.0%</td></tr><tr><td>觀察到的指標</td><td>3</td><td>50.0%</td></tr><tr><td>來源覆蓋</td><td>1</td><td>16.7%</td></tr></tbody></table></div><h2>待覆核清單</h2><div class="table-wrap" role="region" aria-label="待覆核清單" tabindex="0"><table><thead><tr><th>案件</th><th>評分</th><th>未通過檢查</th><th>陳述變動</th><th>決定</th></tr></thead><tbody><tr><td>C1</td><td>75.0</td><td>3</td><td>1</td><td>待覆核</td></tr><tr><td>C2</td><td>60.0</td><td>3</td><td>0</td><td>待覆核</td></tr><tr><td>C3</td><td>75.0</td><td>2</td><td>0</td><td>待覆核</td></tr><tr><td>C4</td><td>85.0</td><td>2</td><td>0</td><td>待覆核</td></tr><tr><td>C5</td><td>85.0</td><td>2</td><td>0</td><td>待覆核</td></tr><tr><td>C6</td><td>100.0</td><td>0</td><td>0</td><td>待覆核</td></tr></tbody></table></div><footer>只供人工覆核。採取行動前，請先核對原始匯出資料及假設。</footer></article></body></html>
+</style></head><body><article><header><b>ClosureLens</b><span>合成演練　/　HKT　/　v2.2.0</span></header><div class="label">管理層摘要</div><h1>團隊調查質量覆核</h1><h2>最常見缺口 · 陳述依據</h2><p class="lead">共 6 宗不同案件，5 宗未通過覆核，1 宗陳述判斷有變，0 宗偵測引用有歧義。同一案件可有多項未通過檢查。</p><div class="metrics"><div><b>6</b>案件</div><div><b>5</b>未通過</div><div><b>1</b>判斷有變</div><div><b>0</b>待重審</div></div><h2>優先覆核事項</h2><ol><li>抽查最常見的未通過項目，逐一核實原始來源。</li><li>重審已過時的決定，為待覆核案件指派獨立覆核人。</li><li>選擇一個重複缺口設計團隊演練，之後再覆核。</li></ol><aside>每行代表一宗已提供的案件。未知有否缺漏及重複人員，請勿用作個人排名。</aside><footer>只供人工覆核。採取行動前，請先核對原始匯出資料及假設。</footer></article><article><header><b>ClosureLens</b><span>合成演練　/　HKT　/　v2.2.0</span></header><div class="label">技術覆核</div><h1>團隊調查質量覆核</h1><aside>每行代表一宗已提供的案件。未知有否缺漏及重複人員，請勿用作個人排名。</aside><h2>未通過的檢查</h2><div class="table-wrap" role="region" aria-label="未通過的檢查" tabindex="0"><span class="scroll-hint">左右捲動 ↔</span><table><thead><tr><th>檢查</th><th>案件</th><th>佔比</th></tr></thead><tbody><tr><td>陳述依據</td><td>5</td><td>83.3%</td></tr><tr><td>引用完整性</td><td>3</td><td>50.0%</td></tr><tr><td>觀察到的指標</td><td>3</td><td>50.0%</td></tr><tr><td>來源覆蓋</td><td>1</td><td>16.7%</td></tr></tbody></table></div><h2>待覆核清單</h2><div class="table-wrap" role="region" aria-label="待覆核清單" tabindex="0"><span class="scroll-hint">左右捲動 ↔</span><table><thead><tr><th>案件</th><th>評分</th><th>未通過檢查</th><th>陳述變動</th><th>決定</th></tr></thead><tbody><tr><td>C1</td><td>75.0</td><td>3</td><td>1</td><td>待覆核</td></tr><tr><td>C2</td><td>60.0</td><td>3</td><td>0</td><td>待覆核</td></tr><tr><td>C3</td><td>75.0</td><td>2</td><td>0</td><td>待覆核</td></tr><tr><td>C4</td><td>85.0</td><td>2</td><td>0</td><td>待覆核</td></tr><tr><td>C5</td><td>85.0</td><td>2</td><td>0</td><td>待覆核</td></tr><tr><td>C6</td><td>100.0</td><td>0</td><td>0</td><td>待覆核</td></tr></tbody></table></div><footer>只供人工覆核。採取行動前，請先核對原始匯出資料及假設。</footer></article></body></html>
