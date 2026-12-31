@@ -1,8 +1,31 @@
-# ClosureLens 2.2.0 · 結案證據覆核
+# ClosureLens 結案覆核
 
-[English overview](README.md) · [English technical guide](docs/TECHNICAL.md) · [八個工具的示範及截圖](https://github.com/adrianckc/SOC-Investigation-Portfolio/blob/main/README.zh-HK.md)
+[English](README.md) · [技術指南（英文）](docs/TECHNICAL.md) · [八個工具的示範](https://github.com/adrianckc/SOC-Investigation-Portfolio/blob/main/README.zh-HK.md)
 
-**檢查現有證據是否足以結案。**
+收到補交的紀錄後，ClosureLens 協助 SOC 分析員覆核原有證據是否仍足以支持結案。
+
+**[網上試用時間線](https://adrianchoy.xyz/closurelens#try-case)** · [55 秒示範影片（MP4）](https://github.com/adrianckc/SOC-Investigation-Portfolio/releases/download/closurelens-demo-v2.2.0-cinetic/ClosureLens_v2.2.0_Cinetic_LinkedIn_55s.mp4)
+
+## LAB-008 可以結案嗎？
+
+轉寄電郵在 **09:47 UTC** 送達外部地址。紀錄中首次成功登入的時間是 **10:01**。這次登入能解釋電郵為何被轉寄嗎？
+
+三分鐘合成案例練習，毋須安裝軟件。
+
+1. 選取 **Event time**（事件時間），找出轉寄規則的修改時間和首封電郵的送達時間。
+2. 切換至 **Receipt time**（收到紀錄的時間）。QRadar 和 Elastic 記錄了一次還是兩次登入？
+3. 決定是否結案。你會先補查哪一項紀錄？
+
+<details>
+<summary>查看判斷及證據</summary>
+
+建議暫緩結案。轉寄規則在 09:42 被修改，五分鐘後電郵送達。QRadar 和 Elastic 記錄的是同一次登入，比送達時間遲了 14 分鐘。要查明誰修改了規則，還要翻查較早的登入紀錄及規則變更的審計紀錄。
+
+想留待日後再練習，可按 Star 收藏這個專案。如有步驟不清楚，歡迎用合成示例[提出建議](CONTRIBUTING.md)。
+
+</details>
+
+[離線示範](#離線面試示範) · [用 Python 重播另一宗個案](#三步重現一次改判)
 
 **四平台離線模擬**　IBM QRadar · Microsoft Sentinel · Splunk · Elastic
 

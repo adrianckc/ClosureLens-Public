@@ -1,11 +1,34 @@
 # ClosureLens · 2.2.0
 
-[繁體中文](README.zh-HK.md) · [Technical guide](docs/TECHNICAL.md) · [All eight tools](https://github.com/adrianckc/SOC-Investigation-Portfolio) · [License](LICENSE)
+[繁體中文](README.zh-HK.md) · [Technical guide](docs/TECHNICAL.md) · [All eight tools](https://github.com/adrianckc/SOC-Investigation-Portfolio)
 
-**ClosureLens checks whether there is enough evidence to close a case.**<br>
-檢查現有證據是否足以結案。
+ClosureLens helps SOC analysts review whether late evidence changes a decision to close an alert.<br>
+補交的紀錄會改變結案判斷嗎？
 
-**Offline simulation · 離線模擬**　IBM QRadar · Microsoft Sentinel · Splunk · Elastic<br>
+**[Try LAB-008 online](https://adrianchoy.xyz/closurelens#try-case)** · [55s demo (MP4)](https://github.com/adrianckc/SOC-Investigation-Portfolio/releases/download/closurelens-demo-v2.2.0-cinetic/ClosureLens_v2.2.0_Cinetic_LinkedIn_55s.mp4)
+
+## Would you close LAB-008?
+
+A forwarded email reached an external address at **09:47 UTC**. The first successful sign-in in the records was at **10:01**. Could that sign-in explain the delivery?
+
+Try this three-minute exercise with synthetic data in your browser. No installation needed.
+
+1. Select **Event time**. Find the forwarding rule change and the first delivery.
+2. Switch to **Receipt time**. Do the QRadar and Elastic records describe one sign-in or two?
+3. Decide whether to close the case. Which record would you ask for next?
+
+<details>
+<summary>Compare your decision with the evidence</summary>
+
+Keep the case open. The rule changed at 09:42, five minutes before delivery. QRadar and Elastic recorded **one** sign-in, 14 minutes after delivery. Check earlier sessions and the audit trail for the rule change before attributing it to anyone.
+
+If you’d reuse this exercise, star the repository to find it again. [Suggest a clearer step](CONTRIBUTING.md) using synthetic examples only.
+
+</details>
+
+[Run the offline demo](#interactive-interview-demo) · [Replay a different case in Python](#reproduce-a-changed-verdict)
+
+**Offline SIEM simulation** · IBM QRadar · Microsoft Sentinel · Splunk · Elastic<br>
 Synthetic exports only. No live SIEM connection or model is required.
 
 **[v2.2.0 Stable](https://github.com/adrianckc/ClosureLens-Public/releases/tag/v2.2.0) · source-available under [PolyForm Noncommercial 1.0.0](LICENSE).** Review [changes and upgrade guidance](CHANGELOG.md) before opening earlier cases. Run all commands from the same checkout or extracted release.
