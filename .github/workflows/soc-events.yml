@@ -77,12 +77,12 @@ jobs:
           $env:SOC_EVENTS_DFIR_CHECKOUT=(Resolve-Path trusted-dfir).Path
           $binary=if ($IsWindows) { 'trusted-dfir/target/release/dfir-lab.exe' } else { 'trusted-dfir/target/release/dfir-lab' }
           $env:SOC_EVENTS_DFIR_SHA256=(Get-FileHash -Algorithm SHA256 -LiteralPath $binary).Hash.ToLowerInvariant()
-          # The Windows runner profile/temp ancestry may grant Modify to other
-          # principals. Use a new ACL-protected scratch directory on the local
-          # runner drive instead of weakening any existing ACL.
+          # Hosted Windows runner work volumes can have an untrusted root owner.
+          # Use the system drive, not RUNNER_TEMP's data drive. The same strict
+          # private_mkdir checks remain mandatory; never weaken an existing ACL.
           $scratch=$null
           if ($IsWindows) {
-            $scratch=Join-Path ([IO.Path]::GetPathRoot($env:RUNNER_TEMP)) ("closurelens-gateway-ci-"+[guid]::NewGuid().ToString("N"))
+            $scratch=Join-Path ([IO.Path]::GetPathRoot($env:SystemRoot)) ("closurelens-gateway-ci-"+[guid]::NewGuid().ToString("N"))
             & $py -c "import sys; sys.path.insert(0,'soc_events'); from file_security import private_mkdir; private_mkdir(sys.argv[1])" $scratch
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             $env:SOC_EVENTS_TEST_ROOT=$scratch
