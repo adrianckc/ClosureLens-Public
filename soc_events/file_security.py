@@ -175,7 +175,13 @@ if _WINDOWS:
             raise c.WinError(error)
         try:
             owner_sid = _sid(owner)
-            if owner_sid not in (trusted | {_TRUSTED_INSTALLER} if ancestor else {user}):
+            # Elevated Windows processes can create ordinary files with the
+            # local Administrators group as their default token owner. SYSTEM
+            # and Administrators are already within the trusted boundary.
+            # Keep state directory ownership strict and still check every DACL.
+            allowed_owners = (trusted | {_TRUSTED_INSTALLER} if ancestor
+                              else {user} if directory else trusted)
+            if owner_sid not in allowed_owners:
                 raise ValueError("Untrusted private path owner")
             if not dacl or not _valid_acl(dacl):
                 raise ValueError("Missing or invalid discretionary ACL")
