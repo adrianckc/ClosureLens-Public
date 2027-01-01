@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import queue
 import secrets
+import shutil
 import socket
 import sqlite3
 import subprocess
@@ -31,6 +32,7 @@ from adapter import (
 from gateway import Gateway, Worker, signed_value, state_lock, MAX_BODY, REQUEST_TIMEOUT
 from store import Store
 from dfir_adapter import DfirAdapter, command, MAX_STDOUT
+from file_security import private_mkdir
 
 HERE = Path(__file__).resolve().parent
 CHECKOUT = Path(os.environ["SOC_EVENTS_CLOSURELENS_CHECKOUT"])
@@ -123,15 +125,17 @@ def server_only(store, secret):
 
 class GatewayTests(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory()
-        self.addCleanup(self.temp.cleanup)
-        self.root = Path(self.temp.name).resolve()
+        parent = Path(os.environ.get("SOC_EVENTS_TEST_ROOT", tempfile.gettempdir())).resolve()
+        self.root = parent / ("soc-events-test-" + secrets.token_hex(12))
+        private_mkdir(self.root)
+        self.addCleanup(shutil.rmtree, self.root)
         self.secret = secrets.token_bytes(32)
         self.secret_path = self.root / "secret"
-        self.secret_path.write_bytes(self.secret)
-        self.secret_path.chmod(0o600)
+        flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0)
+        with os.fdopen(os.open(self.secret_path, flags, 0o600), "wb") as stream:
+            stream.write(self.secret)
         self.state = self.root / "state"
-        self.state.mkdir(mode=0o700)
+        private_mkdir(self.state)
 
     @contextmanager
     def real_process(self):

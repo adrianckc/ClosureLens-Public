@@ -26,10 +26,10 @@ from adapter import (
     MissedSignalAdapter,
     ShiftTraceAdapter,
     ExposureLedgerAdapter,
-    no_redirect,
 )
 from store import Store
 from dfir_adapter import DfirAdapter
+from file_security import private_directory, regular_file
 
 MAX_BODY = 4096
 MAX_RESPONSE = MAX_RESULT + 4096
@@ -62,22 +62,13 @@ def strict_json(raw):
 
 
 def private_dir(path):
-    path = no_redirect(path)
-    if not path.is_dir() or (
-        os.name != "nt" and (path.stat().st_mode & 0o077 or path.stat().st_uid != os.getuid())
-    ):
-        raise ValueError("State directory must be private and pre-created")
-    return path
+    with private_directory(path) as directory:
+        return directory
 
 
 def read_secret(path):
-    path = no_redirect(path)
-    if not path.is_file() or (
-        os.name != "nt" and (path.stat().st_mode & 0o077 or path.stat().st_uid != os.getuid())
-    ):
-        raise ValueError("Secret file must be private")
-    with path.open("rb") as f:
-        raw = f.read(33)
+    with regular_file(path, private=True) as stream:
+        raw = stream.read(33)
     if len(raw) != 32:
         raise ValueError("Secret file must contain exactly 32 random bytes")
     return raw
@@ -85,13 +76,7 @@ def read_secret(path):
 
 @contextmanager
 def state_lock(directory):
-    path = directory / "gateway.lock"
-    if path.exists() or path.is_symlink():
-        no_redirect(path)
-        if not path.is_file():
-            raise ValueError("Invalid lock file")
-    fd = os.open(path, os.O_RDWR | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0), 0o600)
-    with os.fdopen(fd, "r+b") as lock:
+    with regular_file(directory / "gateway.lock", private=True, writable=True, create=True) as lock:
         if os.fstat(lock.fileno()).st_size == 0:
             lock.write(b"\0")
             lock.flush()
@@ -106,6 +91,19 @@ def state_lock(directory):
             fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         yield
         # OS releases lock when handle closes, including process death.
+
+
+def check_state_files(directory):
+    # SQLite opens its named database and sidecars internally. The caller holds
+    # the protected state directory; reject existing unsafe files before SQLite.
+    for name in ("events.sqlite3", "events.sqlite3-journal", "events.sqlite3-wal", "events.sqlite3-shm"):
+        path = directory / name
+        try:
+            path.lstat()
+        except FileNotFoundError:
+            continue
+        with regular_file(path, private=True):
+            pass
 
 
 class Worker(threading.Thread):
@@ -375,21 +373,14 @@ def main():
         if key.upper() not in {"SYSTEMROOT", "WINDIR", "TEMP", "TMP", "PATH"}:
             del os.environ[key]
     try:
-        directory = private_dir(args.state_dir)
+        if os.name != "nt":
+            # SQLite-created DB/journal files must remain private on creation,
+            # including on restart. This is a dedicated CLI process.
+            os.umask(0o077)
         secret = read_secret(args.secret_file)
-        with state_lock(directory), tempfile.TemporaryDirectory(prefix="soc-events-") as tmp:
-            # A private state directory prevents untrusted local file replacement; never follow existing redirects.
-            for name in (
-                "events.sqlite3",
-                "events.sqlite3-journal",
-                "events.sqlite3-wal",
-                "events.sqlite3-shm",
-            ):
-                p = directory / name
-                if p.exists() or p.is_symlink():
-                    no_redirect(p)
-                    if not p.is_file():
-                        raise ValueError("Invalid state file")
+        with private_directory(args.state_dir) as directory, state_lock(directory), \
+                tempfile.TemporaryDirectory(prefix="soc-events-", dir=directory) as tmp:
+            check_state_files(directory)
             adapters = {
                 "closurelens.review": ReviewAdapter(args.closurelens, tmp),
                 "missedsignal.replay": MissedSignalAdapter(args.missedsignal, tmp),

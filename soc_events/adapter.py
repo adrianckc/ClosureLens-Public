@@ -11,6 +11,8 @@ import sys
 import tempfile
 import threading
 
+from file_security import local_path, regular_file
+
 HERE = Path(__file__).resolve().parent
 MANIFEST = json.loads((HERE / "manifest.json").read_text(encoding="utf-8"))
 MAX_FIXTURE = 64 * 1024
@@ -30,9 +32,7 @@ def clean_env():
 
 
 def no_redirect(path):
-    path = Path(path)
-    if not path.is_absolute() or ".." in path.parts or str(path).startswith(("//", "\\\\")):
-        raise ValueError("Absolute non-redirected local path required")
+    path = local_path(path)
     for part in (path, *path.parents):
         info = part.lstat()
         if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & 0x400:
@@ -41,10 +41,10 @@ def no_redirect(path):
 
 
 def verified_bytes(root, relative, expected):
-    p = no_redirect(root / relative)
-    if not p.is_file() or p.stat().st_size > 2 * 1024 * 1024:
-        raise ValueError("Invalid pinned file")
-    raw = p.read_bytes()
+    with regular_file(root / relative) as stream:
+        if os.fstat(stream.fileno()).st_size > 2 * 1024 * 1024:
+            raise ValueError("Invalid pinned file")
+        raw = stream.read(2 * 1024 * 1024 + 1)
     if len(raw) > 2 * 1024 * 1024 or hashlib.sha256(raw).hexdigest() != expected:
         raise ValueError("Pinned source integrity check failed")
     return raw
