@@ -19,7 +19,7 @@ from .quality import (
 )
 
 NAME = "ClosureLens"
-RELEASE = "2.2.0"
+RELEASE = "2.2.1"
 
 # Format labels only. Export readers and their field maps stay in the host.
 PROFILE_NAMES = frozenset(

@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.2.1 · Maintenance / security patch · 2027-01-01
+
+- Harden private local SOC Event Gateway state, secrets and open-file validation across Windows and POSIX. Reject unsafe paths, ownership and permissions, including reparse points and private hard links. Use restricted test secrets and disposable test state.
+- The repository CodeQL finding #3 was automatically marked fixed after PR #6; this is not evidence of a previously exposed real credential or a complete security audit.
+- Include the intervening interview navigation, keyboard focus, narrow-screen report layout and bilingual documentation fixes.
+- No new runtime dependencies, case schema or decision semantics. The separately pinned Review Engine v2.2.0 and existing SOC MCP/Gateway tags are unchanged. Use a fresh private directory and review the gateway-specific requirements before running it.
+- The dashboard and optional integrations remain single-user, local-only synthetic simulations, not production security tooling.
+
+### 香港繁體中文
+
+加強選用的本機 SOC Event Gateway 私有檔案、狀態目錄及檔案讀取驗證，拒絕不安全路徑和權限。包括手機導航、鍵盤焦點及報告可讀性修正。原有資料格式、結案判斷與獨立引擎鎖定版本不變；請使用新的私有目錄。
+
 ## 2.2.0 · Stable · 2026-12-29
 
 A focused Review UI update for the existing local eight-tool dashboard. It does not change the evidence engine's decision semantics or the standalone ClosureLens Review Engine repository.

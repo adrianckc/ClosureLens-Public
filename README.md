@@ -1,4 +1,4 @@
-# ClosureLens · 2.2.0
+# ClosureLens · 2.2.1
 
 [繁體中文](README.zh-HK.md) · [Technical guide](docs/TECHNICAL.md) · [All eight tools](https://github.com/adrianckc/SOC-Investigation-Portfolio)
 
@@ -31,9 +31,13 @@ If you’d reuse this exercise, star the repository to find it again. [Suggest a
 **Offline SIEM simulation** · IBM QRadar · Microsoft Sentinel · Splunk · Elastic<br>
 Synthetic exports only. No live SIEM connection or model is required.
 
-**[v2.2.0 Stable](https://github.com/adrianckc/ClosureLens-Public/releases/tag/v2.2.0) · source-available under [PolyForm Noncommercial 1.0.0](LICENSE).** Review [changes and upgrade guidance](CHANGELOG.md) before opening earlier cases. Run all commands from the same checkout or extracted release.
+**[v2.2.1 Stable](https://github.com/adrianckc/ClosureLens-Public/releases/tag/v2.2.1) · source-available under [PolyForm Noncommercial 1.0.0](LICENSE).** Review [changes and upgrade guidance](CHANGELOG.md) before opening earlier cases. Run all commands from the same checkout or extracted release.
 
-## What's new in 2.2.0
+## What's new in 2.2.1
+
+This maintenance release hardens the optional local-only synthetic SOC Event Gateway's private files and state directories. It also incorporates the intervening mobile interview navigation, report readability and focus fixes. The separately pinned Review Engine v2.2.0 remains unchanged. [Changes and limitations](CHANGELOG.md).
+
+## 2.2.0 Review UI
 
 The **Review** view makes closure readiness visible before the claims table: failed checks, deferred receipts, decision state and a direct jump to closure checks. Search receipts without changing the investigation. Completeness is not approval. The underlying evidence engine and existing case schema are unchanged apart from the release identifier. [Release validation](docs/UI_REVIEW_CANDIDATE.md).
 
