@@ -78,24 +78,27 @@ def render(doc, options, priority=None, synthetic=False, *, interview=False):
                 if plans:
                     context = tr("Interview demo", "面試演練") if interview else tr("Workflow", "調查流程")
                     title += f" · {context} · {options.zone}"
-                # Stack single-record facts on narrow screens. Keep comparison grids scrollable.
+                # Preserve column labels when a multi-field row reflows on narrow screens.
                 facts = len(rows) == 1
                 layout = f' class="facts" style="--fields:{len(columns)}"' if facts else ""
                 region = "" if facts else f' role="region" aria-label="{e(title)}" tabindex="0"'
                 hint = tr("Scroll sideways ↔", "左右捲動 ↔")
                 cue = "" if facts else f'<span class="scroll-hint">{hint}</span>'
-                plan_class = " plan-comparison" if plans and rows else ""
+                reflow = len(rows) > 1 and len(columns) >= 3
+                classes = " record-list" if reflow else ""
+                if plans and rows:
+                    classes += " plan-comparison"
                 body += (
                     "<h2>"
                     + e(title)
-                    + f'</h2><div class="table-wrap{plan_class}"{region}>{cue}<table{layout}><thead><tr>'
+                    + f'</h2><div class="table-wrap{classes}"{region}>{cue}<table{layout}><thead><tr>'
                     + "".join("<th>" + e(v) + "</th>" for v in columns)
                     + "</tr></thead><tbody>"
                 )
                 for row in rows:
                     cells = []
                     for i, value in enumerate(row):
-                        label = f' data-label="{e(columns[i])}"' if plan_class and i else ""
+                        label = f' data-label="{e(columns[i])}"' if reflow and i else ""
                         cells.append(f"<td{label}>{e(value)}</td>")
                     body += "<tr>" + "".join(cells) + "</tr>"
                 if not rows:

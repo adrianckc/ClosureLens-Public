@@ -25,7 +25,7 @@
 
 </details>
 
-[離線面試示範（ZIP）](#離線面試示範) · [用 Python 重播另一宗個案](#三步重現一次改判)
+[下載面試示範（ZIP）](https://adrianchoy.xyz/assets/ClosureLens-Interview.zip) · [解壓及開啟方法](#離線面試示範) · [用 Python 重播另一宗個案](#三步重現一次改判)
 
 **四平台離線模擬**　IBM QRadar · Microsoft Sentinel · Splunk · Elastic
 

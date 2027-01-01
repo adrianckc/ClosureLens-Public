@@ -73,24 +73,25 @@ th{background:#153952;color:white}tr{break-inside:avoid}tbody tr:nth-child(even)
   h1:lang(en){letter-spacing:-.04em}
 }
 
-/* Reflow a whole plan together before scrolling could hide a price behind its name. */
+/* Keep the row identity, labels and values together when a sticky key would obscure data. */
 @media screen{
-  .table-wrap.plan-comparison{container:plans / inline-size}
-  @container plans (width < 40em){
-    .plan-comparison .scroll-hint{display:none}
-    .plan-comparison thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-    .plan-comparison :is(table,tbody,tr){display:block}
-    .plan-comparison tr+tr{margin-top:16px}
-    .table-wrap.plan-comparison table tbody tr td:first-child{
+  .table-wrap.record-list{container:records / inline-size}
+  @container records (width < 40em){
+    .record-list .scroll-hint,.record-list[role]::before{display:none}
+    .table-wrap.record-list[role]{background:none}
+    .record-list thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    .record-list :is(table,tbody,tr){display:block}
+    .record-list tr+tr{margin-top:16px}
+    .table-wrap.record-list table tbody tr td:first-child{
       position:static;display:block;background:#153952;color:white;font-weight:700;
-      padding:7px 10px;box-shadow:none;white-space:normal
+      padding:7px 10px;box-shadow:none;white-space:normal;overflow-wrap:anywhere
     }
-    .plan-comparison td[data-label]{
+    .record-list td[data-label]{
       display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;
       gap:2px 10px;padding:7px 10px;background:white;white-space:normal;
-      overflow-wrap:anywhere;text-align:left;font-weight:600
+      overflow-wrap:anywhere;text-align:left;font-weight:600;color:#193144
     }
-    .plan-comparison td::before{content:attr(data-label);color:#3a5067;font-weight:400}
-    .plan-comparison td:not([data-label])::before{content:none}
+    .record-list td::before{content:attr(data-label);color:#3a5067;font-weight:400}
+    .record-list td:not([data-label])::before{content:none}
   }
 }
