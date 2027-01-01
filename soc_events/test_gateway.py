@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import queue
 import secrets
+import shutil
 import socket
 import sqlite3
 import subprocess
@@ -31,6 +32,7 @@ from adapter import (
 from gateway import Gateway, Worker, signed_value, state_lock, MAX_BODY, REQUEST_TIMEOUT
 from store import Store
 from dfir_adapter import DfirAdapter, command, MAX_STDOUT
+from file_security import private_mkdir
 
 HERE = Path(__file__).resolve().parent
 CHECKOUT = Path(os.environ["SOC_EVENTS_CLOSURELENS_CHECKOUT"])
@@ -123,15 +125,17 @@ def server_only(store, secret):
 
 class GatewayTests(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory()
-        self.addCleanup(self.temp.cleanup)
-        self.root = Path(self.temp.name).resolve()
+        parent = Path(os.environ.get("SOC_EVENTS_TEST_ROOT", tempfile.gettempdir())).resolve()
+        self.root = parent / ("soc-events-test-" + secrets.token_hex(12))
+        private_mkdir(self.root)
+        self.addCleanup(shutil.rmtree, self.root)
         self.secret = secrets.token_bytes(32)
         self.secret_path = self.root / "secret"
-        self.secret_path.write_bytes(self.secret)
-        self.secret_path.chmod(0o600)
+        flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0)
+        with os.fdopen(os.open(self.secret_path, flags, 0o600), "wb") as stream:
+            stream.write(self.secret)
         self.state = self.root / "state"
-        self.state.mkdir(mode=0o700)
+        private_mkdir(self.state)
 
     @contextmanager
     def real_process(self):
@@ -301,7 +305,7 @@ class GatewayTests(unittest.TestCase):
                 self.assertEqual(db.execute("SELECT count(*) FROM audit").fetchone()[0], 51)
 
     def test_missedsignal_source_fixture_pins_and_result_bound(self):
-        with tempfile.TemporaryDirectory() as temp:
+        with tempfile.TemporaryDirectory(dir=self.root) as temp:
             adapter = MissedSignalAdapter(MISSED_CHECKOUT, temp)
             self.assertEqual(len(adapter.cases), 17)
             self.assertFalse((adapter.snapshot / "app.py").exists())
@@ -421,7 +425,7 @@ class GatewayTests(unittest.TestCase):
                 self.assertEqual(db.execute("SELECT count(*) FROM audit").fetchone()[0], 12)
 
     def test_shifttrace_source_fixture_pins_and_result_bound(self):
-        with tempfile.TemporaryDirectory() as temp:
+        with tempfile.TemporaryDirectory(dir=self.root) as temp:
             adapter = ShiftTraceAdapter(SHIFT_CHECKOUT, temp)
             self.assertEqual(
                 list(adapter.cases), ["lost-context", "ownership-gap", "verified-close", "review-intake"]
@@ -567,7 +571,7 @@ class GatewayTests(unittest.TestCase):
                 self.assertEqual(db.execute("SELECT count(*) FROM audit").fetchone()[0], 12)
 
     def test_exposureledger_source_fixture_pins_and_result_bound(self):
-        with tempfile.TemporaryDirectory() as temp:
+        with tempfile.TemporaryDirectory(dir=self.root) as temp:
             adapter = ExposureLedgerAdapter(EXPOSURE_CHECKOUT, temp)
             self.assertEqual(
                 list(adapter.cases),
@@ -618,7 +622,7 @@ class GatewayTests(unittest.TestCase):
                 self.assertTrue(done["synthetic_only"])
                 self.assertFalse(done["operational_approval"])
                 actual = done["result"]
-                with tempfile.TemporaryDirectory() as directory:
+                with tempfile.TemporaryDirectory(dir=self.root) as directory:
                     tmp = Path(directory)
                     case, receipt = tmp / "case", tmp / "receipt.sha256"
                     subprocess.run(
@@ -711,10 +715,10 @@ class GatewayTests(unittest.TestCase):
                 self.assertEqual(db.execute("SELECT count(*) FROM audit").fetchone()[0], 9)
 
     def test_dfir_pin_binary_version_integrity_receipt_and_cleanup(self):
-        with tempfile.TemporaryDirectory() as temp:
+        with tempfile.TemporaryDirectory(dir=self.root) as temp:
             with self.assertRaisesRegex(ValueError, "executable integrity"):
                 DfirAdapter(DFIR_CHECKOUT, "0" * 64, temp)
-        with tempfile.TemporaryDirectory() as temp:
+        with tempfile.TemporaryDirectory(dir=self.root) as temp:
             adapter = DfirAdapter(DFIR_CHECKOUT, DFIR_SHA256, temp)
             self.assertEqual(list(adapter.cases), ["journal", "auth", "audit"])
             self.assertEqual(list(adapter.snapshot.iterdir()), [adapter.binary])
@@ -947,7 +951,7 @@ class GatewayTests(unittest.TestCase):
                 worker.join(5)
 
     def test_actual_subprocess_timeout_and_oversize(self):
-        with tempfile.TemporaryDirectory() as temp:
+        with tempfile.TemporaryDirectory(dir=self.root) as temp:
             adapter = ReviewAdapter(CHECKOUT, temp)
             # Test-only private snapshot mutation exercises actual subprocess controls.
             # Never alter the pinned checkout or source in the production gateway.
@@ -962,7 +966,7 @@ class GatewayTests(unittest.TestCase):
                 adapter.review("late-evidence")
 
     def test_source_integrity(self):
-        with tempfile.TemporaryDirectory() as temp:
+        with tempfile.TemporaryDirectory(dir=self.root) as temp:
             adapter = ReviewAdapter(CHECKOUT, temp)
             self.assertEqual(list(adapter.cases), DEMOS)
             self.assertFalse((adapter.snapshot / "closurelens_review/mcp_server.py").exists())

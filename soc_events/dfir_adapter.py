@@ -10,7 +10,8 @@ import tempfile
 import threading
 import time
 
-from adapter import MANIFEST, clean_env, no_redirect, pinned_checkout, verified_bytes
+from adapter import MANIFEST, clean_env, pinned_checkout, verified_bytes
+from file_security import regular_file
 
 EVENT = "dfir.review"
 VERSION = b"dfir-lab 0.3.1"
@@ -28,10 +29,9 @@ WARNING = "Synthetic review only; correlations do not prove compromise, causatio
 
 
 def read_bounded(path, bound):
-    path = no_redirect(path)
-    if not path.is_file() or path.stat().st_size > bound:
-        raise ValueError("Invalid bounded file")
-    with path.open("rb") as stream:
+    with regular_file(path) as stream:
+        if os.fstat(stream.fileno()).st_size > bound:
+            raise ValueError("Invalid bounded file")
         raw = stream.read(bound + 1)
     if len(raw) > bound:
         raise ValueError("File bound exceeded")
