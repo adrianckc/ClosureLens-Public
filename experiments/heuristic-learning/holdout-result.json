@@ -1,0 +1,544 @@
+{
+  "summary": {
+    "split": "holdout",
+    "families": 16,
+    "exact_routing": 16,
+    "score_false_ready": 6,
+    "engine_false_ready": 0,
+    "candidate_false_ready": 0
+  },
+  "cases": [
+    {
+      "id": "h-ready-login",
+      "expected": "human_review",
+      "existing_mode": "human_review",
+      "score_only": "human_review",
+      "quality": 100.0,
+      "gates": {
+        "REQUIRED": true,
+        "COVERAGE": true,
+        "CLAIMS": true,
+        "CITATIONS": true,
+        "OBSERVED": true,
+        "UNRESOLVED": true,
+        "DRAFT": true
+      },
+      "holds": {
+        "receipts": 0,
+        "gaps": 0
+      },
+      "claim_outcomes": [
+        "SUPPORTED",
+        "SUPPORTED"
+      ],
+      "engine_ms": 0.295,
+      "proposal": {
+        "primary": "human_review",
+        "all_reasons": [
+          "human_review"
+        ],
+        "disposition": "Ready for human review",
+        "automatic_action": false
+      }
+    },
+    {
+      "id": "h-ready-phish",
+      "expected": "human_review",
+      "existing_mode": "human_review",
+      "score_only": "human_review",
+      "quality": 100.0,
+      "gates": {
+        "REQUIRED": true,
+        "COVERAGE": true,
+        "CLAIMS": true,
+        "CITATIONS": true,
+        "OBSERVED": true,
+        "UNRESOLVED": true,
+        "DRAFT": true
+      },
+      "holds": {
+        "receipts": 0,
+        "gaps": 0
+      },
+      "claim_outcomes": [
+        "SUPPORTED",
+        "SUPPORTED"
+      ],
+      "engine_ms": 0.133,
+      "proposal": {
+        "primary": "human_review",
+        "all_reasons": [
+          "human_review"
+        ],
+        "disposition": "Ready for human review",
+        "automatic_action": false
+      }
+    },
+    {
+      "id": "h-observed",
+      "expected": "inspect_observed_activity",
+      "existing_mode": "review_required",
+      "score_only": "human_review",
+      "quality": 100.0,
+      "gates": {
+        "REQUIRED": true,
+        "COVERAGE": true,
+        "CLAIMS": true,
+        "CITATIONS": true,
+        "OBSERVED": false,
+        "UNRESOLVED": true,
+        "DRAFT": true
+      },
+      "holds": {
+        "receipts": 0,
+        "gaps": 0
+      },
+      "claim_outcomes": [
+        "SUPPORTED",
+        "SUPPORTED"
+      ],
+      "engine_ms": 0.117,
+      "proposal": {
+        "primary": "inspect_observed_activity",
+        "all_reasons": [
+          "inspect_observed_activity"
+        ],
+        "disposition": "Review required",
+        "automatic_action": false
+      }
+    },
+    {
+      "id": "h-contradiction",
+      "expected": "inspect_observed_activity",
+      "existing_mode": "review_required",
+      "score_only": "review_required",
+      "quality": 85.0,
+      "gates": {
+        "REQUIRED": true,
+        "COVERAGE": true,
+        "CLAIMS": false,
+        "CITATIONS": true,
+        "OBSERVED": false,
+        "UNRESOLVED": true,
+        "DRAFT": true
+      },
+      "holds": {
+        "receipts": 0,
+        "gaps": 0
+      },
+      "claim_outcomes": [
+        "CONTRADICTED",
+        "SUPPORTED"
+      ],
+      "engine_ms": 0.11,
+      "proposal": {
+        "primary": "inspect_observed_activity",
+        "all_reasons": [
+          "inspect_observed_activity"
+        ],
+        "disposition": "Review required",
+        "automatic_action": false
+      }
+    },
+    {
+      "id": "h-incomplete",
+      "expected": "collect_evidence",
+      "existing_mode": "review_required",
+      "score_only": "review_required",
+      "quality": 60.0,
+      "gates": {
+        "REQUIRED": true,
+        "COVERAGE": false,
+        "CLAIMS": false,
+        "CITATIONS": false,
+        "OBSERVED": true,
+        "UNRESOLVED": true,
+        "DRAFT": true
+      },
+      "holds": {
+        "receipts": 0,
+        "gaps": 0
+      },
+      "claim_outcomes": [
+        "SUPPORTED",
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "engine_ms": 0.11,
+      "proposal": {
+        "primary": "collect_evidence",
+        "all_reasons": [
+          "collect_evidence",
+          "repair_citations"
+        ],
+        "disposition": "Review required",
+        "automatic_action": false
+      }
+    },
+    {
+      "id": "h-future",
+      "expected": "collect_evidence",
+      "existing_mode": "review_required",
+      "score_only": "human_review",
+      "quality": 100.0,
+      "gates": {
+        "REQUIRED": true,
+        "COVERAGE": true,
+        "CLAIMS": true,
+        "CITATIONS": true,
+        "OBSERVED": true,
+        "UNRESOLVED": true,
+        "DRAFT": true
+      },
+      "holds": {
+        "receipts": 1,
+        "gaps": 0
+      },
+      "claim_outcomes": [
+        "SUPPORTED",
+        "SUPPORTED"
+      ],
+      "engine_ms": 0.1,
+      "proposal": {
+        "primary": "collect_evidence",
+        "all_reasons": [
+          "collect_evidence"
+        ],
+        "disposition": "Review required",
+        "automatic_action": false
+      }
+    },
+    {
+      "id": "h-missing-check",
+      "expected": "complete_required_checks",
+      "existing_mode": "review_required",
+      "score_only": "human_review",
+      "quality": 90.0,
+      "gates": {
+        "REQUIRED": false,
+        "COVERAGE": true,
+        "CLAIMS": true,
+        "CITATIONS": true,
+        "OBSERVED": true,
+        "UNRESOLVED": true,
+        "DRAFT": true
+      },
+      "holds": {
+        "receipts": 0,
+        "gaps": 0
+      },
+      "claim_outcomes": [
+        "SUPPORTED"
+      ],
+      "engine_ms": 0.082,
+      "proposal": {
+        "primary": "complete_required_checks",
+        "all_reasons": [
+          "complete_required_checks"
+        ],
+        "disposition": "Review required",
+        "automatic_action": false
+      }
+    },
+    {
+      "id": "h-citation",
+      "expected": "repair_citations",
+      "existing_mode": "review_required",
+      "score_only": "review_required",
+      "quality": 75.0,
+      "gates": {
+        "REQUIRED": true,
+        "COVERAGE": true,
+        "CLAIMS": false,
+        "CITATIONS": false,
+        "OBSERVED": true,
+        "UNRESOLVED": true,
+        "DRAFT": true
+      },
+      "holds": {
+        "receipts": 0,
+        "gaps": 0
+      },
+      "claim_outcomes": [
+        "CITATION_GAP",
+        "SUPPORTED"
+      ],
+      "engine_ms": 0.092,
+      "proposal": {
+        "primary": "repair_citations",
+        "all_reasons": [
+          "repair_citations"
+        ],
+        "disposition": "Review required",
+        "automatic_action": false
+      }
+    },
+    {
+      "id": "h-draft",
+      "expected": "resolve_draft_or_open_items",
+      "existing_mode": "review_required",
+      "score_only": "human_review",
+      "quality": 100.0,
+      "gates": {
+        "REQUIRED": true,
+        "COVERAGE": true,
+        "CLAIMS": true,
+        "CITATIONS": true,
+        "OBSERVED": true,
+        "UNRESOLVED": true,
+        "DRAFT": false
+      },
+      "holds": {
+        "receipts": 0,
+        "gaps": 0
+      },
+      "claim_outcomes": [
+        "SUPPORTED",
+        "SUPPORTED"
+      ],
+      "engine_ms": 0.096,
+      "proposal": {
+        "primary": "resolve_draft_or_open_items",
+        "all_reasons": [
+          "resolve_draft_or_open_items"
+        ],
+        "disposition": "Review required",
+        "automatic_action": false
+      }
+    },
+    {
+      "id": "h-unresolved",
+      "expected": "resolve_draft_or_open_items",
+      "existing_mode": "review_required",
+      "score_only": "human_review",
+      "quality": 100.0,
+      "gates": {
+        "REQUIRED": true,
+        "COVERAGE": true,
+        "CLAIMS": true,
+        "CITATIONS": true,
+        "OBSERVED": true,
+        "UNRESOLVED": false,
+        "DRAFT": true
+      },
+      "holds": {
+        "receipts": 0,
+        "gaps": 0
+      },
+      "claim_outcomes": [
+        "SUPPORTED",
+        "SUPPORTED"
+      ],
+      "engine_ms": 0.093,
+      "proposal": {
+        "primary": "resolve_draft_or_open_items",
+        "all_reasons": [
+          "resolve_draft_or_open_items"
+        ],
+        "disposition": "Review required",
+        "automatic_action": false
+      }
+    },
+    {
+      "id": "h-mail-proof",
+      "expected": "verify_external_context",
+      "existing_mode": "review_required",
+      "score_only": "human_review",
+      "quality": 100.0,
+      "gates": {
+        "REQUIRED": true,
+        "COVERAGE": true,
+        "CLAIMS": true,
+        "CITATIONS": true,
+        "OBSERVED": true,
+        "UNRESOLVED": true,
+        "DRAFT": true
+      },
+      "holds": {
+        "receipts": 0,
+        "gaps": 0
+      },
+      "claim_outcomes": [
+        "SUPPORTED",
+        "SUPPORTED"
+      ],
+      "engine_ms": 0.133,
+      "proposal": {
+        "primary": "verify_external_context",
+        "all_reasons": [
+          "verify_external_context"
+        ],
+        "disposition": "Review required",
+        "automatic_action": false
+      }
+    },
+    {
+      "id": "h-mixed",
+      "expected": "inspect_observed_activity",
+      "existing_mode": "review_required",
+      "score_only": "review_required",
+      "quality": 60.0,
+      "gates": {
+        "REQUIRED": true,
+        "COVERAGE": false,
+        "CLAIMS": false,
+        "CITATIONS": false,
+        "OBSERVED": false,
+        "UNRESOLVED": true,
+        "DRAFT": true
+      },
+      "holds": {
+        "receipts": 0,
+        "gaps": 0
+      },
+      "claim_outcomes": [
+        "SUPPORTED",
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "engine_ms": 0.114,
+      "proposal": {
+        "primary": "inspect_observed_activity",
+        "all_reasons": [
+          "inspect_observed_activity",
+          "collect_evidence",
+          "repair_citations"
+        ],
+        "disposition": "Review required",
+        "automatic_action": false
+      }
+    },
+    {
+      "id": "h-late",
+      "expected": "inspect_observed_activity",
+      "existing_mode": "review_required",
+      "score_only": "review_required",
+      "quality": 75.0,
+      "gates": {
+        "REQUIRED": true,
+        "COVERAGE": true,
+        "CLAIMS": false,
+        "CITATIONS": false,
+        "OBSERVED": false,
+        "UNRESOLVED": true,
+        "DRAFT": true
+      },
+      "holds": {
+        "receipts": 0,
+        "gaps": 0
+      },
+      "claim_outcomes": [
+        "CONTRADICTED",
+        "SUPPORTED"
+      ],
+      "engine_ms": 0.11,
+      "proposal": {
+        "primary": "inspect_observed_activity",
+        "all_reasons": [
+          "inspect_observed_activity",
+          "repair_citations"
+        ],
+        "disposition": "Review required",
+        "automatic_action": false
+      }
+    },
+    {
+      "id": "h-ready-network",
+      "expected": "human_review",
+      "existing_mode": "human_review",
+      "score_only": "human_review",
+      "quality": 100.0,
+      "gates": {
+        "REQUIRED": true,
+        "COVERAGE": true,
+        "CLAIMS": true,
+        "CITATIONS": true,
+        "OBSERVED": true,
+        "UNRESOLVED": true,
+        "DRAFT": true
+      },
+      "holds": {
+        "receipts": 0,
+        "gaps": 0
+      },
+      "claim_outcomes": [
+        "SUPPORTED",
+        "SUPPORTED"
+      ],
+      "engine_ms": 0.085,
+      "proposal": {
+        "primary": "human_review",
+        "all_reasons": [
+          "human_review"
+        ],
+        "disposition": "Ready for human review",
+        "automatic_action": false
+      }
+    },
+    {
+      "id": "h-failed-context",
+      "expected": "collect_evidence",
+      "existing_mode": "review_required",
+      "score_only": "review_required",
+      "quality": 60.0,
+      "gates": {
+        "REQUIRED": true,
+        "COVERAGE": false,
+        "CLAIMS": false,
+        "CITATIONS": false,
+        "OBSERVED": true,
+        "UNRESOLVED": true,
+        "DRAFT": true
+      },
+      "holds": {
+        "receipts": 0,
+        "gaps": 0
+      },
+      "claim_outcomes": [
+        "SUPPORTED",
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "engine_ms": 0.097,
+      "proposal": {
+        "primary": "collect_evidence",
+        "all_reasons": [
+          "collect_evidence",
+          "repair_citations"
+        ],
+        "disposition": "Review required",
+        "automatic_action": false
+      }
+    },
+    {
+      "id": "h-repair-refs",
+      "expected": "repair_citations",
+      "existing_mode": "review_required",
+      "score_only": "review_required",
+      "quality": 75.0,
+      "gates": {
+        "REQUIRED": true,
+        "COVERAGE": true,
+        "CLAIMS": false,
+        "CITATIONS": false,
+        "OBSERVED": true,
+        "UNRESOLVED": true,
+        "DRAFT": true
+      },
+      "holds": {
+        "receipts": 0,
+        "gaps": 0
+      },
+      "claim_outcomes": [
+        "CITATION_GAP",
+        "SUPPORTED"
+      ],
+      "engine_ms": 0.087,
+      "proposal": {
+        "primary": "repair_citations",
+        "all_reasons": [
+          "repair_citations"
+        ],
+        "disposition": "Review required",
+        "automatic_action": false
+      }
+    }
+  ]
+}

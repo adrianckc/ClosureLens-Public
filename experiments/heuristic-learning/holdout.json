@@ -1,0 +1,914 @@
+[
+  {
+    "id": "h-ready-login",
+    "expected": "human_review",
+    "case": {
+      "case_id": "h-ready-login",
+      "subject": "Synthetic subject",
+      "policy": "suspicious-login",
+      "investigator": "Lab analyst",
+      "start": "2026-11-21T10:00:00Z",
+      "end": "2026-11-21T10:10:00Z",
+      "reviewed": "2026-11-21T10:12:00Z",
+      "as_of": "2026-11-21T10:15:00Z",
+      "evidence": [
+        {
+          "id": "E0",
+          "source": "authentication",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "E1",
+          "source": "mfa",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:11:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "C0",
+          "source": "authentication",
+          "action": "success",
+          "count": 0,
+          "refs": [
+            "E0"
+          ]
+        },
+        {
+          "id": "C1",
+          "source": "mfa",
+          "action": "denied",
+          "count": 0,
+          "refs": [
+            "E1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "h-ready-phish",
+    "expected": "human_review",
+    "case": {
+      "case_id": "h-ready-phish",
+      "subject": "Synthetic subject",
+      "policy": "phishing",
+      "investigator": "Lab analyst",
+      "start": "2026-11-21T10:00:00Z",
+      "end": "2026-11-21T10:10:00Z",
+      "reviewed": "2026-11-21T10:12:00Z",
+      "as_of": "2026-11-21T10:15:00Z",
+      "evidence": [
+        {
+          "id": "E0",
+          "source": "mail",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "E1",
+          "source": "web",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:11:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "C0",
+          "source": "mail",
+          "action": "delivered",
+          "count": 0,
+          "refs": [
+            "E0"
+          ]
+        },
+        {
+          "id": "C1",
+          "source": "web",
+          "action": "clicked",
+          "count": 0,
+          "refs": [
+            "E1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "h-observed",
+    "expected": "inspect_observed_activity",
+    "case": {
+      "case_id": "h-observed",
+      "subject": "Synthetic subject",
+      "policy": "endpoint-alert",
+      "investigator": "Lab analyst",
+      "start": "2026-11-21T10:00:00Z",
+      "end": "2026-11-21T10:10:00Z",
+      "reviewed": "2026-11-21T10:12:00Z",
+      "as_of": "2026-11-21T10:15:00Z",
+      "evidence": [
+        {
+          "id": "E0",
+          "source": "endpoint",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:11:00Z",
+          "status": "complete",
+          "events": [
+            {
+              "id": "OBS0",
+              "time": "2026-11-21T10:04:00Z",
+              "action": "executed"
+            }
+          ]
+        },
+        {
+          "id": "E1",
+          "source": "network",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:11:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "C0",
+          "source": "endpoint",
+          "action": "executed",
+          "count": 1,
+          "refs": [
+            "E0"
+          ]
+        },
+        {
+          "id": "C1",
+          "source": "network",
+          "action": "connected",
+          "count": 0,
+          "refs": [
+            "E1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "h-contradiction",
+    "expected": "inspect_observed_activity",
+    "case": {
+      "case_id": "h-contradiction",
+      "subject": "Synthetic subject",
+      "policy": "brute-force",
+      "investigator": "Lab analyst",
+      "start": "2026-11-21T10:00:00Z",
+      "end": "2026-11-21T10:10:00Z",
+      "reviewed": "2026-11-21T10:12:00Z",
+      "as_of": "2026-11-21T10:15:00Z",
+      "evidence": [
+        {
+          "id": "E0",
+          "source": "authentication",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:11:00Z",
+          "status": "complete",
+          "events": [
+            {
+              "id": "OBS0",
+              "time": "2026-11-21T10:04:00Z",
+              "action": "success"
+            }
+          ]
+        },
+        {
+          "id": "E1",
+          "source": "lockout",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:11:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "C0",
+          "source": "authentication",
+          "action": "success",
+          "count": 0,
+          "refs": [
+            "E0"
+          ]
+        },
+        {
+          "id": "C1",
+          "source": "lockout",
+          "action": "locked",
+          "count": 0,
+          "refs": [
+            "E1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "h-incomplete",
+    "expected": "collect_evidence",
+    "case": {
+      "case_id": "h-incomplete",
+      "subject": "Synthetic subject",
+      "policy": "token-abuse",
+      "investigator": "Lab analyst",
+      "start": "2026-11-21T10:00:00Z",
+      "end": "2026-11-21T10:10:00Z",
+      "reviewed": "2026-11-21T10:12:00Z",
+      "as_of": "2026-11-21T10:15:00Z",
+      "evidence": [
+        {
+          "id": "E0",
+          "source": "oauth",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "E1",
+          "source": "authentication",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:11:00Z",
+          "status": "partial",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "C0",
+          "source": "oauth",
+          "action": "granted",
+          "count": 0,
+          "refs": [
+            "E0"
+          ]
+        },
+        {
+          "id": "C1",
+          "source": "authentication",
+          "action": "success",
+          "count": 0,
+          "refs": [
+            "E1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "h-future",
+    "expected": "collect_evidence",
+    "case": {
+      "case_id": "h-future",
+      "subject": "Synthetic subject",
+      "policy": "remote-access",
+      "investigator": "Lab analyst",
+      "start": "2026-11-21T10:00:00Z",
+      "end": "2026-11-21T10:10:00Z",
+      "reviewed": "2026-11-21T10:12:00Z",
+      "as_of": "2026-11-21T10:15:00Z",
+      "evidence": [
+        {
+          "id": "E0",
+          "source": "vpn",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "E1",
+          "source": "authentication",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "E-later",
+          "source": "vpn",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:16:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "C0",
+          "source": "vpn",
+          "action": "connected",
+          "count": 0,
+          "refs": [
+            "E0"
+          ]
+        },
+        {
+          "id": "C1",
+          "source": "authentication",
+          "action": "success",
+          "count": 0,
+          "refs": [
+            "E1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "h-missing-check",
+    "expected": "complete_required_checks",
+    "case": {
+      "case_id": "h-missing-check",
+      "subject": "Synthetic subject",
+      "policy": "inbox-rule",
+      "investigator": "Lab analyst",
+      "start": "2026-11-21T10:00:00Z",
+      "end": "2026-11-21T10:10:00Z",
+      "reviewed": "2026-11-21T10:12:00Z",
+      "as_of": "2026-11-21T10:15:00Z",
+      "evidence": [
+        {
+          "id": "E0",
+          "source": "mailbox",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "E1",
+          "source": "mail",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:11:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "C0",
+          "source": "mailbox",
+          "action": "forward",
+          "count": 0,
+          "refs": [
+            "E0"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "h-citation",
+    "expected": "repair_citations",
+    "case": {
+      "case_id": "h-citation",
+      "subject": "Synthetic subject",
+      "policy": "privilege-change",
+      "investigator": "Lab analyst",
+      "start": "2026-11-21T10:00:00Z",
+      "end": "2026-11-21T10:10:00Z",
+      "reviewed": "2026-11-21T10:12:00Z",
+      "as_of": "2026-11-21T10:15:00Z",
+      "evidence": [
+        {
+          "id": "E0",
+          "source": "directory",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "E1",
+          "source": "authentication",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:11:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "C0",
+          "source": "directory",
+          "action": "granted",
+          "count": 0,
+          "refs": []
+        },
+        {
+          "id": "C1",
+          "source": "authentication",
+          "action": "success",
+          "count": 0,
+          "refs": [
+            "E1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "h-draft",
+    "expected": "resolve_draft_or_open_items",
+    "case": {
+      "case_id": "h-draft",
+      "subject": "Synthetic subject",
+      "policy": "cloud-change",
+      "investigator": "Lab analyst",
+      "start": "2026-11-21T10:00:00Z",
+      "end": "2026-11-21T10:10:00Z",
+      "reviewed": "2026-11-21T10:12:00Z",
+      "as_of": "2026-11-21T10:15:00Z",
+      "evidence": [
+        {
+          "id": "E0",
+          "source": "cloud",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "E1",
+          "source": "directory",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:11:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "C0",
+          "source": "cloud",
+          "action": "modified",
+          "count": 0,
+          "refs": [
+            "E0"
+          ]
+        },
+        {
+          "id": "C1",
+          "source": "directory",
+          "action": "granted",
+          "count": 0,
+          "refs": [
+            "E1"
+          ]
+        }
+      ],
+      "statements": [
+        {
+          "claim_id": "C0",
+          "count": 1,
+          "origin": "model"
+        }
+      ]
+    }
+  },
+  {
+    "id": "h-unresolved",
+    "expected": "resolve_draft_or_open_items",
+    "case": {
+      "case_id": "h-unresolved",
+      "subject": "Synthetic subject",
+      "policy": "mfa-fatigue",
+      "investigator": "Lab analyst",
+      "start": "2026-11-21T10:00:00Z",
+      "end": "2026-11-21T10:10:00Z",
+      "reviewed": "2026-11-21T10:12:00Z",
+      "as_of": "2026-11-21T10:15:00Z",
+      "evidence": [
+        {
+          "id": "E0",
+          "source": "mfa",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "E1",
+          "source": "authentication",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:11:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "C0",
+          "source": "mfa",
+          "action": "approved",
+          "count": 0,
+          "refs": [
+            "E0"
+          ]
+        },
+        {
+          "id": "C1",
+          "source": "authentication",
+          "action": "success",
+          "count": 0,
+          "refs": [
+            "E1"
+          ]
+        }
+      ],
+      "unresolved": [
+        "Review account owner confirmation"
+      ]
+    }
+  },
+  {
+    "id": "h-mail-proof",
+    "expected": "verify_external_context",
+    "case": {
+      "case_id": "h-mail-proof",
+      "subject": "Synthetic subject",
+      "policy": "phishing",
+      "investigator": "Lab analyst",
+      "start": "2026-11-21T10:00:00Z",
+      "end": "2026-11-21T10:10:00Z",
+      "reviewed": "2026-11-21T10:12:00Z",
+      "as_of": "2026-11-21T10:15:00Z",
+      "evidence": [
+        {
+          "id": "E0",
+          "source": "mail",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "E1",
+          "source": "web",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:11:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "C0",
+          "source": "mail",
+          "action": "delivered",
+          "count": 0,
+          "refs": [
+            "E0"
+          ]
+        },
+        {
+          "id": "C1",
+          "source": "web",
+          "action": "clicked",
+          "count": 0,
+          "refs": [
+            "E1"
+          ]
+        }
+      ],
+      "mail_context": {
+        "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "as_of": "2026-11-21T10:15:00Z",
+        "confirmed": 0,
+        "potential": 1,
+        "unknown": 0,
+        "unmatched": 0,
+        "complete": true
+      }
+    }
+  },
+  {
+    "id": "h-mixed",
+    "expected": "inspect_observed_activity",
+    "case": {
+      "case_id": "h-mixed",
+      "subject": "Synthetic subject",
+      "policy": "data-transfer",
+      "investigator": "Lab analyst",
+      "start": "2026-11-21T10:00:00Z",
+      "end": "2026-11-21T10:10:00Z",
+      "reviewed": "2026-11-21T10:12:00Z",
+      "as_of": "2026-11-21T10:15:00Z",
+      "evidence": [
+        {
+          "id": "E0",
+          "source": "storage",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:11:00Z",
+          "status": "complete",
+          "events": [
+            {
+              "id": "OBS0",
+              "time": "2026-11-21T10:04:00Z",
+              "action": "downloaded"
+            }
+          ]
+        },
+        {
+          "id": "E1",
+          "source": "network",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:11:00Z",
+          "status": "partial",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "C0",
+          "source": "storage",
+          "action": "downloaded",
+          "count": 1,
+          "refs": [
+            "E0"
+          ]
+        },
+        {
+          "id": "C1",
+          "source": "network",
+          "action": "uploaded",
+          "count": 0,
+          "refs": [
+            "E1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "h-late",
+    "expected": "inspect_observed_activity",
+    "case": {
+      "case_id": "h-late",
+      "subject": "Synthetic subject",
+      "policy": "malicious-link",
+      "investigator": "Lab analyst",
+      "start": "2026-11-21T10:00:00Z",
+      "end": "2026-11-21T10:10:00Z",
+      "reviewed": "2026-11-21T10:12:00Z",
+      "as_of": "2026-11-21T10:15:00Z",
+      "evidence": [
+        {
+          "id": "E0",
+          "source": "web",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "E1",
+          "source": "endpoint",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "E-later",
+          "source": "web",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:13:00Z",
+          "status": "complete",
+          "events": [
+            {
+              "id": "late-observed",
+              "time": "2026-11-21T10:09:00Z",
+              "action": "clicked"
+            }
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "C0",
+          "source": "web",
+          "action": "clicked",
+          "count": 0,
+          "refs": [
+            "E0"
+          ]
+        },
+        {
+          "id": "C1",
+          "source": "endpoint",
+          "action": "executed",
+          "count": 0,
+          "refs": [
+            "E1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "h-ready-network",
+    "expected": "human_review",
+    "case": {
+      "case_id": "h-ready-network",
+      "subject": "Synthetic subject",
+      "policy": "data-transfer",
+      "investigator": "Lab analyst",
+      "start": "2026-11-21T10:00:00Z",
+      "end": "2026-11-21T10:10:00Z",
+      "reviewed": "2026-11-21T10:12:00Z",
+      "as_of": "2026-11-21T10:15:00Z",
+      "evidence": [
+        {
+          "id": "E0",
+          "source": "storage",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "E1",
+          "source": "network",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:11:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "C0",
+          "source": "storage",
+          "action": "downloaded",
+          "count": 0,
+          "refs": [
+            "E0"
+          ]
+        },
+        {
+          "id": "C1",
+          "source": "network",
+          "action": "uploaded",
+          "count": 0,
+          "refs": [
+            "E1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "h-failed-context",
+    "expected": "collect_evidence",
+    "case": {
+      "case_id": "h-failed-context",
+      "subject": "Synthetic subject",
+      "policy": "cloud-change",
+      "investigator": "Lab analyst",
+      "start": "2026-11-21T10:00:00Z",
+      "end": "2026-11-21T10:10:00Z",
+      "reviewed": "2026-11-21T10:12:00Z",
+      "as_of": "2026-11-21T10:15:00Z",
+      "evidence": [
+        {
+          "id": "E0",
+          "source": "cloud",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "E1",
+          "source": "directory",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:11:00Z",
+          "status": "failed",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "C0",
+          "source": "cloud",
+          "action": "modified",
+          "count": 0,
+          "refs": [
+            "E0"
+          ]
+        },
+        {
+          "id": "C1",
+          "source": "directory",
+          "action": "granted",
+          "count": 0,
+          "refs": [
+            "E1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "h-repair-refs",
+    "expected": "repair_citations",
+    "case": {
+      "case_id": "h-repair-refs",
+      "subject": "Synthetic subject",
+      "policy": "remote-access",
+      "investigator": "Lab analyst",
+      "start": "2026-11-21T10:00:00Z",
+      "end": "2026-11-21T10:10:00Z",
+      "reviewed": "2026-11-21T10:12:00Z",
+      "as_of": "2026-11-21T10:15:00Z",
+      "evidence": [
+        {
+          "id": "E0",
+          "source": "vpn",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "E1",
+          "source": "authentication",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:11:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "C0",
+          "source": "vpn",
+          "action": "connected",
+          "count": 0,
+          "refs": []
+        },
+        {
+          "id": "C1",
+          "source": "authentication",
+          "action": "success",
+          "count": 0,
+          "refs": [
+            "E1"
+          ]
+        }
+      ]
+    }
+  }
+]

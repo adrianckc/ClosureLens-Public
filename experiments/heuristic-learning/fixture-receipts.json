@@ -1,0 +1,10 @@
+{
+  "development": {
+    "sha256": "2b89967f4a14908301345c712ff6f84b6a40f10f19acf48c0d1ac67a9584dcb3",
+    "families": 6
+  },
+  "holdout": {
+    "sha256": "4a91c0fc2dde6fa3e15a3aa3d6039016cd7657e2d053d949b20f9387f6cd5412",
+    "families": 16
+  }
+}

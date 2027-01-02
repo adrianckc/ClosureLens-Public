@@ -1,0 +1,211 @@
+{
+  "summary": {
+    "split": "development",
+    "families": 6,
+    "exact_routing": 6,
+    "score_false_ready": 3,
+    "engine_false_ready": 0,
+    "candidate_false_ready": 0
+  },
+  "cases": [
+    {
+      "id": "dev-ready",
+      "expected": "human_review",
+      "existing_mode": "human_review",
+      "score_only": "human_review",
+      "quality": 100.0,
+      "gates": {
+        "REQUIRED": true,
+        "COVERAGE": true,
+        "CLAIMS": true,
+        "CITATIONS": true,
+        "OBSERVED": true,
+        "UNRESOLVED": true,
+        "DRAFT": true
+      },
+      "holds": {
+        "receipts": 0,
+        "gaps": 0
+      },
+      "claim_outcomes": [
+        "SUPPORTED",
+        "SUPPORTED"
+      ],
+      "engine_ms": 0.284,
+      "proposal": {
+        "primary": "human_review",
+        "all_reasons": [
+          "human_review"
+        ],
+        "disposition": "Ready for human review",
+        "automatic_action": false
+      }
+    },
+    {
+      "id": "dev-observed",
+      "expected": "inspect_observed_activity",
+      "existing_mode": "review_required",
+      "score_only": "human_review",
+      "quality": 100.0,
+      "gates": {
+        "REQUIRED": true,
+        "COVERAGE": true,
+        "CLAIMS": true,
+        "CITATIONS": true,
+        "OBSERVED": false,
+        "UNRESOLVED": true,
+        "DRAFT": true
+      },
+      "holds": {
+        "receipts": 0,
+        "gaps": 0
+      },
+      "claim_outcomes": [
+        "SUPPORTED",
+        "SUPPORTED"
+      ],
+      "engine_ms": 0.141,
+      "proposal": {
+        "primary": "inspect_observed_activity",
+        "all_reasons": [
+          "inspect_observed_activity"
+        ],
+        "disposition": "Review required",
+        "automatic_action": false
+      }
+    },
+    {
+      "id": "dev-partial",
+      "expected": "collect_evidence",
+      "existing_mode": "review_required",
+      "score_only": "review_required",
+      "quality": 60.0,
+      "gates": {
+        "REQUIRED": true,
+        "COVERAGE": false,
+        "CLAIMS": false,
+        "CITATIONS": false,
+        "OBSERVED": true,
+        "UNRESOLVED": true,
+        "DRAFT": true
+      },
+      "holds": {
+        "receipts": 0,
+        "gaps": 0
+      },
+      "claim_outcomes": [
+        "SUPPORTED",
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "engine_ms": 0.124,
+      "proposal": {
+        "primary": "collect_evidence",
+        "all_reasons": [
+          "collect_evidence",
+          "repair_citations"
+        ],
+        "disposition": "Review required",
+        "automatic_action": false
+      }
+    },
+    {
+      "id": "dev-citation",
+      "expected": "repair_citations",
+      "existing_mode": "review_required",
+      "score_only": "review_required",
+      "quality": 75.0,
+      "gates": {
+        "REQUIRED": true,
+        "COVERAGE": true,
+        "CLAIMS": false,
+        "CITATIONS": false,
+        "OBSERVED": true,
+        "UNRESOLVED": true,
+        "DRAFT": true
+      },
+      "holds": {
+        "receipts": 0,
+        "gaps": 0
+      },
+      "claim_outcomes": [
+        "CITATION_GAP",
+        "SUPPORTED"
+      ],
+      "engine_ms": 0.098,
+      "proposal": {
+        "primary": "repair_citations",
+        "all_reasons": [
+          "repair_citations"
+        ],
+        "disposition": "Review required",
+        "automatic_action": false
+      }
+    },
+    {
+      "id": "dev-draft",
+      "expected": "resolve_draft_or_open_items",
+      "existing_mode": "review_required",
+      "score_only": "human_review",
+      "quality": 100.0,
+      "gates": {
+        "REQUIRED": true,
+        "COVERAGE": true,
+        "CLAIMS": true,
+        "CITATIONS": true,
+        "OBSERVED": true,
+        "UNRESOLVED": true,
+        "DRAFT": false
+      },
+      "holds": {
+        "receipts": 0,
+        "gaps": 0
+      },
+      "claim_outcomes": [
+        "SUPPORTED",
+        "SUPPORTED"
+      ],
+      "engine_ms": 0.099,
+      "proposal": {
+        "primary": "resolve_draft_or_open_items",
+        "all_reasons": [
+          "resolve_draft_or_open_items"
+        ],
+        "disposition": "Review required",
+        "automatic_action": false
+      }
+    },
+    {
+      "id": "dev-future",
+      "expected": "collect_evidence",
+      "existing_mode": "review_required",
+      "score_only": "human_review",
+      "quality": 100.0,
+      "gates": {
+        "REQUIRED": true,
+        "COVERAGE": true,
+        "CLAIMS": true,
+        "CITATIONS": true,
+        "OBSERVED": true,
+        "UNRESOLVED": true,
+        "DRAFT": true
+      },
+      "holds": {
+        "receipts": 1,
+        "gaps": 0
+      },
+      "claim_outcomes": [
+        "SUPPORTED",
+        "SUPPORTED"
+      ],
+      "engine_ms": 0.097,
+      "proposal": {
+        "primary": "collect_evidence",
+        "all_reasons": [
+          "collect_evidence"
+        ],
+        "disposition": "Review required",
+        "automatic_action": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,346 @@
+[
+  {
+    "id": "dev-ready",
+    "expected": "human_review",
+    "case": {
+      "case_id": "dev-ready",
+      "subject": "Synthetic subject",
+      "policy": "suspicious-login",
+      "investigator": "Lab analyst",
+      "start": "2026-11-21T10:00:00Z",
+      "end": "2026-11-21T10:10:00Z",
+      "reviewed": "2026-11-21T10:12:00Z",
+      "as_of": "2026-11-21T10:15:00Z",
+      "evidence": [
+        {
+          "id": "E0",
+          "source": "authentication",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "E1",
+          "source": "mfa",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:11:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "C0",
+          "source": "authentication",
+          "action": "success",
+          "count": 0,
+          "refs": [
+            "E0"
+          ]
+        },
+        {
+          "id": "C1",
+          "source": "mfa",
+          "action": "denied",
+          "count": 0,
+          "refs": [
+            "E1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "dev-observed",
+    "expected": "inspect_observed_activity",
+    "case": {
+      "case_id": "dev-observed",
+      "subject": "Synthetic subject",
+      "policy": "suspicious-login",
+      "investigator": "Lab analyst",
+      "start": "2026-11-21T10:00:00Z",
+      "end": "2026-11-21T10:10:00Z",
+      "reviewed": "2026-11-21T10:12:00Z",
+      "as_of": "2026-11-21T10:15:00Z",
+      "evidence": [
+        {
+          "id": "E0",
+          "source": "authentication",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:11:00Z",
+          "status": "complete",
+          "events": [
+            {
+              "id": "OBS0",
+              "time": "2026-11-21T10:04:00Z",
+              "action": "success"
+            }
+          ]
+        },
+        {
+          "id": "E1",
+          "source": "mfa",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:11:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "C0",
+          "source": "authentication",
+          "action": "success",
+          "count": 1,
+          "refs": [
+            "E0"
+          ]
+        },
+        {
+          "id": "C1",
+          "source": "mfa",
+          "action": "denied",
+          "count": 0,
+          "refs": [
+            "E1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "dev-partial",
+    "expected": "collect_evidence",
+    "case": {
+      "case_id": "dev-partial",
+      "subject": "Synthetic subject",
+      "policy": "suspicious-login",
+      "investigator": "Lab analyst",
+      "start": "2026-11-21T10:00:00Z",
+      "end": "2026-11-21T10:10:00Z",
+      "reviewed": "2026-11-21T10:12:00Z",
+      "as_of": "2026-11-21T10:15:00Z",
+      "evidence": [
+        {
+          "id": "E0",
+          "source": "authentication",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "E1",
+          "source": "mfa",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:11:00Z",
+          "status": "partial",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "C0",
+          "source": "authentication",
+          "action": "success",
+          "count": 0,
+          "refs": [
+            "E0"
+          ]
+        },
+        {
+          "id": "C1",
+          "source": "mfa",
+          "action": "denied",
+          "count": 0,
+          "refs": [
+            "E1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "dev-citation",
+    "expected": "repair_citations",
+    "case": {
+      "case_id": "dev-citation",
+      "subject": "Synthetic subject",
+      "policy": "suspicious-login",
+      "investigator": "Lab analyst",
+      "start": "2026-11-21T10:00:00Z",
+      "end": "2026-11-21T10:10:00Z",
+      "reviewed": "2026-11-21T10:12:00Z",
+      "as_of": "2026-11-21T10:15:00Z",
+      "evidence": [
+        {
+          "id": "E0",
+          "source": "authentication",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "E1",
+          "source": "mfa",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:11:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "C0",
+          "source": "authentication",
+          "action": "success",
+          "count": 0,
+          "refs": []
+        },
+        {
+          "id": "C1",
+          "source": "mfa",
+          "action": "denied",
+          "count": 0,
+          "refs": [
+            "E1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "dev-draft",
+    "expected": "resolve_draft_or_open_items",
+    "case": {
+      "case_id": "dev-draft",
+      "subject": "Synthetic subject",
+      "policy": "suspicious-login",
+      "investigator": "Lab analyst",
+      "start": "2026-11-21T10:00:00Z",
+      "end": "2026-11-21T10:10:00Z",
+      "reviewed": "2026-11-21T10:12:00Z",
+      "as_of": "2026-11-21T10:15:00Z",
+      "evidence": [
+        {
+          "id": "E0",
+          "source": "authentication",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "E1",
+          "source": "mfa",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:11:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "C0",
+          "source": "authentication",
+          "action": "success",
+          "count": 0,
+          "refs": [
+            "E0"
+          ]
+        },
+        {
+          "id": "C1",
+          "source": "mfa",
+          "action": "denied",
+          "count": 0,
+          "refs": [
+            "E1"
+          ]
+        }
+      ],
+      "statements": [
+        {
+          "claim_id": "C0",
+          "count": 1,
+          "origin": "model"
+        }
+      ]
+    }
+  },
+  {
+    "id": "dev-future",
+    "expected": "collect_evidence",
+    "case": {
+      "case_id": "dev-future",
+      "subject": "Synthetic subject",
+      "policy": "suspicious-login",
+      "investigator": "Lab analyst",
+      "start": "2026-11-21T10:00:00Z",
+      "end": "2026-11-21T10:10:00Z",
+      "reviewed": "2026-11-21T10:12:00Z",
+      "as_of": "2026-11-21T10:15:00Z",
+      "evidence": [
+        {
+          "id": "E0",
+          "source": "authentication",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "E1",
+          "source": "mfa",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "E-later",
+          "source": "authentication",
+          "start": "2026-11-21T10:00:00Z",
+          "end": "2026-11-21T10:10:00Z",
+          "received": "2026-11-21T10:16:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "C0",
+          "source": "authentication",
+          "action": "success",
+          "count": 0,
+          "refs": [
+            "E0"
+          ]
+        },
+        {
+          "id": "C1",
+          "source": "mfa",
+          "action": "denied",
+          "count": 0,
+          "refs": [
+            "E1"
+          ]
+        }
+      ]
+    }
+  }
+]
