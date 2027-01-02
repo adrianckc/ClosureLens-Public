@@ -1,0 +1,1497 @@
+[
+  {
+    "id": "SOC-01",
+    "expected_action": "human_review",
+    "expected_ready_for_human_review": true,
+    "reason": "Both required checks cover full window; no matching activity. Human approval still required.",
+    "reference": "https://attack.mitre.org/techniques/T1078/",
+    "case": {
+      "case_id": "SOC-01",
+      "subject": "Synthetic scoped asset",
+      "policy": "suspicious-login",
+      "investigator": "Lab analyst",
+      "start": "2026-12-12T08:00:00Z",
+      "end": "2026-12-12T08:10:00Z",
+      "reviewed": "2026-12-12T08:12:00Z",
+      "as_of": "2026-12-12T08:20:00Z",
+      "evidence": [
+        {
+          "id": "R1",
+          "source": "authentication",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "R2",
+          "source": "mfa",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "authentication",
+          "action": "success",
+          "count": 0,
+          "refs": [
+            "R1"
+          ]
+        },
+        {
+          "id": "C2",
+          "source": "mfa",
+          "action": "denied",
+          "count": 0,
+          "refs": [
+            "R2"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "SOC-02",
+    "expected_action": "collect_evidence",
+    "expected_ready_for_human_review": false,
+    "reason": "VPN export covers only first half of incident interval; cannot infer absence.",
+    "reference": "https://attack.mitre.org/techniques/T1021/",
+    "case": {
+      "case_id": "SOC-02",
+      "subject": "Synthetic scoped asset",
+      "policy": "remote-access",
+      "investigator": "Lab analyst",
+      "start": "2026-12-12T08:00:00Z",
+      "end": "2026-12-12T08:10:00Z",
+      "reviewed": "2026-12-12T08:12:00Z",
+      "as_of": "2026-12-12T08:20:00Z",
+      "evidence": [
+        {
+          "id": "R1",
+          "source": "vpn",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:05:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "R2",
+          "source": "authentication",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "vpn",
+          "action": "connected",
+          "count": 0,
+          "refs": [
+            "R1"
+          ]
+        },
+        {
+          "id": "C2",
+          "source": "authentication",
+          "action": "success",
+          "count": 0,
+          "refs": [
+            "R2"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "SOC-03",
+    "expected_action": "inspect_observed_activity",
+    "expected_ready_for_human_review": false,
+    "reason": "Confirmed delivery requires impact analysis, not closure.",
+    "reference": "https://www.cisa.gov/sites/default/files/2024-08/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf",
+    "case": {
+      "case_id": "SOC-03",
+      "subject": "Synthetic scoped asset",
+      "policy": "phishing",
+      "investigator": "Lab analyst",
+      "start": "2026-12-12T08:00:00Z",
+      "end": "2026-12-12T08:10:00Z",
+      "reviewed": "2026-12-12T08:12:00Z",
+      "as_of": "2026-12-12T08:20:00Z",
+      "evidence": [
+        {
+          "id": "R1",
+          "source": "mail",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": [
+            {
+              "id": "O1-0",
+              "time": "2026-12-12T08:06:00Z",
+              "action": "delivered"
+            }
+          ]
+        },
+        {
+          "id": "R2",
+          "source": "web",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "mail",
+          "action": "delivered",
+          "count": 1,
+          "refs": [
+            "R1"
+          ]
+        },
+        {
+          "id": "C2",
+          "source": "web",
+          "action": "clicked",
+          "count": 0,
+          "refs": [
+            "R2"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "SOC-04",
+    "expected_action": "reconcile_claim_count",
+    "expected_ready_for_human_review": false,
+    "reason": "Claim says grant occurred but complete evidence shows zero grants. Reconcile false asserted count without implying observed activity.",
+    "reference": "https://attack.mitre.org/techniques/T1078/",
+    "case": {
+      "case_id": "SOC-04",
+      "subject": "Synthetic scoped asset",
+      "policy": "token-abuse",
+      "investigator": "Lab analyst",
+      "start": "2026-12-12T08:00:00Z",
+      "end": "2026-12-12T08:10:00Z",
+      "reviewed": "2026-12-12T08:12:00Z",
+      "as_of": "2026-12-12T08:20:00Z",
+      "evidence": [
+        {
+          "id": "R1",
+          "source": "oauth",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "R2",
+          "source": "authentication",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "oauth",
+          "action": "granted",
+          "count": 1,
+          "refs": [
+            "R1"
+          ]
+        },
+        {
+          "id": "C2",
+          "source": "authentication",
+          "action": "success",
+          "count": 0,
+          "refs": [
+            "R2"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "SOC-05",
+    "expected_action": "inspect_observed_activity",
+    "expected_ready_for_human_review": false,
+    "reason": "Confirmed upload takes priority, separately collect truncated storage evidence.",
+    "reference": "https://www.cisa.gov/sites/default/files/2024-08/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf",
+    "case": {
+      "case_id": "SOC-05",
+      "subject": "Synthetic scoped asset",
+      "policy": "data-transfer",
+      "investigator": "Lab analyst",
+      "start": "2026-12-12T08:00:00Z",
+      "end": "2026-12-12T08:10:00Z",
+      "reviewed": "2026-12-12T08:12:00Z",
+      "as_of": "2026-12-12T08:20:00Z",
+      "evidence": [
+        {
+          "id": "R1",
+          "source": "storage",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "truncated",
+          "events": []
+        },
+        {
+          "id": "R2",
+          "source": "network",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": [
+            {
+              "id": "O2-0",
+              "time": "2026-12-12T08:06:00Z",
+              "action": "uploaded"
+            }
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "storage",
+          "action": "downloaded",
+          "count": 0,
+          "refs": [
+            "R1"
+          ]
+        },
+        {
+          "id": "C2",
+          "source": "network",
+          "action": "uploaded",
+          "count": 1,
+          "refs": [
+            "R2"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "SOC-06",
+    "expected_action": "reconcile_claim_count",
+    "expected_ready_for_human_review": false,
+    "reason": "Three grants asserted, no grant event observed in complete directory evidence; reconcile count.",
+    "reference": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+    "case": {
+      "case_id": "SOC-06",
+      "subject": "Synthetic scoped asset",
+      "policy": "cloud-change",
+      "investigator": "Lab analyst",
+      "start": "2026-12-12T08:00:00Z",
+      "end": "2026-12-12T08:10:00Z",
+      "reviewed": "2026-12-12T08:12:00Z",
+      "as_of": "2026-12-12T08:20:00Z",
+      "evidence": [
+        {
+          "id": "R1",
+          "source": "cloud",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "R2",
+          "source": "directory",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "cloud",
+          "action": "modified",
+          "count": 0,
+          "refs": [
+            "R1"
+          ]
+        },
+        {
+          "id": "C2",
+          "source": "directory",
+          "action": "granted",
+          "count": 3,
+          "refs": [
+            "R2"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "SOC-07",
+    "expected_action": "repair_citations",
+    "expected_ready_for_human_review": false,
+    "reason": "Endpoint no-execution assertion uses unrelated network citation; replace with source-specific reference.",
+    "reference": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+    "case": {
+      "case_id": "SOC-07",
+      "subject": "Synthetic scoped asset",
+      "policy": "endpoint-alert",
+      "investigator": "Lab analyst",
+      "start": "2026-12-12T08:00:00Z",
+      "end": "2026-12-12T08:10:00Z",
+      "reviewed": "2026-12-12T08:12:00Z",
+      "as_of": "2026-12-12T08:20:00Z",
+      "evidence": [
+        {
+          "id": "R1",
+          "source": "endpoint",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "R2",
+          "source": "network",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "endpoint",
+          "action": "executed",
+          "count": 0,
+          "refs": [
+            "R2"
+          ]
+        },
+        {
+          "id": "C2",
+          "source": "network",
+          "action": "connected",
+          "count": 0,
+          "refs": [
+            "R2"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "SOC-08",
+    "expected_action": "complete_required_checks",
+    "expected_ready_for_human_review": false,
+    "reason": "Mail forwarding impact check missing despite receipt existing.",
+    "reference": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+    "case": {
+      "case_id": "SOC-08",
+      "subject": "Synthetic scoped asset",
+      "policy": "inbox-rule",
+      "investigator": "Lab analyst",
+      "start": "2026-12-12T08:00:00Z",
+      "end": "2026-12-12T08:10:00Z",
+      "reviewed": "2026-12-12T08:12:00Z",
+      "as_of": "2026-12-12T08:20:00Z",
+      "evidence": [
+        {
+          "id": "R1",
+          "source": "mailbox",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "R2",
+          "source": "mail",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "mailbox",
+          "action": "forward",
+          "count": 0,
+          "refs": [
+            "R1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "SOC-09",
+    "expected_action": "collect_evidence",
+    "expected_ready_for_human_review": false,
+    "reason": "MFA export unavailable; absence cannot be proved.",
+    "reference": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+    "case": {
+      "case_id": "SOC-09",
+      "subject": "Synthetic scoped asset",
+      "policy": "suspicious-login",
+      "investigator": "Lab analyst",
+      "start": "2026-12-12T08:00:00Z",
+      "end": "2026-12-12T08:10:00Z",
+      "reviewed": "2026-12-12T08:12:00Z",
+      "as_of": "2026-12-12T08:20:00Z",
+      "evidence": [
+        {
+          "id": "R1",
+          "source": "authentication",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "R2",
+          "source": "mfa",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "unavailable",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "authentication",
+          "action": "success",
+          "count": 0,
+          "refs": [
+            "R1"
+          ]
+        },
+        {
+          "id": "C2",
+          "source": "mfa",
+          "action": "denied",
+          "count": 0,
+          "refs": [
+            "R2"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "SOC-10",
+    "expected_action": "collect_evidence",
+    "expected_ready_for_human_review": false,
+    "reason": "New receipt exists outside current evidence cutoff. Advance review only after authorized evidence intake.",
+    "reference": "https://attack.mitre.org/techniques/T1021/",
+    "case": {
+      "case_id": "SOC-10",
+      "subject": "Synthetic scoped asset",
+      "policy": "remote-access",
+      "investigator": "Lab analyst",
+      "start": "2026-12-12T08:00:00Z",
+      "end": "2026-12-12T08:10:00Z",
+      "reviewed": "2026-12-12T08:12:00Z",
+      "as_of": "2026-12-12T08:20:00Z",
+      "evidence": [
+        {
+          "id": "R1",
+          "source": "vpn",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "R2",
+          "source": "authentication",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "R3",
+          "source": "vpn",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:25:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "vpn",
+          "action": "connected",
+          "count": 0,
+          "refs": [
+            "R1"
+          ]
+        },
+        {
+          "id": "C2",
+          "source": "authentication",
+          "action": "success",
+          "count": 0,
+          "refs": [
+            "R2"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "SOC-11",
+    "expected_action": "collect_evidence",
+    "expected_ready_for_human_review": false,
+    "reason": "A confirmed but future-dated coverage gap prevents release of current review.",
+    "reference": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+    "case": {
+      "case_id": "SOC-11",
+      "subject": "Synthetic scoped asset",
+      "policy": "cloud-change",
+      "investigator": "Lab analyst",
+      "start": "2026-12-12T08:00:00Z",
+      "end": "2026-12-12T08:10:00Z",
+      "reviewed": "2026-12-12T08:12:00Z",
+      "as_of": "2026-12-12T08:20:00Z",
+      "evidence": [
+        {
+          "id": "R1",
+          "source": "cloud",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "R2",
+          "source": "directory",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "cloud",
+          "action": "modified",
+          "count": 0,
+          "refs": [
+            "R1"
+          ]
+        },
+        {
+          "id": "C2",
+          "source": "directory",
+          "action": "granted",
+          "count": 0,
+          "refs": [
+            "R2"
+          ]
+        }
+      ],
+      "confirmed_gaps": [
+        {
+          "finding_id": "G1",
+          "case_id": "SOC-11",
+          "type": "telemetry_gap",
+          "source": "cloud",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:05:00Z",
+          "confirmed_at": "2026-12-12T08:25:00Z",
+          "status": "confirmed",
+          "evidence_refs": [
+            "GREC"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "SOC-12",
+    "expected_action": "collect_evidence",
+    "expected_ready_for_human_review": false,
+    "reason": "Confirmed network telemetry gap overrides apparent complete receipt.",
+    "reference": "https://www.cisa.gov/sites/default/files/2024-08/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf",
+    "case": {
+      "case_id": "SOC-12",
+      "subject": "Synthetic scoped asset",
+      "policy": "endpoint-alert",
+      "investigator": "Lab analyst",
+      "start": "2026-12-12T08:00:00Z",
+      "end": "2026-12-12T08:10:00Z",
+      "reviewed": "2026-12-12T08:12:00Z",
+      "as_of": "2026-12-12T08:20:00Z",
+      "evidence": [
+        {
+          "id": "R1",
+          "source": "endpoint",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "R2",
+          "source": "network",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "endpoint",
+          "action": "executed",
+          "count": 0,
+          "refs": [
+            "R1"
+          ]
+        },
+        {
+          "id": "C2",
+          "source": "network",
+          "action": "connected",
+          "count": 0,
+          "refs": [
+            "R2"
+          ]
+        }
+      ],
+      "confirmed_gaps": [
+        {
+          "finding_id": "G2",
+          "case_id": "SOC-12",
+          "type": "telemetry_gap",
+          "source": "network",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:05:00Z",
+          "confirmed_at": "2026-12-12T08:12:00Z",
+          "status": "confirmed",
+          "evidence_refs": [
+            "GREC"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "SOC-13",
+    "expected_action": "verify_external_context",
+    "expected_ready_for_human_review": false,
+    "reason": "External delivery evidence unresolved and incomplete; obtain proof before human-ready.",
+    "reference": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+    "case": {
+      "case_id": "SOC-13",
+      "subject": "Synthetic scoped asset",
+      "policy": "phishing",
+      "investigator": "Lab analyst",
+      "start": "2026-12-12T08:00:00Z",
+      "end": "2026-12-12T08:10:00Z",
+      "reviewed": "2026-12-12T08:12:00Z",
+      "as_of": "2026-12-12T08:20:00Z",
+      "evidence": [
+        {
+          "id": "R1",
+          "source": "mail",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "R2",
+          "source": "web",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "mail",
+          "action": "delivered",
+          "count": 0,
+          "refs": [
+            "R1"
+          ]
+        },
+        {
+          "id": "C2",
+          "source": "web",
+          "action": "clicked",
+          "count": 0,
+          "refs": [
+            "R2"
+          ]
+        }
+      ],
+      "mail_context": {
+        "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "as_of": "2026-12-12T08:12:00Z",
+        "confirmed": 1,
+        "potential": 0,
+        "unknown": 1,
+        "unmatched": 0,
+        "complete": false
+      }
+    }
+  },
+  {
+    "id": "SOC-14",
+    "expected_action": "resolve_draft_or_open_items",
+    "expected_ready_for_human_review": false,
+    "reason": "Model draft assertion is not tied to a claim; human must repair draft.",
+    "reference": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+    "case": {
+      "case_id": "SOC-14",
+      "subject": "Synthetic scoped asset",
+      "policy": "data-transfer",
+      "investigator": "Lab analyst",
+      "start": "2026-12-12T08:00:00Z",
+      "end": "2026-12-12T08:10:00Z",
+      "reviewed": "2026-12-12T08:12:00Z",
+      "as_of": "2026-12-12T08:20:00Z",
+      "evidence": [
+        {
+          "id": "R1",
+          "source": "storage",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "R2",
+          "source": "network",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "storage",
+          "action": "downloaded",
+          "count": 0,
+          "refs": [
+            "R1"
+          ]
+        },
+        {
+          "id": "C2",
+          "source": "network",
+          "action": "uploaded",
+          "count": 0,
+          "refs": [
+            "R2"
+          ]
+        }
+      ],
+      "statements": [
+        {
+          "claim_id": "unlinked-assertion",
+          "count": 0,
+          "origin": "model"
+        }
+      ]
+    }
+  },
+  {
+    "id": "SOC-15",
+    "expected_action": "resolve_draft_or_open_items",
+    "expected_ready_for_human_review": false,
+    "reason": "Account owner verification remains open despite no recorded events.",
+    "reference": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+    "case": {
+      "case_id": "SOC-15",
+      "subject": "Synthetic scoped asset",
+      "policy": "inbox-rule",
+      "investigator": "Lab analyst",
+      "start": "2026-12-12T08:00:00Z",
+      "end": "2026-12-12T08:10:00Z",
+      "reviewed": "2026-12-12T08:12:00Z",
+      "as_of": "2026-12-12T08:20:00Z",
+      "evidence": [
+        {
+          "id": "R1",
+          "source": "mailbox",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "R2",
+          "source": "mail",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "mailbox",
+          "action": "forward",
+          "count": 0,
+          "refs": [
+            "R1"
+          ]
+        },
+        {
+          "id": "C2",
+          "source": "mail",
+          "action": "forwarded",
+          "count": 0,
+          "refs": [
+            "R2"
+          ]
+        }
+      ],
+      "unresolved": [
+        "Confirm whether mail rule was authorized by owner"
+      ]
+    }
+  },
+  {
+    "id": "SOC-16",
+    "expected_action": "inspect_observed_activity",
+    "expected_ready_for_human_review": false,
+    "reason": "Duplicate receipt represents one actual session, not two; review observed session.",
+    "reference": "https://attack.mitre.org/techniques/T1021/",
+    "case": {
+      "case_id": "SOC-16",
+      "subject": "Synthetic scoped asset",
+      "policy": "remote-access",
+      "investigator": "Lab analyst",
+      "start": "2026-12-12T08:00:00Z",
+      "end": "2026-12-12T08:10:00Z",
+      "reviewed": "2026-12-12T08:12:00Z",
+      "as_of": "2026-12-12T08:20:00Z",
+      "evidence": [
+        {
+          "id": "R1",
+          "source": "vpn",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": [
+            {
+              "id": "O1-0",
+              "time": "2026-12-12T08:06:00Z",
+              "action": "connected"
+            }
+          ]
+        },
+        {
+          "id": "R2",
+          "source": "authentication",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "R3",
+          "source": "vpn",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": [
+            {
+              "id": "O1-0",
+              "time": "2026-12-12T08:06:00Z",
+              "action": "connected"
+            }
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "vpn",
+          "action": "connected",
+          "count": 1,
+          "refs": [
+            "R1",
+            "R3"
+          ]
+        },
+        {
+          "id": "C2",
+          "source": "authentication",
+          "action": "success",
+          "count": 0,
+          "refs": [
+            "R2"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "SOC-17",
+    "expected_action": "human_review",
+    "expected_ready_for_human_review": true,
+    "reason": "Two adjacent complete receipts cover whole interval; no event. Human review only.",
+    "reference": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+    "case": {
+      "case_id": "SOC-17",
+      "subject": "Synthetic scoped asset",
+      "policy": "token-abuse",
+      "investigator": "Lab analyst",
+      "start": "2026-12-12T08:00:00Z",
+      "end": "2026-12-12T08:10:00Z",
+      "reviewed": "2026-12-12T08:12:00Z",
+      "as_of": "2026-12-12T08:20:00Z",
+      "evidence": [
+        {
+          "id": "R1",
+          "source": "oauth",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:05:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "R2",
+          "source": "authentication",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "R3",
+          "source": "oauth",
+          "start": "2026-12-12T08:05:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "oauth",
+          "action": "granted",
+          "count": 0,
+          "refs": [
+            "R1",
+            "R3"
+          ]
+        },
+        {
+          "id": "C2",
+          "source": "authentication",
+          "action": "success",
+          "count": 0,
+          "refs": [
+            "R2"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "SOC-18",
+    "expected_action": "inspect_observed_activity",
+    "expected_ready_for_human_review": false,
+    "reason": "Later-in-window evidence contradicts previous no-click claim; investigate actual click.",
+    "reference": "https://www.cisa.gov/sites/default/files/2024-08/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf",
+    "case": {
+      "case_id": "SOC-18",
+      "subject": "Synthetic scoped asset",
+      "policy": "phishing",
+      "investigator": "Lab analyst",
+      "start": "2026-12-12T08:00:00Z",
+      "end": "2026-12-12T08:10:00Z",
+      "reviewed": "2026-12-12T08:12:00Z",
+      "as_of": "2026-12-12T08:20:00Z",
+      "evidence": [
+        {
+          "id": "R1",
+          "source": "mail",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "R2",
+          "source": "web",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "R3",
+          "source": "web",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:18:00Z",
+          "status": "complete",
+          "events": [
+            {
+              "id": "O-late",
+              "time": "2026-12-12T08:08:00Z",
+              "action": "clicked"
+            }
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "mail",
+          "action": "delivered",
+          "count": 0,
+          "refs": [
+            "R1"
+          ]
+        },
+        {
+          "id": "C2",
+          "source": "web",
+          "action": "clicked",
+          "count": 0,
+          "refs": [
+            "R2"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "SOC-19",
+    "expected_action": "complete_required_checks",
+    "expected_ready_for_human_review": false,
+    "reason": "Analyst required extra download check, claim missing.",
+    "reference": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+    "case": {
+      "case_id": "SOC-19",
+      "subject": "Synthetic scoped asset",
+      "policy": "endpoint-alert",
+      "investigator": "Lab analyst",
+      "start": "2026-12-12T08:00:00Z",
+      "end": "2026-12-12T08:10:00Z",
+      "reviewed": "2026-12-12T08:12:00Z",
+      "as_of": "2026-12-12T08:20:00Z",
+      "evidence": [
+        {
+          "id": "R1",
+          "source": "endpoint",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "R2",
+          "source": "network",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "R3",
+          "source": "storage",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "endpoint",
+          "action": "executed",
+          "count": 0,
+          "refs": [
+            "R1"
+          ]
+        },
+        {
+          "id": "C2",
+          "source": "network",
+          "action": "connected",
+          "count": 0,
+          "refs": [
+            "R2"
+          ]
+        }
+      ],
+      "additional_checks": {
+        "storage": "downloaded"
+      }
+    }
+  },
+  {
+    "id": "SOC-20",
+    "expected_action": "inspect_observed_activity",
+    "expected_ready_for_human_review": false,
+    "reason": "Real network upload must be reviewed first; unrelated overcount also needs reconciliation.",
+    "reference": "https://www.cisa.gov/sites/default/files/2024-08/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf",
+    "case": {
+      "case_id": "SOC-20",
+      "subject": "Synthetic scoped asset",
+      "policy": "data-transfer",
+      "investigator": "Lab analyst",
+      "start": "2026-12-12T08:00:00Z",
+      "end": "2026-12-12T08:10:00Z",
+      "reviewed": "2026-12-12T08:12:00Z",
+      "as_of": "2026-12-12T08:20:00Z",
+      "evidence": [
+        {
+          "id": "R1",
+          "source": "storage",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "R2",
+          "source": "network",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": [
+            {
+              "id": "O2-0",
+              "time": "2026-12-12T08:06:00Z",
+              "action": "uploaded"
+            }
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "storage",
+          "action": "downloaded",
+          "count": 2,
+          "refs": [
+            "R1"
+          ]
+        },
+        {
+          "id": "C2",
+          "source": "network",
+          "action": "uploaded",
+          "count": 1,
+          "refs": [
+            "R2"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "SOC-21",
+    "expected_action": "reconcile_claim_count",
+    "expected_ready_for_human_review": false,
+    "reason": "Two VPN connections asserted, zero matching events with complete coverage; no observed VPN session.",
+    "reference": "https://attack.mitre.org/techniques/T1021/",
+    "case": {
+      "case_id": "SOC-21",
+      "subject": "Synthetic scoped asset",
+      "policy": "remote-access",
+      "investigator": "Lab analyst",
+      "start": "2026-12-12T08:00:00Z",
+      "end": "2026-12-12T08:10:00Z",
+      "reviewed": "2026-12-12T08:12:00Z",
+      "as_of": "2026-12-12T08:20:00Z",
+      "evidence": [
+        {
+          "id": "R1",
+          "source": "vpn",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "R2",
+          "source": "authentication",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "vpn",
+          "action": "connected",
+          "count": 2,
+          "refs": [
+            "R1"
+          ]
+        },
+        {
+          "id": "C2",
+          "source": "authentication",
+          "action": "success",
+          "count": 0,
+          "refs": [
+            "R2"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "SOC-22",
+    "expected_action": "repair_citations",
+    "expected_ready_for_human_review": false,
+    "reason": "Repair independently required citations, then resolve open owner item.",
+    "reference": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+    "case": {
+      "case_id": "SOC-22",
+      "subject": "Synthetic scoped asset",
+      "policy": "phishing",
+      "investigator": "Lab analyst",
+      "start": "2026-12-12T08:00:00Z",
+      "end": "2026-12-12T08:10:00Z",
+      "reviewed": "2026-12-12T08:12:00Z",
+      "as_of": "2026-12-12T08:20:00Z",
+      "evidence": [
+        {
+          "id": "R1",
+          "source": "mail",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "R2",
+          "source": "web",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "mail",
+          "action": "delivered",
+          "count": 0,
+          "refs": [
+            "R1"
+          ]
+        },
+        {
+          "id": "C2",
+          "source": "web",
+          "action": "clicked",
+          "count": 0,
+          "refs": []
+        }
+      ],
+      "unresolved": [
+        "Owner callback pending"
+      ]
+    }
+  },
+  {
+    "id": "SOC-23",
+    "expected_action": "collect_evidence",
+    "expected_ready_for_human_review": false,
+    "reason": "Cloud data partial; missing entitlement claim is also a blocker. Safety-first next step: collect missing coverage.",
+    "reference": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+    "case": {
+      "case_id": "SOC-23",
+      "subject": "Synthetic scoped asset",
+      "policy": "cloud-change",
+      "investigator": "Lab analyst",
+      "start": "2026-12-12T08:00:00Z",
+      "end": "2026-12-12T08:10:00Z",
+      "reviewed": "2026-12-12T08:12:00Z",
+      "as_of": "2026-12-12T08:20:00Z",
+      "evidence": [
+        {
+          "id": "R1",
+          "source": "cloud",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "partial",
+          "events": []
+        },
+        {
+          "id": "R2",
+          "source": "directory",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "cloud",
+          "action": "modified",
+          "count": 0,
+          "refs": [
+            "R1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "SOC-24",
+    "expected_action": "human_review",
+    "expected_ready_for_human_review": true,
+    "reason": "External delivery assessment complete and clear, required receipts complete; no automatic closure.",
+    "reference": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+    "case": {
+      "case_id": "SOC-24",
+      "subject": "Synthetic scoped asset",
+      "policy": "inbox-rule",
+      "investigator": "Lab analyst",
+      "start": "2026-12-12T08:00:00Z",
+      "end": "2026-12-12T08:10:00Z",
+      "reviewed": "2026-12-12T08:12:00Z",
+      "as_of": "2026-12-12T08:20:00Z",
+      "evidence": [
+        {
+          "id": "R1",
+          "source": "mailbox",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "R2",
+          "source": "mail",
+          "start": "2026-12-12T08:00:00Z",
+          "end": "2026-12-12T08:10:00Z",
+          "received": "2026-12-12T08:11:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "mailbox",
+          "action": "forward",
+          "count": 0,
+          "refs": [
+            "R1"
+          ]
+        },
+        {
+          "id": "C2",
+          "source": "mail",
+          "action": "forwarded",
+          "count": 0,
+          "refs": [
+            "R2"
+          ]
+        }
+      ],
+      "mail_context": {
+        "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "as_of": "2026-12-12T08:12:00Z",
+        "confirmed": 0,
+        "potential": 0,
+        "unknown": 0,
+        "unmatched": 0,
+        "complete": true
+      }
+    }
+  }
+]

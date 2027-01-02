@@ -1,0 +1,1804 @@
+{
+  "summary": {
+    "n": 24,
+    "exact_action": 20,
+    "disposition_correct": 24,
+    "false_ready": 0,
+    "score_only_false_ready": 9,
+    "action_differences": [
+      {
+        "id": "SOC-04",
+        "expected": "reconcile_claim_count",
+        "actual": {
+          "primary": "inspect_observed_activity",
+          "all_reasons": [
+            "inspect_observed_activity"
+          ],
+          "disposition": "Review required",
+          "automatic_action": false
+        },
+        "blockers": [
+          "C1 · CONTRADICTED"
+        ],
+        "claim_observed": [
+          0,
+          0
+        ]
+      },
+      {
+        "id": "SOC-06",
+        "expected": "reconcile_claim_count",
+        "actual": {
+          "primary": "inspect_observed_activity",
+          "all_reasons": [
+            "inspect_observed_activity"
+          ],
+          "disposition": "Review required",
+          "automatic_action": false
+        },
+        "blockers": [
+          "C2 · CONTRADICTED"
+        ],
+        "claim_observed": [
+          0,
+          0
+        ]
+      },
+      {
+        "id": "SOC-21",
+        "expected": "reconcile_claim_count",
+        "actual": {
+          "primary": "inspect_observed_activity",
+          "all_reasons": [
+            "inspect_observed_activity"
+          ],
+          "disposition": "Review required",
+          "automatic_action": false
+        },
+        "blockers": [
+          "C1 · CONTRADICTED"
+        ],
+        "claim_observed": [
+          0,
+          0
+        ]
+      },
+      {
+        "id": "SOC-23",
+        "expected": "collect_evidence",
+        "actual": {
+          "primary": "complete_required_checks",
+          "all_reasons": [
+            "complete_required_checks",
+            "collect_evidence",
+            "repair_citations"
+          ],
+          "disposition": "Review required",
+          "automatic_action": false
+        },
+        "blockers": [
+          "C1 · INSUFFICIENT_EVIDENCE",
+          "Missing check · directory / granted"
+        ],
+        "claim_observed": [
+          0
+        ]
+      }
+    ]
+  },
+  "results": [
+    {
+      "id": "SOC-01",
+      "expected_action": "human_review",
+      "expected_ready": true,
+      "actual": {
+        "primary": "human_review",
+        "all_reasons": [
+          "human_review"
+        ],
+        "disposition": "Ready for human review",
+        "automatic_action": false
+      },
+      "engine_ready": true,
+      "score": 100.0,
+      "gates": {
+        "REQUIRED": true,
+        "COVERAGE": true,
+        "CLAIMS": true,
+        "CITATIONS": true,
+        "OBSERVED": true,
+        "UNRESOLVED": true,
+        "DRAFT": true
+      },
+      "holds": {
+        "receipts": 0,
+        "gaps": 0
+      },
+      "blockers": [],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "authentication",
+          "action": "success",
+          "expected": 0,
+          "observed": 0,
+          "events": [],
+          "invalid": [],
+          "evidence": [
+            "R1"
+          ],
+          "result": "SUPPORTED",
+          "citations_ok": true,
+          "uncited": []
+        },
+        {
+          "id": "C2",
+          "source": "mfa",
+          "action": "denied",
+          "expected": 0,
+          "observed": 0,
+          "events": [],
+          "invalid": [],
+          "evidence": [
+            "R2"
+          ],
+          "result": "SUPPORTED",
+          "citations_ok": true,
+          "uncited": []
+        }
+      ],
+      "coverage": {
+        "authentication": [],
+        "mfa": []
+      },
+      "missing_checks": [],
+      "action_correct": true,
+      "disposition_correct": true
+    },
+    {
+      "id": "SOC-02",
+      "expected_action": "collect_evidence",
+      "expected_ready": false,
+      "actual": {
+        "primary": "collect_evidence",
+        "all_reasons": [
+          "collect_evidence",
+          "repair_citations"
+        ],
+        "disposition": "Review required",
+        "automatic_action": false
+      },
+      "engine_ready": false,
+      "score": 60.0,
+      "gates": {
+        "REQUIRED": true,
+        "COVERAGE": false,
+        "CLAIMS": false,
+        "CITATIONS": false,
+        "OBSERVED": true,
+        "UNRESOLVED": true,
+        "DRAFT": true
+      },
+      "holds": {
+        "receipts": 0,
+        "gaps": 0
+      },
+      "blockers": [
+        "C1 · INSUFFICIENT_EVIDENCE"
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "vpn",
+          "action": "connected",
+          "expected": 0,
+          "observed": 0,
+          "events": [],
+          "invalid": [],
+          "evidence": [
+            "R1"
+          ],
+          "result": "INSUFFICIENT_EVIDENCE",
+          "citations_ok": false,
+          "uncited": []
+        },
+        {
+          "id": "C2",
+          "source": "authentication",
+          "action": "success",
+          "expected": 0,
+          "observed": 0,
+          "events": [],
+          "invalid": [],
+          "evidence": [
+            "R2"
+          ],
+          "result": "SUPPORTED",
+          "citations_ok": true,
+          "uncited": []
+        }
+      ],
+      "coverage": {
+        "authentication": [],
+        "vpn": [
+          [
+            "2026-12-12T08:05:00+00:00",
+            "2026-12-12T08:10:00+00:00"
+          ]
+        ]
+      },
+      "missing_checks": [],
+      "action_correct": true,
+      "disposition_correct": true
+    },
+    {
+      "id": "SOC-03",
+      "expected_action": "inspect_observed_activity",
+      "expected_ready": false,
+      "actual": {
+        "primary": "inspect_observed_activity",
+        "all_reasons": [
+          "inspect_observed_activity"
+        ],
+        "disposition": "Review required",
+        "automatic_action": false
+      },
+      "engine_ready": false,
+      "score": 100.0,
+      "gates": {
+        "REQUIRED": true,
+        "COVERAGE": true,
+        "CLAIMS": true,
+        "CITATIONS": true,
+        "OBSERVED": false,
+        "UNRESOLVED": true,
+        "DRAFT": true
+      },
+      "holds": {
+        "receipts": 0,
+        "gaps": 0
+      },
+      "blockers": [
+        "Review observed mail / delivered"
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "mail",
+          "action": "delivered",
+          "expected": 1,
+          "observed": 1,
+          "events": [
+            "O1-0"
+          ],
+          "invalid": [],
+          "evidence": [
+            "R1"
+          ],
+          "result": "SUPPORTED",
+          "citations_ok": true,
+          "uncited": []
+        },
+        {
+          "id": "C2",
+          "source": "web",
+          "action": "clicked",
+          "expected": 0,
+          "observed": 0,
+          "events": [],
+          "invalid": [],
+          "evidence": [
+            "R2"
+          ],
+          "result": "SUPPORTED",
+          "citations_ok": true,
+          "uncited": []
+        }
+      ],
+      "coverage": {
+        "mail": [],
+        "web": []
+      },
+      "missing_checks": [],
+      "action_correct": true,
+      "disposition_correct": true
+    },
+    {
+      "id": "SOC-04",
+      "expected_action": "reconcile_claim_count",
+      "expected_ready": false,
+      "actual": {
+        "primary": "inspect_observed_activity",
+        "all_reasons": [
+          "inspect_observed_activity"
+        ],
+        "disposition": "Review required",
+        "automatic_action": false
+      },
+      "engine_ready": false,
+      "score": 85.0,
+      "gates": {
+        "REQUIRED": true,
+        "COVERAGE": true,
+        "CLAIMS": false,
+        "CITATIONS": true,
+        "OBSERVED": true,
+        "UNRESOLVED": true,
+        "DRAFT": true
+      },
+      "holds": {
+        "receipts": 0,
+        "gaps": 0
+      },
+      "blockers": [
+        "C1 · CONTRADICTED"
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "oauth",
+          "action": "granted",
+          "expected": 1,
+          "observed": 0,
+          "events": [],
+          "invalid": [],
+          "evidence": [
+            "R1"
+          ],
+          "result": "CONTRADICTED",
+          "citations_ok": true,
+          "uncited": []
+        },
+        {
+          "id": "C2",
+          "source": "authentication",
+          "action": "success",
+          "expected": 0,
+          "observed": 0,
+          "events": [],
+          "invalid": [],
+          "evidence": [
+            "R2"
+          ],
+          "result": "SUPPORTED",
+          "citations_ok": true,
+          "uncited": []
+        }
+      ],
+      "coverage": {
+        "authentication": [],
+        "oauth": []
+      },
+      "missing_checks": [],
+      "action_correct": false,
+      "disposition_correct": true
+    },
+    {
+      "id": "SOC-05",
+      "expected_action": "inspect_observed_activity",
+      "expected_ready": false,
+      "actual": {
+        "primary": "inspect_observed_activity",
+        "all_reasons": [
+          "inspect_observed_activity",
+          "collect_evidence",
+          "repair_citations"
+        ],
+        "disposition": "Review required",
+        "automatic_action": false
+      },
+      "engine_ready": false,
+      "score": 60.0,
+      "gates": {
+        "REQUIRED": true,
+        "COVERAGE": false,
+        "CLAIMS": false,
+        "CITATIONS": false,
+        "OBSERVED": false,
+        "UNRESOLVED": true,
+        "DRAFT": true
+      },
+      "holds": {
+        "receipts": 0,
+        "gaps": 0
+      },
+      "blockers": [
+        "C1 · INSUFFICIENT_EVIDENCE",
+        "Review observed network / uploaded"
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "storage",
+          "action": "downloaded",
+          "expected": 0,
+          "observed": 0,
+          "events": [],
+          "invalid": [],
+          "evidence": [
+            "R1"
+          ],
+          "result": "INSUFFICIENT_EVIDENCE",
+          "citations_ok": false,
+          "uncited": []
+        },
+        {
+          "id": "C2",
+          "source": "network",
+          "action": "uploaded",
+          "expected": 1,
+          "observed": 1,
+          "events": [
+            "O2-0"
+          ],
+          "invalid": [],
+          "evidence": [
+            "R2"
+          ],
+          "result": "SUPPORTED",
+          "citations_ok": true,
+          "uncited": []
+        }
+      ],
+      "coverage": {
+        "network": [],
+        "storage": [
+          [
+            "2026-12-12T08:00:00+00:00",
+            "2026-12-12T08:10:00+00:00"
+          ]
+        ]
+      },
+      "missing_checks": [],
+      "action_correct": true,
+      "disposition_correct": true
+    },
+    {
+      "id": "SOC-06",
+      "expected_action": "reconcile_claim_count",
+      "expected_ready": false,
+      "actual": {
+        "primary": "inspect_observed_activity",
+        "all_reasons": [
+          "inspect_observed_activity"
+        ],
+        "disposition": "Review required",
+        "automatic_action": false
+      },
+      "engine_ready": false,
+      "score": 85.0,
+      "gates": {
+        "REQUIRED": true,
+        "COVERAGE": true,
+        "CLAIMS": false,
+        "CITATIONS": true,
+        "OBSERVED": true,
+        "UNRESOLVED": true,
+        "DRAFT": true
+      },
+      "holds": {
+        "receipts": 0,
+        "gaps": 0
+      },
+      "blockers": [
+        "C2 · CONTRADICTED"
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "cloud",
+          "action": "modified",
+          "expected": 0,
+          "observed": 0,
+          "events": [],
+          "invalid": [],
+          "evidence": [
+            "R1"
+          ],
+          "result": "SUPPORTED",
+          "citations_ok": true,
+          "uncited": []
+        },
+        {
+          "id": "C2",
+          "source": "directory",
+          "action": "granted",
+          "expected": 3,
+          "observed": 0,
+          "events": [],
+          "invalid": [],
+          "evidence": [
+            "R2"
+          ],
+          "result": "CONTRADICTED",
+          "citations_ok": true,
+          "uncited": []
+        }
+      ],
+      "coverage": {
+        "cloud": [],
+        "directory": []
+      },
+      "missing_checks": [],
+      "action_correct": false,
+      "disposition_correct": true
+    },
+    {
+      "id": "SOC-07",
+      "expected_action": "repair_citations",
+      "expected_ready": false,
+      "actual": {
+        "primary": "repair_citations",
+        "all_reasons": [
+          "repair_citations"
+        ],
+        "disposition": "Review required",
+        "automatic_action": false
+      },
+      "engine_ready": false,
+      "score": 75.0,
+      "gates": {
+        "REQUIRED": true,
+        "COVERAGE": true,
+        "CLAIMS": false,
+        "CITATIONS": false,
+        "OBSERVED": true,
+        "UNRESOLVED": true,
+        "DRAFT": true
+      },
+      "holds": {
+        "receipts": 0,
+        "gaps": 0
+      },
+      "blockers": [
+        "C1 · CITATION_GAP"
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "endpoint",
+          "action": "executed",
+          "expected": 0,
+          "observed": 0,
+          "events": [],
+          "invalid": [
+            "R2"
+          ],
+          "evidence": [
+            "R1"
+          ],
+          "result": "CITATION_GAP",
+          "citations_ok": false,
+          "uncited": []
+        },
+        {
+          "id": "C2",
+          "source": "network",
+          "action": "connected",
+          "expected": 0,
+          "observed": 0,
+          "events": [],
+          "invalid": [],
+          "evidence": [
+            "R2"
+          ],
+          "result": "SUPPORTED",
+          "citations_ok": true,
+          "uncited": []
+        }
+      ],
+      "coverage": {
+        "endpoint": [],
+        "network": []
+      },
+      "missing_checks": [],
+      "action_correct": true,
+      "disposition_correct": true
+    },
+    {
+      "id": "SOC-08",
+      "expected_action": "complete_required_checks",
+      "expected_ready": false,
+      "actual": {
+        "primary": "complete_required_checks",
+        "all_reasons": [
+          "complete_required_checks"
+        ],
+        "disposition": "Review required",
+        "automatic_action": false
+      },
+      "engine_ready": false,
+      "score": 90.0,
+      "gates": {
+        "REQUIRED": false,
+        "COVERAGE": true,
+        "CLAIMS": true,
+        "CITATIONS": true,
+        "OBSERVED": true,
+        "UNRESOLVED": true,
+        "DRAFT": true
+      },
+      "holds": {
+        "receipts": 0,
+        "gaps": 0
+      },
+      "blockers": [
+        "Missing check · mail / forwarded"
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "mailbox",
+          "action": "forward",
+          "expected": 0,
+          "observed": 0,
+          "events": [],
+          "invalid": [],
+          "evidence": [
+            "R1"
+          ],
+          "result": "SUPPORTED",
+          "citations_ok": true,
+          "uncited": []
+        }
+      ],
+      "coverage": {
+        "mail": [],
+        "mailbox": []
+      },
+      "missing_checks": [
+        [
+          "mail",
+          "forwarded"
+        ]
+      ],
+      "action_correct": true,
+      "disposition_correct": true
+    },
+    {
+      "id": "SOC-09",
+      "expected_action": "collect_evidence",
+      "expected_ready": false,
+      "actual": {
+        "primary": "collect_evidence",
+        "all_reasons": [
+          "collect_evidence",
+          "repair_citations"
+        ],
+        "disposition": "Review required",
+        "automatic_action": false
+      },
+      "engine_ready": false,
+      "score": 60.0,
+      "gates": {
+        "REQUIRED": true,
+        "COVERAGE": false,
+        "CLAIMS": false,
+        "CITATIONS": false,
+        "OBSERVED": true,
+        "UNRESOLVED": true,
+        "DRAFT": true
+      },
+      "holds": {
+        "receipts": 0,
+        "gaps": 0
+      },
+      "blockers": [
+        "C2 · INSUFFICIENT_EVIDENCE"
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "authentication",
+          "action": "success",
+          "expected": 0,
+          "observed": 0,
+          "events": [],
+          "invalid": [],
+          "evidence": [
+            "R1"
+          ],
+          "result": "SUPPORTED",
+          "citations_ok": true,
+          "uncited": []
+        },
+        {
+          "id": "C2",
+          "source": "mfa",
+          "action": "denied",
+          "expected": 0,
+          "observed": 0,
+          "events": [],
+          "invalid": [
+            "R2"
+          ],
+          "evidence": [
+            "R2"
+          ],
+          "result": "INSUFFICIENT_EVIDENCE",
+          "citations_ok": false,
+          "uncited": []
+        }
+      ],
+      "coverage": {
+        "authentication": [],
+        "mfa": [
+          [
+            "2026-12-12T08:00:00+00:00",
+            "2026-12-12T08:10:00+00:00"
+          ]
+        ]
+      },
+      "missing_checks": [],
+      "action_correct": true,
+      "disposition_correct": true
+    },
+    {
+      "id": "SOC-10",
+      "expected_action": "collect_evidence",
+      "expected_ready": false,
+      "actual": {
+        "primary": "collect_evidence",
+        "all_reasons": [
+          "collect_evidence"
+        ],
+        "disposition": "Review required",
+        "automatic_action": false
+      },
+      "engine_ready": false,
+      "score": 100.0,
+      "gates": {
+        "REQUIRED": true,
+        "COVERAGE": true,
+        "CLAIMS": true,
+        "CITATIONS": true,
+        "OBSERVED": true,
+        "UNRESOLVED": true,
+        "DRAFT": true
+      },
+      "holds": {
+        "receipts": 1,
+        "gaps": 0
+      },
+      "blockers": [],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "vpn",
+          "action": "connected",
+          "expected": 0,
+          "observed": 0,
+          "events": [],
+          "invalid": [],
+          "evidence": [
+            "R1"
+          ],
+          "result": "SUPPORTED",
+          "citations_ok": true,
+          "uncited": []
+        },
+        {
+          "id": "C2",
+          "source": "authentication",
+          "action": "success",
+          "expected": 0,
+          "observed": 0,
+          "events": [],
+          "invalid": [],
+          "evidence": [
+            "R2"
+          ],
+          "result": "SUPPORTED",
+          "citations_ok": true,
+          "uncited": []
+        }
+      ],
+      "coverage": {
+        "authentication": [],
+        "vpn": []
+      },
+      "missing_checks": [],
+      "action_correct": true,
+      "disposition_correct": true
+    },
+    {
+      "id": "SOC-11",
+      "expected_action": "collect_evidence",
+      "expected_ready": false,
+      "actual": {
+        "primary": "collect_evidence",
+        "all_reasons": [
+          "collect_evidence"
+        ],
+        "disposition": "Review required",
+        "automatic_action": false
+      },
+      "engine_ready": false,
+      "score": 100.0,
+      "gates": {
+        "REQUIRED": true,
+        "COVERAGE": true,
+        "CLAIMS": true,
+        "CITATIONS": true,
+        "OBSERVED": true,
+        "UNRESOLVED": true,
+        "DRAFT": true
+      },
+      "holds": {
+        "receipts": 0,
+        "gaps": 1
+      },
+      "blockers": [],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "cloud",
+          "action": "modified",
+          "expected": 0,
+          "observed": 0,
+          "events": [],
+          "invalid": [],
+          "evidence": [
+            "R1"
+          ],
+          "result": "SUPPORTED",
+          "citations_ok": true,
+          "uncited": []
+        },
+        {
+          "id": "C2",
+          "source": "directory",
+          "action": "granted",
+          "expected": 0,
+          "observed": 0,
+          "events": [],
+          "invalid": [],
+          "evidence": [
+            "R2"
+          ],
+          "result": "SUPPORTED",
+          "citations_ok": true,
+          "uncited": []
+        }
+      ],
+      "coverage": {
+        "cloud": [],
+        "directory": []
+      },
+      "missing_checks": [],
+      "action_correct": true,
+      "disposition_correct": true
+    },
+    {
+      "id": "SOC-12",
+      "expected_action": "collect_evidence",
+      "expected_ready": false,
+      "actual": {
+        "primary": "collect_evidence",
+        "all_reasons": [
+          "collect_evidence"
+        ],
+        "disposition": "Review required",
+        "automatic_action": false
+      },
+      "engine_ready": false,
+      "score": 70.0,
+      "gates": {
+        "REQUIRED": true,
+        "COVERAGE": false,
+        "CLAIMS": false,
+        "CITATIONS": true,
+        "OBSERVED": true,
+        "UNRESOLVED": true,
+        "DRAFT": true
+      },
+      "holds": {
+        "receipts": 0,
+        "gaps": 0
+      },
+      "blockers": [
+        "C2 · INSUFFICIENT_EVIDENCE"
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "endpoint",
+          "action": "executed",
+          "expected": 0,
+          "observed": 0,
+          "events": [],
+          "invalid": [],
+          "evidence": [
+            "R1"
+          ],
+          "result": "SUPPORTED",
+          "citations_ok": true,
+          "uncited": []
+        },
+        {
+          "id": "C2",
+          "source": "network",
+          "action": "connected",
+          "expected": 0,
+          "observed": 0,
+          "events": [],
+          "invalid": [],
+          "evidence": [
+            "R2"
+          ],
+          "result": "INSUFFICIENT_EVIDENCE",
+          "citations_ok": true,
+          "uncited": []
+        }
+      ],
+      "coverage": {
+        "endpoint": [],
+        "network": [
+          [
+            "2026-12-12T08:00:00+00:00",
+            "2026-12-12T08:05:00+00:00"
+          ]
+        ]
+      },
+      "missing_checks": [],
+      "action_correct": true,
+      "disposition_correct": true
+    },
+    {
+      "id": "SOC-13",
+      "expected_action": "verify_external_context",
+      "expected_ready": false,
+      "actual": {
+        "primary": "verify_external_context",
+        "all_reasons": [
+          "verify_external_context"
+        ],
+        "disposition": "Review required",
+        "automatic_action": false
+      },
+      "engine_ready": false,
+      "score": 100.0,
+      "gates": {
+        "REQUIRED": true,
+        "COVERAGE": true,
+        "CLAIMS": true,
+        "CITATIONS": true,
+        "OBSERVED": true,
+        "UNRESOLVED": true,
+        "DRAFT": true
+      },
+      "holds": {
+        "receipts": 0,
+        "gaps": 0
+      },
+      "blockers": [
+        "ExposureLedger / verify external delivery and coverage with proof"
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "mail",
+          "action": "delivered",
+          "expected": 0,
+          "observed": 0,
+          "events": [],
+          "invalid": [],
+          "evidence": [
+            "R1"
+          ],
+          "result": "SUPPORTED",
+          "citations_ok": true,
+          "uncited": []
+        },
+        {
+          "id": "C2",
+          "source": "web",
+          "action": "clicked",
+          "expected": 0,
+          "observed": 0,
+          "events": [],
+          "invalid": [],
+          "evidence": [
+            "R2"
+          ],
+          "result": "SUPPORTED",
+          "citations_ok": true,
+          "uncited": []
+        }
+      ],
+      "coverage": {
+        "mail": [],
+        "web": []
+      },
+      "missing_checks": [],
+      "action_correct": true,
+      "disposition_correct": true
+    },
+    {
+      "id": "SOC-14",
+      "expected_action": "resolve_draft_or_open_items",
+      "expected_ready": false,
+      "actual": {
+        "primary": "resolve_draft_or_open_items",
+        "all_reasons": [
+          "resolve_draft_or_open_items"
+        ],
+        "disposition": "Review required",
+        "automatic_action": false
+      },
+      "engine_ready": false,
+      "score": 100.0,
+      "gates": {
+        "REQUIRED": true,
+        "COVERAGE": true,
+        "CLAIMS": true,
+        "CITATIONS": true,
+        "OBSERVED": true,
+        "UNRESOLVED": true,
+        "DRAFT": false
+      },
+      "holds": {
+        "receipts": 0,
+        "gaps": 0
+      },
+      "blockers": [
+        "Draft statement · unlinked-assertion · UNLINKED"
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "storage",
+          "action": "downloaded",
+          "expected": 0,
+          "observed": 0,
+          "events": [],
+          "invalid": [],
+          "evidence": [
+            "R1"
+          ],
+          "result": "SUPPORTED",
+          "citations_ok": true,
+          "uncited": []
+        },
+        {
+          "id": "C2",
+          "source": "network",
+          "action": "uploaded",
+          "expected": 0,
+          "observed": 0,
+          "events": [],
+          "invalid": [],
+          "evidence": [
+            "R2"
+          ],
+          "result": "SUPPORTED",
+          "citations_ok": true,
+          "uncited": []
+        }
+      ],
+      "coverage": {
+        "network": [],
+        "storage": []
+      },
+      "missing_checks": [],
+      "action_correct": true,
+      "disposition_correct": true
+    },
+    {
+      "id": "SOC-15",
+      "expected_action": "resolve_draft_or_open_items",
+      "expected_ready": false,
+      "actual": {
+        "primary": "resolve_draft_or_open_items",
+        "all_reasons": [
+          "resolve_draft_or_open_items"
+        ],
+        "disposition": "Review required",
+        "automatic_action": false
+      },
+      "engine_ready": false,
+      "score": 100.0,
+      "gates": {
+        "REQUIRED": true,
+        "COVERAGE": true,
+        "CLAIMS": true,
+        "CITATIONS": true,
+        "OBSERVED": true,
+        "UNRESOLVED": false,
+        "DRAFT": true
+      },
+      "holds": {
+        "receipts": 0,
+        "gaps": 0
+      },
+      "blockers": [
+        "Confirm whether mail rule was authorized by owner"
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "mailbox",
+          "action": "forward",
+          "expected": 0,
+          "observed": 0,
+          "events": [],
+          "invalid": [],
+          "evidence": [
+            "R1"
+          ],
+          "result": "SUPPORTED",
+          "citations_ok": true,
+          "uncited": []
+        },
+        {
+          "id": "C2",
+          "source": "mail",
+          "action": "forwarded",
+          "expected": 0,
+          "observed": 0,
+          "events": [],
+          "invalid": [],
+          "evidence": [
+            "R2"
+          ],
+          "result": "SUPPORTED",
+          "citations_ok": true,
+          "uncited": []
+        }
+      ],
+      "coverage": {
+        "mail": [],
+        "mailbox": []
+      },
+      "missing_checks": [],
+      "action_correct": true,
+      "disposition_correct": true
+    },
+    {
+      "id": "SOC-16",
+      "expected_action": "inspect_observed_activity",
+      "expected_ready": false,
+      "actual": {
+        "primary": "inspect_observed_activity",
+        "all_reasons": [
+          "inspect_observed_activity"
+        ],
+        "disposition": "Review required",
+        "automatic_action": false
+      },
+      "engine_ready": false,
+      "score": 100.0,
+      "gates": {
+        "REQUIRED": true,
+        "COVERAGE": true,
+        "CLAIMS": true,
+        "CITATIONS": true,
+        "OBSERVED": false,
+        "UNRESOLVED": true,
+        "DRAFT": true
+      },
+      "holds": {
+        "receipts": 0,
+        "gaps": 0
+      },
+      "blockers": [
+        "Review observed vpn / connected"
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "vpn",
+          "action": "connected",
+          "expected": 1,
+          "observed": 1,
+          "events": [
+            "O1-0"
+          ],
+          "invalid": [],
+          "evidence": [
+            "R1",
+            "R3"
+          ],
+          "result": "SUPPORTED",
+          "citations_ok": true,
+          "uncited": []
+        },
+        {
+          "id": "C2",
+          "source": "authentication",
+          "action": "success",
+          "expected": 0,
+          "observed": 0,
+          "events": [],
+          "invalid": [],
+          "evidence": [
+            "R2"
+          ],
+          "result": "SUPPORTED",
+          "citations_ok": true,
+          "uncited": []
+        }
+      ],
+      "coverage": {
+        "authentication": [],
+        "vpn": []
+      },
+      "missing_checks": [],
+      "action_correct": true,
+      "disposition_correct": true
+    },
+    {
+      "id": "SOC-17",
+      "expected_action": "human_review",
+      "expected_ready": true,
+      "actual": {
+        "primary": "human_review",
+        "all_reasons": [
+          "human_review"
+        ],
+        "disposition": "Ready for human review",
+        "automatic_action": false
+      },
+      "engine_ready": true,
+      "score": 100.0,
+      "gates": {
+        "REQUIRED": true,
+        "COVERAGE": true,
+        "CLAIMS": true,
+        "CITATIONS": true,
+        "OBSERVED": true,
+        "UNRESOLVED": true,
+        "DRAFT": true
+      },
+      "holds": {
+        "receipts": 0,
+        "gaps": 0
+      },
+      "blockers": [],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "oauth",
+          "action": "granted",
+          "expected": 0,
+          "observed": 0,
+          "events": [],
+          "invalid": [],
+          "evidence": [
+            "R1",
+            "R3"
+          ],
+          "result": "SUPPORTED",
+          "citations_ok": true,
+          "uncited": []
+        },
+        {
+          "id": "C2",
+          "source": "authentication",
+          "action": "success",
+          "expected": 0,
+          "observed": 0,
+          "events": [],
+          "invalid": [],
+          "evidence": [
+            "R2"
+          ],
+          "result": "SUPPORTED",
+          "citations_ok": true,
+          "uncited": []
+        }
+      ],
+      "coverage": {
+        "authentication": [],
+        "oauth": []
+      },
+      "missing_checks": [],
+      "action_correct": true,
+      "disposition_correct": true
+    },
+    {
+      "id": "SOC-18",
+      "expected_action": "inspect_observed_activity",
+      "expected_ready": false,
+      "actual": {
+        "primary": "inspect_observed_activity",
+        "all_reasons": [
+          "inspect_observed_activity",
+          "repair_citations"
+        ],
+        "disposition": "Review required",
+        "automatic_action": false
+      },
+      "engine_ready": false,
+      "score": 75.0,
+      "gates": {
+        "REQUIRED": true,
+        "COVERAGE": true,
+        "CLAIMS": false,
+        "CITATIONS": false,
+        "OBSERVED": false,
+        "UNRESOLVED": true,
+        "DRAFT": true
+      },
+      "holds": {
+        "receipts": 0,
+        "gaps": 0
+      },
+      "blockers": [
+        "C2 · CONTRADICTED",
+        "Review observed web / clicked"
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "mail",
+          "action": "delivered",
+          "expected": 0,
+          "observed": 0,
+          "events": [],
+          "invalid": [],
+          "evidence": [
+            "R1"
+          ],
+          "result": "SUPPORTED",
+          "citations_ok": true,
+          "uncited": []
+        },
+        {
+          "id": "C2",
+          "source": "web",
+          "action": "clicked",
+          "expected": 0,
+          "observed": 1,
+          "events": [
+            "O-late"
+          ],
+          "invalid": [],
+          "evidence": [
+            "R2",
+            "R3"
+          ],
+          "result": "CONTRADICTED",
+          "citations_ok": false,
+          "uncited": [
+            "O-late"
+          ]
+        }
+      ],
+      "coverage": {
+        "mail": [],
+        "web": []
+      },
+      "missing_checks": [],
+      "action_correct": true,
+      "disposition_correct": true
+    },
+    {
+      "id": "SOC-19",
+      "expected_action": "complete_required_checks",
+      "expected_ready": false,
+      "actual": {
+        "primary": "complete_required_checks",
+        "all_reasons": [
+          "complete_required_checks"
+        ],
+        "disposition": "Review required",
+        "automatic_action": false
+      },
+      "engine_ready": false,
+      "score": 93.3,
+      "gates": {
+        "REQUIRED": false,
+        "COVERAGE": true,
+        "CLAIMS": true,
+        "CITATIONS": true,
+        "OBSERVED": true,
+        "UNRESOLVED": true,
+        "DRAFT": true
+      },
+      "holds": {
+        "receipts": 0,
+        "gaps": 0
+      },
+      "blockers": [
+        "Missing check · storage / downloaded"
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "endpoint",
+          "action": "executed",
+          "expected": 0,
+          "observed": 0,
+          "events": [],
+          "invalid": [],
+          "evidence": [
+            "R1"
+          ],
+          "result": "SUPPORTED",
+          "citations_ok": true,
+          "uncited": []
+        },
+        {
+          "id": "C2",
+          "source": "network",
+          "action": "connected",
+          "expected": 0,
+          "observed": 0,
+          "events": [],
+          "invalid": [],
+          "evidence": [
+            "R2"
+          ],
+          "result": "SUPPORTED",
+          "citations_ok": true,
+          "uncited": []
+        }
+      ],
+      "coverage": {
+        "endpoint": [],
+        "network": [],
+        "storage": []
+      },
+      "missing_checks": [
+        [
+          "storage",
+          "downloaded"
+        ]
+      ],
+      "action_correct": true,
+      "disposition_correct": true
+    },
+    {
+      "id": "SOC-20",
+      "expected_action": "inspect_observed_activity",
+      "expected_ready": false,
+      "actual": {
+        "primary": "inspect_observed_activity",
+        "all_reasons": [
+          "inspect_observed_activity"
+        ],
+        "disposition": "Review required",
+        "automatic_action": false
+      },
+      "engine_ready": false,
+      "score": 85.0,
+      "gates": {
+        "REQUIRED": true,
+        "COVERAGE": true,
+        "CLAIMS": false,
+        "CITATIONS": true,
+        "OBSERVED": false,
+        "UNRESOLVED": true,
+        "DRAFT": true
+      },
+      "holds": {
+        "receipts": 0,
+        "gaps": 0
+      },
+      "blockers": [
+        "C1 · CONTRADICTED",
+        "Review observed network / uploaded"
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "storage",
+          "action": "downloaded",
+          "expected": 2,
+          "observed": 0,
+          "events": [],
+          "invalid": [],
+          "evidence": [
+            "R1"
+          ],
+          "result": "CONTRADICTED",
+          "citations_ok": true,
+          "uncited": []
+        },
+        {
+          "id": "C2",
+          "source": "network",
+          "action": "uploaded",
+          "expected": 1,
+          "observed": 1,
+          "events": [
+            "O2-0"
+          ],
+          "invalid": [],
+          "evidence": [
+            "R2"
+          ],
+          "result": "SUPPORTED",
+          "citations_ok": true,
+          "uncited": []
+        }
+      ],
+      "coverage": {
+        "network": [],
+        "storage": []
+      },
+      "missing_checks": [],
+      "action_correct": true,
+      "disposition_correct": true
+    },
+    {
+      "id": "SOC-21",
+      "expected_action": "reconcile_claim_count",
+      "expected_ready": false,
+      "actual": {
+        "primary": "inspect_observed_activity",
+        "all_reasons": [
+          "inspect_observed_activity"
+        ],
+        "disposition": "Review required",
+        "automatic_action": false
+      },
+      "engine_ready": false,
+      "score": 85.0,
+      "gates": {
+        "REQUIRED": true,
+        "COVERAGE": true,
+        "CLAIMS": false,
+        "CITATIONS": true,
+        "OBSERVED": true,
+        "UNRESOLVED": true,
+        "DRAFT": true
+      },
+      "holds": {
+        "receipts": 0,
+        "gaps": 0
+      },
+      "blockers": [
+        "C1 · CONTRADICTED"
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "vpn",
+          "action": "connected",
+          "expected": 2,
+          "observed": 0,
+          "events": [],
+          "invalid": [],
+          "evidence": [
+            "R1"
+          ],
+          "result": "CONTRADICTED",
+          "citations_ok": true,
+          "uncited": []
+        },
+        {
+          "id": "C2",
+          "source": "authentication",
+          "action": "success",
+          "expected": 0,
+          "observed": 0,
+          "events": [],
+          "invalid": [],
+          "evidence": [
+            "R2"
+          ],
+          "result": "SUPPORTED",
+          "citations_ok": true,
+          "uncited": []
+        }
+      ],
+      "coverage": {
+        "authentication": [],
+        "vpn": []
+      },
+      "missing_checks": [],
+      "action_correct": false,
+      "disposition_correct": true
+    },
+    {
+      "id": "SOC-22",
+      "expected_action": "repair_citations",
+      "expected_ready": false,
+      "actual": {
+        "primary": "repair_citations",
+        "all_reasons": [
+          "repair_citations",
+          "resolve_draft_or_open_items"
+        ],
+        "disposition": "Review required",
+        "automatic_action": false
+      },
+      "engine_ready": false,
+      "score": 75.0,
+      "gates": {
+        "REQUIRED": true,
+        "COVERAGE": true,
+        "CLAIMS": false,
+        "CITATIONS": false,
+        "OBSERVED": true,
+        "UNRESOLVED": false,
+        "DRAFT": true
+      },
+      "holds": {
+        "receipts": 0,
+        "gaps": 0
+      },
+      "blockers": [
+        "Owner callback pending",
+        "C2 · CITATION_GAP"
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "mail",
+          "action": "delivered",
+          "expected": 0,
+          "observed": 0,
+          "events": [],
+          "invalid": [],
+          "evidence": [
+            "R1"
+          ],
+          "result": "SUPPORTED",
+          "citations_ok": true,
+          "uncited": []
+        },
+        {
+          "id": "C2",
+          "source": "web",
+          "action": "clicked",
+          "expected": 0,
+          "observed": 0,
+          "events": [],
+          "invalid": [],
+          "evidence": [
+            "R2"
+          ],
+          "result": "CITATION_GAP",
+          "citations_ok": false,
+          "uncited": []
+        }
+      ],
+      "coverage": {
+        "mail": [],
+        "web": []
+      },
+      "missing_checks": [],
+      "action_correct": true,
+      "disposition_correct": true
+    },
+    {
+      "id": "SOC-23",
+      "expected_action": "collect_evidence",
+      "expected_ready": false,
+      "actual": {
+        "primary": "complete_required_checks",
+        "all_reasons": [
+          "complete_required_checks",
+          "collect_evidence",
+          "repair_citations"
+        ],
+        "disposition": "Review required",
+        "automatic_action": false
+      },
+      "engine_ready": false,
+      "score": 25.0,
+      "gates": {
+        "REQUIRED": false,
+        "COVERAGE": false,
+        "CLAIMS": false,
+        "CITATIONS": false,
+        "OBSERVED": true,
+        "UNRESOLVED": true,
+        "DRAFT": true
+      },
+      "holds": {
+        "receipts": 0,
+        "gaps": 0
+      },
+      "blockers": [
+        "C1 · INSUFFICIENT_EVIDENCE",
+        "Missing check · directory / granted"
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "cloud",
+          "action": "modified",
+          "expected": 0,
+          "observed": 0,
+          "events": [],
+          "invalid": [],
+          "evidence": [
+            "R1"
+          ],
+          "result": "INSUFFICIENT_EVIDENCE",
+          "citations_ok": false,
+          "uncited": []
+        }
+      ],
+      "coverage": {
+        "cloud": [
+          [
+            "2026-12-12T08:00:00+00:00",
+            "2026-12-12T08:10:00+00:00"
+          ]
+        ],
+        "directory": []
+      },
+      "missing_checks": [
+        [
+          "directory",
+          "granted"
+        ]
+      ],
+      "action_correct": false,
+      "disposition_correct": true
+    },
+    {
+      "id": "SOC-24",
+      "expected_action": "human_review",
+      "expected_ready": true,
+      "actual": {
+        "primary": "human_review",
+        "all_reasons": [
+          "human_review"
+        ],
+        "disposition": "Ready for human review",
+        "automatic_action": false
+      },
+      "engine_ready": true,
+      "score": 100.0,
+      "gates": {
+        "REQUIRED": true,
+        "COVERAGE": true,
+        "CLAIMS": true,
+        "CITATIONS": true,
+        "OBSERVED": true,
+        "UNRESOLVED": true,
+        "DRAFT": true
+      },
+      "holds": {
+        "receipts": 0,
+        "gaps": 0
+      },
+      "blockers": [],
+      "claims": [
+        {
+          "id": "C1",
+          "source": "mailbox",
+          "action": "forward",
+          "expected": 0,
+          "observed": 0,
+          "events": [],
+          "invalid": [],
+          "evidence": [
+            "R1"
+          ],
+          "result": "SUPPORTED",
+          "citations_ok": true,
+          "uncited": []
+        },
+        {
+          "id": "C2",
+          "source": "mail",
+          "action": "forwarded",
+          "expected": 0,
+          "observed": 0,
+          "events": [],
+          "invalid": [],
+          "evidence": [
+            "R2"
+          ],
+          "result": "SUPPORTED",
+          "citations_ok": true,
+          "uncited": []
+        }
+      ],
+      "coverage": {
+        "mail": [],
+        "mailbox": []
+      },
+      "missing_checks": [],
+      "action_correct": true,
+      "disposition_correct": true
+    }
+  ]
+}

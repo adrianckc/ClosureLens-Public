@@ -36,3 +36,22 @@ class HeuristicRouting(TestCase):
 
     def test_invalid_case_remains_invalid(self):
         with self.assertRaises(ValueError):HL.recommend({})
+
+    def test_independent_safety_and_routing(self):
+        independent=ROOT/"independent-20270102"
+        for name in ("frozen-soc-scenarios","fresh-v2-holdout"):
+            raw=(independent/f"{name}.json").read_bytes()
+            self.assertEqual(hashlib.sha256(raw).hexdigest(),
+                             (independent/f"{name}.sha256").read_text().strip())
+            for row in json.loads(raw):
+                with self.subTest(suite=name,case=row["id"]):
+                    case=deepcopy(row["case"])
+                    base=analyze(case)
+                    result=HL.recommend(case)
+                    self.assertEqual(case,row["case"])
+                    self.assertEqual(result["primary"],row["expected_action"])
+                    self.assertEqual(result["disposition"],base["mode"])
+                    self.assertEqual(base["mode"]=="Ready for human review",
+                                     row["expected_ready_for_human_review"])
+                    self.assertIs(result["automatic_action"],False)
+                    self.assertTrue(set(row.get("expected_secondary",[])) <= set(result["all_reasons"]))

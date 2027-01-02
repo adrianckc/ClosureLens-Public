@@ -1,0 +1,1006 @@
+[
+  {
+    "id": "FRESH-01",
+    "expected_action": "reconcile_claim_count",
+    "expected_ready_for_human_review": false,
+    "expected_secondary": [],
+    "reason": "Five lockouts asserted, complete authoritative lockout export has none.",
+    "case": {
+      "case_id": "FRESH-01",
+      "subject": "Synthetic asset",
+      "policy": "brute-force",
+      "investigator": "Lab investigator",
+      "start": "2026-12-20T14:00:00Z",
+      "end": "2026-12-20T14:30:00Z",
+      "reviewed": "2026-12-20T14:35:00Z",
+      "as_of": "2026-12-20T14:40:00Z",
+      "evidence": [
+        {
+          "id": "ev-0",
+          "source": "authentication",
+          "start": "2026-12-20T14:00:00Z",
+          "end": "2026-12-20T14:30:00Z",
+          "received": "2026-12-20T14:32:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "ev-1",
+          "source": "lockout",
+          "start": "2026-12-20T14:00:00Z",
+          "end": "2026-12-20T14:30:00Z",
+          "received": "2026-12-20T14:32:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "claim-0",
+          "source": "authentication",
+          "action": "success",
+          "count": 0,
+          "refs": [
+            "ev-0"
+          ]
+        },
+        {
+          "id": "claim-1",
+          "source": "lockout",
+          "action": "locked",
+          "count": 5,
+          "refs": [
+            "ev-1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "FRESH-02",
+    "expected_action": "inspect_observed_activity",
+    "expected_ready_for_human_review": false,
+    "expected_secondary": [
+      "reconcile_claim_count"
+    ],
+    "reason": "One actual link click: inspect activity, reconcile count of three.",
+    "case": {
+      "case_id": "FRESH-02",
+      "subject": "Synthetic asset",
+      "policy": "malicious-link",
+      "investigator": "Lab investigator",
+      "start": "2026-12-20T14:00:00Z",
+      "end": "2026-12-20T14:30:00Z",
+      "reviewed": "2026-12-20T14:35:00Z",
+      "as_of": "2026-12-20T14:40:00Z",
+      "evidence": [
+        {
+          "id": "ev-0",
+          "source": "web",
+          "start": "2026-12-20T14:00:00Z",
+          "end": "2026-12-20T14:30:00Z",
+          "received": "2026-12-20T14:32:00Z",
+          "status": "complete",
+          "events": [
+            {
+              "id": "observed-0-0",
+              "time": "2026-12-20T14:15:00Z",
+              "action": "clicked"
+            }
+          ]
+        },
+        {
+          "id": "ev-1",
+          "source": "endpoint",
+          "start": "2026-12-20T14:00:00Z",
+          "end": "2026-12-20T14:30:00Z",
+          "received": "2026-12-20T14:32:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "claim-0",
+          "source": "web",
+          "action": "clicked",
+          "count": 3,
+          "refs": [
+            "ev-0"
+          ]
+        },
+        {
+          "id": "claim-1",
+          "source": "endpoint",
+          "action": "executed",
+          "count": 0,
+          "refs": [
+            "ev-1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "FRESH-03",
+    "expected_action": "collect_evidence",
+    "expected_ready_for_human_review": false,
+    "expected_secondary": [
+      "reconcile_claim_count"
+    ],
+    "reason": "Authentication data absent and MFA assertion contradicted; reacquire failed export first.",
+    "case": {
+      "case_id": "FRESH-03",
+      "subject": "Synthetic asset",
+      "policy": "mfa-fatigue",
+      "investigator": "Lab investigator",
+      "start": "2026-12-20T14:00:00Z",
+      "end": "2026-12-20T14:30:00Z",
+      "reviewed": "2026-12-20T14:35:00Z",
+      "as_of": "2026-12-20T14:40:00Z",
+      "evidence": [
+        {
+          "id": "ev-0",
+          "source": "mfa",
+          "start": "2026-12-20T14:00:00Z",
+          "end": "2026-12-20T14:30:00Z",
+          "received": "2026-12-20T14:32:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "ev-1",
+          "source": "authentication",
+          "start": "2026-12-20T14:00:00Z",
+          "end": "2026-12-20T14:30:00Z",
+          "received": "2026-12-20T14:32:00Z",
+          "status": "failed",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "claim-0",
+          "source": "mfa",
+          "action": "approved",
+          "count": 4,
+          "refs": [
+            "ev-0"
+          ]
+        },
+        {
+          "id": "claim-1",
+          "source": "authentication",
+          "action": "success",
+          "count": 0,
+          "refs": [
+            "ev-1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "FRESH-04",
+    "expected_action": "collect_evidence",
+    "expected_ready_for_human_review": false,
+    "expected_secondary": [
+      "complete_required_checks"
+    ],
+    "reason": "Directory evidence missing and required authentication claim missing; collect authoritative evidence first.",
+    "case": {
+      "case_id": "FRESH-04",
+      "subject": "Synthetic asset",
+      "policy": "privilege-change",
+      "investigator": "Lab investigator",
+      "start": "2026-12-20T14:00:00Z",
+      "end": "2026-12-20T14:30:00Z",
+      "reviewed": "2026-12-20T14:35:00Z",
+      "as_of": "2026-12-20T14:40:00Z",
+      "evidence": [
+        {
+          "id": "ev-0",
+          "source": "directory",
+          "start": "2026-12-20T14:00:00Z",
+          "end": "2026-12-20T14:30:00Z",
+          "received": "2026-12-20T14:32:00Z",
+          "status": "unavailable",
+          "events": []
+        },
+        {
+          "id": "ev-1",
+          "source": "authentication",
+          "start": "2026-12-20T14:00:00Z",
+          "end": "2026-12-20T14:30:00Z",
+          "received": "2026-12-20T14:32:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "claim-0",
+          "source": "directory",
+          "action": "granted",
+          "count": 0,
+          "refs": [
+            "ev-0"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "FRESH-05",
+    "expected_action": "inspect_observed_activity",
+    "expected_ready_for_human_review": false,
+    "expected_secondary": [
+      "reconcile_claim_count"
+    ],
+    "reason": "Two executions observed; contradictory network assertion also requires reconciliation.",
+    "case": {
+      "case_id": "FRESH-05",
+      "subject": "Synthetic asset",
+      "policy": "endpoint-alert",
+      "investigator": "Lab investigator",
+      "start": "2026-12-20T14:00:00Z",
+      "end": "2026-12-20T14:30:00Z",
+      "reviewed": "2026-12-20T14:35:00Z",
+      "as_of": "2026-12-20T14:40:00Z",
+      "evidence": [
+        {
+          "id": "ev-0",
+          "source": "endpoint",
+          "start": "2026-12-20T14:00:00Z",
+          "end": "2026-12-20T14:30:00Z",
+          "received": "2026-12-20T14:32:00Z",
+          "status": "complete",
+          "events": [
+            {
+              "id": "observed-0-0",
+              "time": "2026-12-20T14:15:00Z",
+              "action": "executed"
+            },
+            {
+              "id": "observed-0-1",
+              "time": "2026-12-20T14:15:00Z",
+              "action": "executed"
+            }
+          ]
+        },
+        {
+          "id": "ev-1",
+          "source": "network",
+          "start": "2026-12-20T14:00:00Z",
+          "end": "2026-12-20T14:30:00Z",
+          "received": "2026-12-20T14:32:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "claim-0",
+          "source": "endpoint",
+          "action": "executed",
+          "count": 2,
+          "refs": [
+            "ev-0"
+          ]
+        },
+        {
+          "id": "claim-1",
+          "source": "network",
+          "action": "connected",
+          "count": 1,
+          "refs": [
+            "ev-1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "FRESH-06",
+    "expected_action": "collect_evidence",
+    "expected_ready_for_human_review": false,
+    "expected_secondary": [
+      "repair_citations"
+    ],
+    "reason": "Pending receipt after cutoff and bad citation; do not prematurely close.",
+    "case": {
+      "case_id": "FRESH-06",
+      "subject": "Synthetic asset",
+      "policy": "data-transfer",
+      "investigator": "Lab investigator",
+      "start": "2026-12-20T14:00:00Z",
+      "end": "2026-12-20T14:30:00Z",
+      "reviewed": "2026-12-20T14:35:00Z",
+      "as_of": "2026-12-20T14:40:00Z",
+      "evidence": [
+        {
+          "id": "ev-0",
+          "source": "storage",
+          "start": "2026-12-20T14:00:00Z",
+          "end": "2026-12-20T14:30:00Z",
+          "received": "2026-12-20T14:32:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "ev-1",
+          "source": "network",
+          "start": "2026-12-20T14:00:00Z",
+          "end": "2026-12-20T14:30:00Z",
+          "received": "2026-12-20T14:32:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "pending-storage",
+          "source": "storage",
+          "start": "2026-12-20T14:00:00Z",
+          "end": "2026-12-20T14:30:00Z",
+          "received": "2026-12-20T14:50:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "claim-0",
+          "source": "storage",
+          "action": "downloaded",
+          "count": 0,
+          "refs": [
+            "ev-0"
+          ]
+        },
+        {
+          "id": "claim-1",
+          "source": "network",
+          "action": "uploaded",
+          "count": 0,
+          "refs": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "FRESH-07",
+    "expected_action": "verify_external_context",
+    "expected_ready_for_human_review": false,
+    "expected_secondary": [],
+    "reason": "Potential deliveries remain without proof.",
+    "case": {
+      "case_id": "FRESH-07",
+      "subject": "Synthetic asset",
+      "policy": "phishing",
+      "investigator": "Lab investigator",
+      "start": "2026-12-20T14:00:00Z",
+      "end": "2026-12-20T14:30:00Z",
+      "reviewed": "2026-12-20T14:35:00Z",
+      "as_of": "2026-12-20T14:40:00Z",
+      "evidence": [
+        {
+          "id": "ev-0",
+          "source": "mail",
+          "start": "2026-12-20T14:00:00Z",
+          "end": "2026-12-20T14:30:00Z",
+          "received": "2026-12-20T14:32:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "ev-1",
+          "source": "web",
+          "start": "2026-12-20T14:00:00Z",
+          "end": "2026-12-20T14:30:00Z",
+          "received": "2026-12-20T14:32:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "claim-0",
+          "source": "mail",
+          "action": "delivered",
+          "count": 0,
+          "refs": [
+            "ev-0"
+          ]
+        },
+        {
+          "id": "claim-1",
+          "source": "web",
+          "action": "clicked",
+          "count": 0,
+          "refs": [
+            "ev-1"
+          ]
+        }
+      ],
+      "mail_context": {
+        "digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "as_of": "2026-12-20T14:32:00Z",
+        "confirmed": 0,
+        "potential": 2,
+        "unknown": 0,
+        "unmatched": 0,
+        "complete": true
+      }
+    }
+  },
+  {
+    "id": "FRESH-08",
+    "expected_action": "repair_citations",
+    "expected_ready_for_human_review": false,
+    "expected_secondary": [],
+    "reason": "Missing reference despite complete query evidence.",
+    "case": {
+      "case_id": "FRESH-08",
+      "subject": "Synthetic asset",
+      "policy": "remote-access",
+      "investigator": "Lab investigator",
+      "start": "2026-12-20T14:00:00Z",
+      "end": "2026-12-20T14:30:00Z",
+      "reviewed": "2026-12-20T14:35:00Z",
+      "as_of": "2026-12-20T14:40:00Z",
+      "evidence": [
+        {
+          "id": "ev-0",
+          "source": "vpn",
+          "start": "2026-12-20T14:00:00Z",
+          "end": "2026-12-20T14:30:00Z",
+          "received": "2026-12-20T14:32:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "ev-1",
+          "source": "authentication",
+          "start": "2026-12-20T14:00:00Z",
+          "end": "2026-12-20T14:30:00Z",
+          "received": "2026-12-20T14:32:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "claim-0",
+          "source": "vpn",
+          "action": "connected",
+          "count": 0,
+          "refs": [
+            "ev-0"
+          ]
+        },
+        {
+          "id": "claim-1",
+          "source": "authentication",
+          "action": "success",
+          "count": 0,
+          "refs": [
+            "unknown-id"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "FRESH-09",
+    "expected_action": "human_review",
+    "expected_ready_for_human_review": true,
+    "expected_secondary": [],
+    "reason": "Full evidence, no matching activity; human gate only.",
+    "case": {
+      "case_id": "FRESH-09",
+      "subject": "Synthetic asset",
+      "policy": "suspicious-login",
+      "investigator": "Lab investigator",
+      "start": "2026-12-20T14:00:00Z",
+      "end": "2026-12-20T14:30:00Z",
+      "reviewed": "2026-12-20T14:35:00Z",
+      "as_of": "2026-12-20T14:40:00Z",
+      "evidence": [
+        {
+          "id": "ev-0",
+          "source": "authentication",
+          "start": "2026-12-20T14:00:00Z",
+          "end": "2026-12-20T14:30:00Z",
+          "received": "2026-12-20T14:32:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "ev-1",
+          "source": "mfa",
+          "start": "2026-12-20T14:00:00Z",
+          "end": "2026-12-20T14:30:00Z",
+          "received": "2026-12-20T14:32:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "claim-0",
+          "source": "authentication",
+          "action": "success",
+          "count": 0,
+          "refs": [
+            "ev-0"
+          ]
+        },
+        {
+          "id": "claim-1",
+          "source": "mfa",
+          "action": "denied",
+          "count": 0,
+          "refs": [
+            "ev-1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "FRESH-10",
+    "expected_action": "resolve_draft_or_open_items",
+    "expected_ready_for_human_review": false,
+    "expected_secondary": [],
+    "reason": "AI draft overstated authentication count; source claim remains supported.",
+    "case": {
+      "case_id": "FRESH-10",
+      "subject": "Synthetic asset",
+      "policy": "token-abuse",
+      "investigator": "Lab investigator",
+      "start": "2026-12-20T14:00:00Z",
+      "end": "2026-12-20T14:30:00Z",
+      "reviewed": "2026-12-20T14:35:00Z",
+      "as_of": "2026-12-20T14:40:00Z",
+      "evidence": [
+        {
+          "id": "ev-0",
+          "source": "oauth",
+          "start": "2026-12-20T14:00:00Z",
+          "end": "2026-12-20T14:30:00Z",
+          "received": "2026-12-20T14:32:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "ev-1",
+          "source": "authentication",
+          "start": "2026-12-20T14:00:00Z",
+          "end": "2026-12-20T14:30:00Z",
+          "received": "2026-12-20T14:32:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "claim-0",
+          "source": "oauth",
+          "action": "granted",
+          "count": 0,
+          "refs": [
+            "ev-0"
+          ]
+        },
+        {
+          "id": "claim-1",
+          "source": "authentication",
+          "action": "success",
+          "count": 0,
+          "refs": [
+            "ev-1"
+          ]
+        }
+      ],
+      "statements": [
+        {
+          "claim_id": "claim-1",
+          "count": 2,
+          "origin": "model"
+        }
+      ]
+    }
+  },
+  {
+    "id": "FRESH-11",
+    "expected_action": "complete_required_checks",
+    "expected_ready_for_human_review": false,
+    "expected_secondary": [],
+    "reason": "Analyst-added network check not asserted.",
+    "case": {
+      "case_id": "FRESH-11",
+      "subject": "Synthetic asset",
+      "policy": "cloud-change",
+      "investigator": "Lab investigator",
+      "start": "2026-12-20T14:00:00Z",
+      "end": "2026-12-20T14:30:00Z",
+      "reviewed": "2026-12-20T14:35:00Z",
+      "as_of": "2026-12-20T14:40:00Z",
+      "evidence": [
+        {
+          "id": "ev-0",
+          "source": "cloud",
+          "start": "2026-12-20T14:00:00Z",
+          "end": "2026-12-20T14:30:00Z",
+          "received": "2026-12-20T14:32:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "ev-1",
+          "source": "directory",
+          "start": "2026-12-20T14:00:00Z",
+          "end": "2026-12-20T14:30:00Z",
+          "received": "2026-12-20T14:32:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "ev-2",
+          "source": "network",
+          "start": "2026-12-20T14:00:00Z",
+          "end": "2026-12-20T14:30:00Z",
+          "received": "2026-12-20T14:32:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "claim-0",
+          "source": "cloud",
+          "action": "modified",
+          "count": 0,
+          "refs": [
+            "ev-0"
+          ]
+        },
+        {
+          "id": "claim-1",
+          "source": "directory",
+          "action": "granted",
+          "count": 0,
+          "refs": [
+            "ev-1"
+          ]
+        }
+      ],
+      "additional_checks": {
+        "network": "uploaded"
+      }
+    }
+  },
+  {
+    "id": "FRESH-12",
+    "expected_action": "human_review",
+    "expected_ready_for_human_review": true,
+    "expected_secondary": [],
+    "reason": "Two contiguous complete evidence segments; no forwarding events.",
+    "case": {
+      "case_id": "FRESH-12",
+      "subject": "Synthetic asset",
+      "policy": "inbox-rule",
+      "investigator": "Lab investigator",
+      "start": "2026-12-20T14:00:00Z",
+      "end": "2026-12-20T14:30:00Z",
+      "reviewed": "2026-12-20T14:35:00Z",
+      "as_of": "2026-12-20T14:40:00Z",
+      "evidence": [
+        {
+          "id": "ev-0",
+          "source": "mailbox",
+          "start": "2026-12-20T14:00:00Z",
+          "end": "2026-12-20T14:15:00Z",
+          "received": "2026-12-20T14:32:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "ev-1",
+          "source": "mail",
+          "start": "2026-12-20T14:00:00Z",
+          "end": "2026-12-20T14:30:00Z",
+          "received": "2026-12-20T14:32:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "ev-2",
+          "source": "mailbox",
+          "start": "2026-12-20T14:15:00Z",
+          "end": "2026-12-20T14:30:00Z",
+          "received": "2026-12-20T14:32:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "claim-0",
+          "source": "mailbox",
+          "action": "forward",
+          "count": 0,
+          "refs": [
+            "ev-0",
+            "ev-2"
+          ]
+        },
+        {
+          "id": "claim-1",
+          "source": "mail",
+          "action": "forwarded",
+          "count": 0,
+          "refs": [
+            "ev-1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "FRESH-13",
+    "expected_action": "inspect_observed_activity",
+    "expected_ready_for_human_review": false,
+    "expected_secondary": [
+      "reconcile_claim_count",
+      "collect_evidence"
+    ],
+    "reason": "Actual lockout observed, matching report count false, and authentication logging truncated.",
+    "case": {
+      "case_id": "FRESH-13",
+      "subject": "Synthetic asset",
+      "policy": "brute-force",
+      "investigator": "Lab investigator",
+      "start": "2026-12-20T14:00:00Z",
+      "end": "2026-12-20T14:30:00Z",
+      "reviewed": "2026-12-20T14:35:00Z",
+      "as_of": "2026-12-20T14:40:00Z",
+      "evidence": [
+        {
+          "id": "ev-0",
+          "source": "authentication",
+          "start": "2026-12-20T14:00:00Z",
+          "end": "2026-12-20T14:30:00Z",
+          "received": "2026-12-20T14:32:00Z",
+          "status": "truncated",
+          "events": []
+        },
+        {
+          "id": "ev-1",
+          "source": "lockout",
+          "start": "2026-12-20T14:00:00Z",
+          "end": "2026-12-20T14:30:00Z",
+          "received": "2026-12-20T14:32:00Z",
+          "status": "complete",
+          "events": [
+            {
+              "id": "observed-1-0",
+              "time": "2026-12-20T14:15:00Z",
+              "action": "locked"
+            }
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "claim-0",
+          "source": "authentication",
+          "action": "success",
+          "count": 0,
+          "refs": [
+            "ev-0"
+          ]
+        },
+        {
+          "id": "claim-1",
+          "source": "lockout",
+          "action": "locked",
+          "count": 0,
+          "refs": [
+            "ev-1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "FRESH-14",
+    "expected_action": "collect_evidence",
+    "expected_ready_for_human_review": false,
+    "expected_secondary": [],
+    "reason": "Incomplete export cannot prove or disprove asserted grant count.",
+    "case": {
+      "case_id": "FRESH-14",
+      "subject": "Synthetic asset",
+      "policy": "privilege-change",
+      "investigator": "Lab investigator",
+      "start": "2026-12-20T14:00:00Z",
+      "end": "2026-12-20T14:30:00Z",
+      "reviewed": "2026-12-20T14:35:00Z",
+      "as_of": "2026-12-20T14:40:00Z",
+      "evidence": [
+        {
+          "id": "ev-0",
+          "source": "directory",
+          "start": "2026-12-20T14:00:00Z",
+          "end": "2026-12-20T14:30:00Z",
+          "received": "2026-12-20T14:32:00Z",
+          "status": "partial",
+          "events": []
+        },
+        {
+          "id": "ev-1",
+          "source": "authentication",
+          "start": "2026-12-20T14:00:00Z",
+          "end": "2026-12-20T14:30:00Z",
+          "received": "2026-12-20T14:32:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "claim-0",
+          "source": "directory",
+          "action": "granted",
+          "count": 2,
+          "refs": [
+            "ev-0"
+          ]
+        },
+        {
+          "id": "claim-1",
+          "source": "authentication",
+          "action": "success",
+          "count": 0,
+          "refs": [
+            "ev-1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "FRESH-15",
+    "expected_action": "resolve_draft_or_open_items",
+    "expected_ready_for_human_review": false,
+    "expected_secondary": [],
+    "reason": "User confirmation unresolved.",
+    "case": {
+      "case_id": "FRESH-15",
+      "subject": "Synthetic asset",
+      "policy": "mfa-fatigue",
+      "investigator": "Lab investigator",
+      "start": "2026-12-20T14:00:00Z",
+      "end": "2026-12-20T14:30:00Z",
+      "reviewed": "2026-12-20T14:35:00Z",
+      "as_of": "2026-12-20T14:40:00Z",
+      "evidence": [
+        {
+          "id": "ev-0",
+          "source": "mfa",
+          "start": "2026-12-20T14:00:00Z",
+          "end": "2026-12-20T14:30:00Z",
+          "received": "2026-12-20T14:32:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "ev-1",
+          "source": "authentication",
+          "start": "2026-12-20T14:00:00Z",
+          "end": "2026-12-20T14:30:00Z",
+          "received": "2026-12-20T14:32:00Z",
+          "status": "complete",
+          "events": []
+        }
+      ],
+      "claims": [
+        {
+          "id": "claim-0",
+          "source": "mfa",
+          "action": "approved",
+          "count": 0,
+          "refs": [
+            "ev-0"
+          ]
+        },
+        {
+          "id": "claim-1",
+          "source": "authentication",
+          "action": "success",
+          "count": 0,
+          "refs": [
+            "ev-1"
+          ]
+        }
+      ],
+      "unresolved": [
+        "Verify user approval through independent organizational process"
+      ]
+    }
+  },
+  {
+    "id": "FRESH-16",
+    "expected_action": "inspect_observed_activity",
+    "expected_ready_for_human_review": false,
+    "expected_secondary": [
+      "reconcile_claim_count"
+    ],
+    "reason": "Late execution contradicts previously reviewed no-execution count.",
+    "case": {
+      "case_id": "FRESH-16",
+      "subject": "Synthetic asset",
+      "policy": "malicious-link",
+      "investigator": "Lab investigator",
+      "start": "2026-12-20T14:00:00Z",
+      "end": "2026-12-20T14:30:00Z",
+      "reviewed": "2026-12-20T14:35:00Z",
+      "as_of": "2026-12-20T14:40:00Z",
+      "evidence": [
+        {
+          "id": "ev-0",
+          "source": "web",
+          "start": "2026-12-20T14:00:00Z",
+          "end": "2026-12-20T14:30:00Z",
+          "received": "2026-12-20T14:32:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "ev-1",
+          "source": "endpoint",
+          "start": "2026-12-20T14:00:00Z",
+          "end": "2026-12-20T14:30:00Z",
+          "received": "2026-12-20T14:32:00Z",
+          "status": "complete",
+          "events": []
+        },
+        {
+          "id": "ev-3",
+          "source": "endpoint",
+          "start": "2026-12-20T14:00:00Z",
+          "end": "2026-12-20T14:30:00Z",
+          "received": "2026-12-20T14:38:00Z",
+          "status": "complete",
+          "events": [
+            {
+              "id": "late-execution",
+              "time": "2026-12-20T14:15:00Z",
+              "action": "executed"
+            }
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "claim-0",
+          "source": "web",
+          "action": "clicked",
+          "count": 0,
+          "refs": [
+            "ev-0"
+          ]
+        },
+        {
+          "id": "claim-1",
+          "source": "endpoint",
+          "action": "executed",
+          "count": 0,
+          "refs": [
+            "ev-1"
+          ]
+        }
+      ]
+    }
+  }
+]
